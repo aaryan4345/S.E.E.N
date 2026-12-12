@@ -63,7 +63,7 @@ export default function Home() {
           {MODULES.map((module, index) => (
             <li
               key={module.name}
-              className="anime-panel transition-transform hover:-translate-y-1"
+              className="anime-panel pop"
             >
               <div className="p-5">
                 <p className="font-mono text-sm text-signal">

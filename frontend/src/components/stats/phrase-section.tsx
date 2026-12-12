@@ -74,7 +74,7 @@ export function PhraseSection({ stats }: { stats: ChatAnalytics }) {
         ) : (
           <dl className="mt-4 space-y-4">
             {signatures.map(([pid, list]) => (
-              <div key={pid} className="border-t border-line pt-3">
+              <div key={pid} className="pop-soft border-t border-line pt-3">
                 <dt className="text-sm font-medium">{nameOf(pid)}</dt>
                 <dd className="mt-1 text-sm text-ink-muted">
                   {list.map((p) => `“${p.phrase}” ×${p.messages}`).join(" · ")}

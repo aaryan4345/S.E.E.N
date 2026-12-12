@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Hover effects
+- Cards and blocks magnify slightly on hover or keyboard focus: boxed cards (home episodes,
+  character matches, cast, lore, Wrapped facts, emoji tiles) grow and lift with a deeper shadow
+  (`.pop`); plain tiles and rows (stat tiles, traits, observations, map items, roasts, group
+  claims, people and chat lists, evidence) grow inside a parchment highlight (`.pop-soft`) without
+  shifting the layout. Buttons grow a little too. No scaling under reduced-motion settings.
+
 ## 2026-12-12 — Pirate-adventure theme
 - At the owner's request ("make it One Piece themed") the anime night theme became an original
   pirate-adventure look: bright sky and sea with a sun, drifting clouds, gulls, an island and a

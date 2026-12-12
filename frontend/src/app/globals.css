@@ -233,6 +233,43 @@ body {
     0 4px 0 var(--edge);
 }
 
+/* Hover magnify. .pop: boxed cards grow and lift, their hard shadow deepening. .pop-soft: plain
+   tiles and rows grow inside a parchment highlight (a spread shadow, so layout never shifts).
+   Keyboard focus inside a block triggers the same effect. */
+.pop,
+.pop-soft {
+  position: relative;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.4),
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+.pop:hover,
+.pop:focus-within {
+  z-index: 2;
+  transform: scale(1.04) translateY(-3px);
+  box-shadow: 7px 9px 0 var(--edge);
+}
+.pop-soft:hover,
+.pop-soft:focus-within {
+  z-index: 2;
+  transform: scale(1.03);
+  background-color: var(--paper-sunk);
+  box-shadow: 0 0 0 10px var(--paper-sunk), 0 0 0 12px var(--line);
+}
+.btn-3d:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop:hover,
+  .pop:focus-within,
+  .pop-soft:hover,
+  .pop-soft:focus-within,
+  .btn-3d:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
 /* Backdrop motion: rolling waves, drifting clouds and a bobbing ship. */
 @keyframes wave-roll {
   from {

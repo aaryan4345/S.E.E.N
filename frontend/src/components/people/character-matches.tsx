@@ -79,7 +79,7 @@ function MatchCard({
 }) {
   return (
     <article
-      className={`rounded-xl border bg-paper-raised p-5 ${featured ? "mt-6 border-ink" : "h-full border-line"}`}
+      className={`pop border-2 bg-paper-raised p-5 ${featured ? "mt-6 border-edge" : "h-full border-edge"}`}
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
         {SLOT_LABELS[match.slot]} · {FIT_LABELS[match.fit]}

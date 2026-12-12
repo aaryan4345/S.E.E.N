@@ -70,7 +70,7 @@ export function MeasuredStrip({ stats }: { stats: ParticipantStats }) {
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
         {items.map(([label, value]) => (
-          <div key={label} className="border-t border-line pt-2">
+          <div key={label} className="pop-soft border-t border-line pt-2">
             <dt className="text-xs text-ink-muted">{label}</dt>
             <dd className="mt-0.5 font-display text-2xl tabular-nums">
               {value}
@@ -103,7 +103,7 @@ export function ProfileBody({
         </h3>
         <ul className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
           {profile.signature_traits.map((trait) => (
-            <li key={trait.name} className="border-t border-ink pt-3">
+            <li key={trait.name} className="pop-soft border-t border-ink pt-3">
               <p className="font-medium">{trait.name}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                 {trait.explanation}

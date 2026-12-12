@@ -116,7 +116,7 @@ export function MapResult({ result }: { result: Result }) {
         <Section title="How people interact">
           <ul className="grid gap-6 md:grid-cols-2">
             {data.interaction_patterns.map((p, i) => (
-              <li key={i} className="border-t border-line pt-3">
+              <li key={i} className="pop-soft border-t border-line pt-3">
                 <p className="text-xs text-ink-muted">{p.participant_ids.map((id) => nameOf(id)).join(", ")}</p>
                 <p className="mt-1 text-sm leading-relaxed">{p.description}</p>
                 <Evidence ids={p.message_ids} evidence={evidence} />
@@ -165,7 +165,7 @@ function ItemSection({
       ) : (
         <ul className="space-y-5">
           {items.map((item) => (
-            <li key={item.key} className="border-t border-line pt-3">
+            <li key={item.key} className="pop-soft border-t border-line pt-3">
               <h4 className="font-medium">
                 {item.title}
                 {item.recurring ? <OneDayNote ids={item.ids} evidence={evidence} /> : null}

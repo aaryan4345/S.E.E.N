@@ -126,7 +126,7 @@ export function PeopleList() {
         ) : (
           <ul className="divide-y divide-line border-y border-line">
             {eligible.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="pop-soft">
                 <Link
                   href={`/chats/${chatId}/people/${p.id}`}
                   className="flex items-center justify-between gap-4 py-4 hover:bg-ink/[0.03] focus-visible:bg-ink/[0.03]"

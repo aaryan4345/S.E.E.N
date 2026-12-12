@@ -199,7 +199,7 @@ function StatsBody({ stats }: { stats: ChatAnalytics }) {
           </h3>
           <ol className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
             {stats.top_emoji.map((e, i) => (
-              <li key={e.emoji} className="rounded-lg border border-line bg-paper-raised px-3 py-2.5 text-center">
+              <li key={e.emoji} className="pop border-2 border-edge bg-paper-raised px-3 py-2.5 text-center">
                 <span className="sr-only">Rank {i + 1}: </span>
                 <span className="block text-2xl leading-none" aria-hidden="true">
                   {e.emoji}

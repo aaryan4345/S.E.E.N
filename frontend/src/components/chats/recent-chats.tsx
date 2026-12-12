@@ -73,7 +73,7 @@ export function RecentChats() {
       </div>
       <ul>
         {state.chats.map((chat) => (
-          <li key={chat.id} className="border-t border-line">
+          <li key={chat.id} className="pop-soft border-t border-line">
             <Link
               href={`/chats/${chat.id}`}
               className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
