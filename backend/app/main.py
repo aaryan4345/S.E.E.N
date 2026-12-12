@@ -19,6 +19,7 @@ from app.api.routes import analysis, chats, people, system
 from app.api.routes import groups as group_routes
 from app.api.routes import universes as universe_routes
 from app.api.routes import visuals as visual_routes
+from app.api.routes import wrapped as wrapped_routes
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, log_fields
@@ -31,6 +32,7 @@ from app.pipeline.intelligence import JOB_KIND, IntelligenceConfig, Intelligence
 from app.pipeline.profile import PROFILE_JOB, ROASTS_JOB, ProfileSettings, ProfileStage
 from app.pipeline.universe import UNIVERSE_JOB, UniverseStage
 from app.pipeline.visuals import VISUAL_JOB, VisualStage
+from app.pipeline.wrapped import WRAPPED_JOB, WrappedStage
 from app.services.ai_telemetry import make_db_recorder
 from app.services.retention import run_retention_sweeper
 
@@ -96,6 +98,7 @@ def create_app(
     group_stage = GroupStage(app.state.db, app.state.ai_provider, settings)
     universe_stage = UniverseStage(app.state.db, app.state.ai_provider, settings)
     visual_stage = VisualStage(app.state.db, app.state.ai_provider, settings)
+    wrapped_stage = WrappedStage(app.state.db, app.state.ai_provider, settings)
     app.state.job_runner = JobRunner(
         app.state.db,
         {
@@ -106,6 +109,7 @@ def create_app(
             PAIR_JOB: group_stage.run_pair,
             UNIVERSE_JOB: universe_stage.run,
             VISUAL_JOB: visual_stage.run,
+            WRAPPED_JOB: wrapped_stage.run,
         },
     )
 
@@ -125,4 +129,5 @@ def create_app(
     app.include_router(group_routes.router, prefix="/api")
     app.include_router(universe_routes.router, prefix="/api")
     app.include_router(visual_routes.router, prefix="/api")
+    app.include_router(wrapped_routes.router, prefix="/api")
     return app

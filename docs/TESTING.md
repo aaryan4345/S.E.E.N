@@ -44,6 +44,12 @@ prompt but was skipped because the configured Gemini image model is unavailable 
 free-tier key. No generated image was produced; image acceptance remains blocked until owner-side
 model access is enabled and live generation plus display can be verified.
 
+Phase 9 verification: `tests/integration/test_wrapped_api.py` checks group and individual annual
+facts, narration, and Lore message evidence using a labelled fake provider. Wrapped numbers are
+computed through the deterministic analytics functions, not supplied by the test model. The live
+synthetic check `tests/live/test_wrapped_live.py` passed with `gemini-3.1-flash-lite` (1 request,
+571 input and 45 output tokens); no real export was used.
+
 ## Layers
 
 | Layer | Tooling | Scope |

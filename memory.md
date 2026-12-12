@@ -1,12 +1,13 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 8 implementation checkpoint._
+_Last updated: 2026-12-12, Phase 9 completion checkpoint._
 
 ## Current state
-- **Phases 0–7 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
+- **Phases 0–7 and 9 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
   implemented; live image creation is unavailable to the current free-tier Gemini key. The text
-  universe remains usable. Do not make paid image requests or enable billing. Phase 9 must not start
-  until Phase 8 is resolved and the owner types `continue`.
+  universe remains usable. Do not make paid image requests or enable billing. Phase 9 proceeded
+  independently after the owner typed `continue`; the image-tier decision remains open. Phase 10
+  must wait for owner review and another `continue`.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -224,8 +225,20 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   image model; the API reported access/quota unavailable on the chosen free tier, so the live test
   skipped. No image was produced or persisted. Google lists no free-tier availability for
   `gemini-3.1-flash-image`. No paid call was made.
-- **Exact next step:** ask the account owner (and a parent/guardian if required) to decide whether to
+  - **Exact next step:** ask the account owner (and a parent/guardian if required) to decide whether to
   enable Google AI Studio billing after reviewing current pricing, or keep images unavailable. Only
   after an authorized billing-tier change, rerun `tests/live/test_visual_live.py`, then the Phase 8
-  acceptance UI/storage verification. Do not start Phase 9 until verified and the owner types
-  `continue`.
+  acceptance UI/storage verification. Phase 9 is complete and was allowed to proceed independently.
+
+## Phase 9 checkpoint (2026-12-12)
+- Added group and individual yearly Wrapped jobs. Python analytics computes all figures from only
+  the selected year and optional participant; Gemini returns the headline, sentence and highlight.
+  Cache identity includes the year, scope, active analytics version, prompt, schema and model.
+- Added the Lore archive with map topics, jokes, references, nicknames, traditions, habits, incidents
+  and periods. Every cited message is re-read from the database and returned with its evidence.
+- **Offline verification:** 169 backend tests passed, 11 live tests deselected; Ruff, format, strict
+  mypy clean. Frontend lint, typecheck, all 22 tests and Webpack production build pass.
+- **Live verification:** one synthetic recap completed successfully with `gemini-3.1-flash-lite`
+  (HTTP 200; 571 input and 45 output tokens). No personal export was used.
+- **Exact next step:** owner review; after `continue`, start Phase 10 Ask AI. Keep Phase 8's image
+  generation access item open in `docs/EXTERNAL_DEPENDENCIES.md`.

@@ -1,6 +1,6 @@
 # API Specification
 
-Status: system, chat, statistics, stage-1, job, people/profile, group, pair, fictional-universe and visual endpoints **implemented (Phases 1–8; live image access blocked by the current key tier)**; the rest are planned. Endpoints are marked with the phase that implements them; update
+Status: system, chat, statistics, stage-1, job, people/profile, group, pair, fictional-universe, visual, Wrapped and Lore endpoints **implemented (Phases 1–9; live image access blocked by the current key tier)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
@@ -33,7 +33,8 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `GET /api/chats/{chat_id}/visuals?subject=poster&kind&tone&custom_name` | **Implemented.** Returns image job state, visual specification and an authenticated image URL when ready. Subject is `poster` or a participant id such as `p2`. | 8 |
 | `POST /api/chats/{chat_id}/visuals` | **Implemented.** Body `{config:{kind,tone,custom_name},subject}`; queues one requested poster or character portrait. Requires consent and an existing universe. A separate job failure leaves the text universe intact. | 8 |
 | `GET /api/chats/{chat_id}/images/{image_id}` | **Implemented.** Session-protected image bytes with private/no-store caching; returns 404 for another session. | 8 |
-| `POST /api/chats/{chat_id}/wrapped` | Group or `participant_id` Wrapped | 9 |
-| `POST /api/chats/{chat_id}/lore` | Lore archive | 9 |
+| `GET /api/chats/{chat_id}/wrapped?year=2024&participant_id=p2` | Cached annual recap state, deterministic facts and AI narration; participant is optional (whole group by default). | 9 |
+| `POST /api/chats/{chat_id}/wrapped` | Body `{year,participant_id?}`; queues a group or individual annual recap. Requires stored AI consent. Every number is computed from messages in Python; Gemini returns prose only. | 9 |
+| `GET /api/chats/{chat_id}/lore` | Conversation-map archive of running jokes, references, nicknames, traditions, incidents and periods, with message evidence re-read from the DB. Returns `map_required` until stage 1 is ready. | 9 |
 | `POST /api/chats/{chat_id}/ask` | Grounded Q&A with evidence | 10 |
 | `GET /api/artifacts/{artifact_id}` | Fetch any generated artifact | 4+ |

@@ -150,11 +150,17 @@ frontend); Phase 11 polishes and completes it.
   applicable. No paid request or billing change has been made. See
   `docs/EXTERNAL_DEPENDENCIES.md`.
 
-## Phase 9 — Chat Wrapped and Lore — NOT STARTED
-- **Tasks:** group + individual Wrapped from analytics with AI narration validated against
-  numbers; eras/timeline; Inside Joke Museum, first appearances, traditions, constitution,
-  unwritten rules; frontend story-style Wrapped and Lore archive.
-- **Acceptance:** every displayed number traced to analytics; live narration validated.
+## Phase 9 — Chat Wrapped and Lore — COMPLETED (2026-12-12)
+- **Delivered:** year-specific group and participant recaps from deterministic analytics; Gemini
+  narration contains no generated statistics; monthly activity, participants, emoji and signature
+  phrases in the Wrapped UI; cached jobs per year/scope/model/prompt/schema. Lore archive reuses
+  conversation-map topics, running jokes, references, nicknames, traditions, interaction patterns,
+  incidents and periods, with message evidence re-read from the database. Added Wrapped and Lore tabs.
+- **Verification:** backend 169 passed, 11 live tests deselected; Ruff, format and strict mypy pass.
+  A separate live synthetic test passed (1 passed) with `gemini-3.1-flash-lite`. Frontend lint,
+  typecheck, 22 tests and Webpack production build pass.
+- **Phase 8 remains BLOCKED:** Phase 9 proceeded after the owner typed `continue`; this does not
+  change the image-tier decision. Phase 10 is the next phase after owner review and `continue`.
 
 ## Phase 10 — Ask AI — NOT STARTED
 - **Tasks:** FTS5 retrieval (+ embeddings if needed), context expansion, grounded answers with

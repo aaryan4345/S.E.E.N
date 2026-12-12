@@ -132,3 +132,14 @@ All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
   `CHANGELOG.md`, and `docs/` (architecture, AI pipeline, security & privacy, database schema,
   API specification, testing, external dependencies).
 - Rewrote `README.md` to reflect actual (documentation-only) status. Existing MIT `LICENSE` kept.
+
+## 2026-12-12 — Phase 9: Chat Wrapped and Lore
+- Added year-scoped group and individual Wrapped jobs, with deterministic Python analytics for every
+  displayed figure and concise Gemini narration. Recaps are cached by year, scope, analytics/prompt/
+  schema version and model; years with no participant messages return an explicit failure.
+- Added Wrapped and Lore chat tabs. Lore presents map topics, running jokes, references, nicknames,
+  traditions, group habits, incidents and periods, each with the stored message evidence.
+- Verification: 169 backend tests pass (11 live deselected), Ruff/format/strict mypy pass; frontend
+  lint/typecheck, 22 tests and Webpack build pass. One synthetic live recap passes on
+  `gemini-3.1-flash-lite` (571 input and 45 output tokens). Phase 8 image access remains blocked on
+  the chosen free tier.

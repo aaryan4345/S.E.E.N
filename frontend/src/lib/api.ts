@@ -604,6 +604,32 @@ export const getVisual = (chatId: string, config: UniverseConfig, subject: strin
   apiGet<VisualState>(`${chatPath(chatId)}/visuals?${visualQuery(config, subject)}`);
 export const startVisual = (chatId: string, config: UniverseConfig, subject: string) =>
   apiPost<VisualState>(`${chatPath(chatId)}/visuals`, { config, subject });
+
+export type WrappedState = {
+  status: AnalysisStatus; year: number; participant_id: string | null; job: Job | null;
+  artifact_id: string | null; created_at: string | null; facts: Record<string, unknown> | null;
+  narrative: { headline: string; year_summary: string; highlight: string } | null;
+};
+export const getWrapped = (chatId: string, year: number, participantId?: string) => {
+  const query = new URLSearchParams({ year: String(year) });
+  if (participantId) query.set("participant_id", participantId);
+  return apiGet<WrappedState>(`${chatPath(chatId)}/wrapped?${query}`);
+};
+export const startWrapped = (chatId: string, year: number, participantId?: string) =>
+  apiPost<WrappedState>(`${chatPath(chatId)}/wrapped`, { year, participant_id: participantId ?? null });
+export type LoreState = {
+  status: "map_required" | "ready"; overview: string | null;
+  topics: { label: string; description: string; message_ids: string[] }[];
+  running_jokes: { title: string; description: string; origin_message_id: string; message_ids: string[] }[];
+  references: { name: string; description: string; message_ids: string[] }[];
+  nicknames: { nickname: string; participant_id: string | null; description: string; message_ids: string[] }[];
+  traditions: { title: string; description: string; message_ids: string[] }[];
+  interaction_patterns: { description: string; participant_ids: string[]; message_ids: string[] }[];
+  incidents: { title: string; description: string; message_ids: string[] }[];
+  periods: { label: string; description: string; start_message_id: string; end_message_id: string }[];
+  evidence: Record<string, EvidenceMessage>;
+};
+export const getLore = (chatId: string) => apiGet<LoreState>(`${chatPath(chatId)}/lore`);
 export const getProfile = (
   chatId: string,
   participantId: string,

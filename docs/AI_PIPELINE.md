@@ -2,7 +2,19 @@
 
 Status: **provider layer (Phase 3), stage 1 (Phase 4), per-person stages 2, 3, 5-matches,
 5-roasts and 6 (Phase 5), group/pair analysis (Phase 6), fictional universe generation
-(Phase 7), and on-demand visual generation (Phase 8) implemented.**
+(Phase 7), on-demand visuals (Phase 8; image access blocked on the current tier), annual Wrapped
+and a message-grounded Lore archive (Phase 9) implemented.**
+
+### Implemented (Phase 9)
+- Wrapped filters stored messages to the selected calendar year and optional participant, then calls
+  the pure Python analytics functions. Counts, monthly totals, emoji and signature phrases come only
+  from those computed facts; Gemini produces three short prose fields and is explicitly prohibited
+  from adding numbers. Artifacts are cached by year, scope, prompt, schema and model.
+- Lore presents stage-1 topics, running jokes, references, nicknames, traditions, incidents and eras.
+  Each referenced message ID is loaded from the database for evidence; the UI does not treat model
+  text as a substitute for evidence.
+- A live synthetic Wrapped job succeeded with `gemini-3.1-flash-lite` (one request; 571 input and
+  45 output tokens). No personal chat export was used.
 
 ### Implemented (Phase 8)
 - `app/pipeline/visuals.py` requests a single poster or character portrait only after a user asks.
