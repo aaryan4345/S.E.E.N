@@ -3,6 +3,11 @@
 _Last updated: 2026-12-12, Phase 12 completion checkpoint._
 
 ## Current state
+- **2026-12-12 (latest):** speed — job runner runs up to `JOB_CONCURRENCY`=3 jobs at once with
+  per-chat lanes (`app/jobs/runner.py`); over-long citation lists trimmed everywhere
+  (`keep_first`), removing the most common repair turn; frontend caches chat/stats/messages per
+  page session and fetches them in parallel on Overview (`src/lib/api.ts` `cachedGet`). Measured
+  on the tunnel: Overview data ready at ~0.38 s (was ~1.4 s).
 - **2026-12-12 (latest):** tabs are Overview (with statistics) · Group story (map / group /
   Wrapped / lore switcher, `src/components/story/group-story.tsx`, hash = section) · People ·
   Universe · Ask AI; old routes redirect in `next.config.ts`. Universe prompt v2 / schema v2:

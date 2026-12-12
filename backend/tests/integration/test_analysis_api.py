@@ -287,3 +287,57 @@ def test_restart_marks_running_jobs_failed(make_settings) -> None:  # type: igno
         with db.session_factory() as session:
             job = session.scalar(select(Job).where(Job.status == "failed"))
         assert job is not None and job.error_category == "interrupted"
+
+
+def test_runner_runs_independent_jobs_together_but_dependent_ones_in_turn(make_settings) -> None:  # type: ignore[no-untyped-def]
+    """Different chats or kinds overlap; two profile/roast jobs of one chat never do."""
+    for client in make_client(make_settings, FakeProvider(answer)):
+        first = upload(client, "android_24h_dmy_group.txt").json()["id"]
+        second = upload(client, "android_24h_dmy_group.txt").json()["id"]
+        db = client.app.state.db  # type: ignore[attr-defined]
+    # The app (and its own runner) has shut down; only the runner under test picks these up.
+    with db.session_factory() as session:
+        for chat_id, kind in [
+            (first, "participant_profile"),
+            (first, "participant_roasts"),  # same chat, shares the "people" lane
+            (second, "participant_profile"),  # another chat: may overlap
+            (first, "group_analysis"),  # another kind: may overlap
+        ]:
+            session.add(Job(chat_id=chat_id, kind=kind, status="queued"))
+        session.commit()
+
+    running: list[tuple[str, str]] = []
+    overlaps: list[set[tuple[str, str]]] = []
+
+    def handler(kind: str) -> Any:
+        async def run(ctx: Any) -> None:
+            entry = (ctx.job.chat_id, kind)
+            running.append(entry)
+            overlaps.append(set(running))
+            await asyncio.sleep(0.05)
+            running.remove(entry)
+
+        return run
+
+    kinds = ["participant_profile", "participant_roasts", "group_analysis"]
+
+    async def go(db: Any = db) -> None:
+        runner = JobRunner(db, {k: handler(k) for k in kinds}, idle_poll_s=0.01, concurrency=3)
+        await runner.start()
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            with db.session_factory() as session:
+                left = session.scalar(
+                    select(func.count()).select_from(Job).where(Job.status != "succeeded")
+                )
+            if left == 0:
+                break
+        await runner.stop()
+
+    asyncio.run(go())
+    with db.session_factory() as session:
+        statuses = list(session.scalars(select(Job.status)))
+    assert statuses.count("succeeded") == 4
+    assert max(len(s) for s in overlaps) == 3  # independent jobs did run together
+    for seen in overlaps:
+        assert not {(first, "participant_profile"), (first, "participant_roasts")} <= seen

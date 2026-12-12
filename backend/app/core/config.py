@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     intelligence_overlap_messages: int = Field(default=40, ge=0, le=500)
     ai_request_timeout_s: float = Field(default=180.0, gt=0, le=900)
     ai_max_attempts: int = Field(default=4, ge=1, le=8)
+    # Background AI jobs that may run at once (jobs that depend on each other still take turns).
+    job_concurrency: int = Field(default=3, ge=1, le=8)
     ai_max_retry_wait_s: float = Field(
         default=90.0,
         ge=1,

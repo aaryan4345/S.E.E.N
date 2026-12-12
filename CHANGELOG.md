@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 — Faster site
+- Up to three AI jobs run at once (`JOB_CONCURRENCY`, default 3), so one chat's universe no
+  longer waits behind another chat's profiles. Jobs that read each other's results still take
+  turns: one job per chat and kind, and a chat's profile and roast jobs share one lane (they keep
+  roles varied across people).
+- Over-long evidence lists from the AI are trimmed to the allowed number in the conversation map
+  and profiles too (the most common reason for a second "repair" AI call, 37 of the failures in
+  the server log). Every kept message ID is still checked against the database.
+- The chat page asks for the chat, its statistics and its messages at the same time instead of
+  one after another, and keeps them for the session (they never change after upload): through the
+  Cloudflare tunnel the Overview's data arrives in ~0.38 s instead of ~1.4 s, and returning to the
+  Overview is instant. AI progress is never cached.
+
 ## 2026-12-12 — Universe creation fails less often
 - On a real chat, "Create universe" failed with "The AI returned a result that failed our checks".
   The banned-words safety check matched everyday phrases ("a couple of days", "crush the plan",

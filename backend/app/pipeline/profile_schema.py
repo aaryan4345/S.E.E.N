@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.pipeline.intelligence_schema import MessageId
+from app.pipeline.intelligence_schema import MessageId, keep_first
 
 PROFILE_SCHEMA_VERSION = "profile_schema_v1"
 
@@ -55,7 +55,7 @@ class Observation(_Model):
     explanation: Prose
     context: Prose
     frequency: Frequency
-    message_ids: Annotated[list[MessageId], Field(min_length=1, max_length=10)]
+    message_ids: Annotated[list[MessageId], Field(min_length=1, max_length=10), keep_first(10)]
     evidence_strength: Strength
     confidence: Confidence
     alternative_interpretation: Prose

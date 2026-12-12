@@ -93,7 +93,7 @@ Next.js rewrites in development so cookies stay same-origin).
 | Python env | `venv` + `pip` with `pyproject.toml` and pinned versions | `uv`/`poetry` not installed; avoids an extra tool. |
 | AI SDK | `google-genai` (official Google Gen AI SDK) | Required. Structured output via `response_schema` + Pydantic validation. |
 | Database | SQLite via SQLAlchemy 2.x + Alembic migrations, WAL mode | Zero-install locally, adequate for one-node deployment. SQLAlchemy keeps a Postgres migration path (only FTS needs a swap). |
-| Background jobs | Persistent job table + in-process asyncio worker | No Redis/Docker available, single process is enough. Progress is written by real pipeline steps; jobs interrupted by a restart are marked failed-retryable, never silently "completed". Swappable for a queue later. |
+| Background jobs | Persistent job table + in-process asyncio worker | No Redis/Docker available, single process is enough. Progress is written by real pipeline steps; jobs interrupted by a restart are marked failed-retryable, never silently "completed". Up to `JOB_CONCURRENCY` (default 3) jobs run at once; jobs of one chat that read each other's results take turns (one per chat and kind; profile and roast jobs share a lane). Swappable for a queue later. |
 | Retrieval (Ask AI, evidence) | SQLite FTS5 (BM25), implemented in Phase 10 | FTS5 is built into SQLite; no vector DB needed initially. Add embeddings only if measured retrieval quality requires them. |
 | Image storage | Local `data/images/` (gitignored), served via authenticated endpoint | Abstracted behind a storage interface for a bucket later. |
 | Frontend | Next.js 16 (App Router), React, TypeScript strict, Tailwind CSS | Required stack; latest stable on npm at Phase 0 is 16.5.1. |

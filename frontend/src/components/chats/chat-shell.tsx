@@ -7,8 +7,15 @@ import {
   ChatContext,
   type ChatContextValue,
 } from "@/components/chats/chat-context";
-import { ApiError, getChat, type ChatDetail } from "@/lib/api";
-import { formatDateRange } from "@/lib/format";
+import {
+  ApiError,
+  getChat,
+  getMessages,
+  getStats,
+  MESSAGE_PAGE_SIZE,
+  type ChatDetail,
+} from "@/lib/api";
+import { formatDateRange, initials } from "@/lib/format";
 
 type State =
   | { kind: "loading" }
@@ -39,7 +46,16 @@ export function ChatShell({
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
+  const pathname = usePathname();
+  const onOverview = pathname === `/chats/${chatId}`;
   useEffect(() => {
+    // The Overview needs the chat, its statistics and its first messages: ask for all three at
+    // once rather than one after another (each round trip through the tunnel costs ~0.3 s).
+    // Results are cached, so the Overview's own requests reuse these.
+    if (onOverview) {
+      getStats(chatId).catch(() => undefined);
+      getMessages(chatId, { limit: MESSAGE_PAGE_SIZE }).catch(() => undefined);
+    }
     getChat(chatId).then(
       (chat) => setState({ kind: "ready", chat }),
       (error: unknown) => {
@@ -55,6 +71,8 @@ export function ChatShell({
           });
       },
     );
+    // Only the first load decides what to prefetch; moving between tabs needs nothing more.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, attempt]);
 
   const chat = state.kind === "ready" ? state.chat : null;
@@ -231,10 +249,4 @@ export function ChatShellSkeleton() {
       <div className="mt-6 h-4 w-1/2 rounded bg-line" />
     </div>
   );
-}
-
-// Up to two initials for the chat's avatar, from its title's words (letters and digits only).
-function initials(title: string): string {
-  const words = title.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words.slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "#";
 }

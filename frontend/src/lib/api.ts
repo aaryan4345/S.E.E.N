@@ -59,6 +59,42 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+// --- Session cache for data that never changes after upload -----------------------------------
+// A chat's details, measured statistics and messages are fixed once the export is read, so each
+// is fetched once per page session: revisiting a tab is instant and concurrent callers share one
+// request. Anything that tracks AI progress is never cached. Failed requests, and answers that
+// say "not ready yet", are dropped so the next call asks again. Deleting a chat clears its entries.
+const sessionCache = new Map<string, Promise<unknown>>();
+
+function cachedGet<T>(path: string, keep: (value: T) => boolean = () => true): Promise<T> {
+  const hit = sessionCache.get(path) as Promise<T> | undefined;
+  if (hit) return hit;
+  const request = apiGet<T>(path).then(
+    (value) => {
+      if (!keep(value)) sessionCache.delete(path);
+      return value;
+    },
+    (error: unknown) => {
+      sessionCache.delete(path);
+      throw error;
+    },
+  );
+  sessionCache.set(path, request);
+  return request;
+}
+
+/** Forget cached data for one chat (or everything), e.g. after it is deleted. */
+export function forgetCached(chatId?: string): void {
+  if (chatId === undefined) {
+    sessionCache.clear();
+    return;
+  }
+  const prefix = `/chats/${encodeURIComponent(chatId)}`;
+  for (const key of [...sessionCache.keys()]) {
+    if (key === prefix || key.startsWith(`${prefix}/`)) sessionCache.delete(key);
+  }
+}
+
 /** Health is meaningful even when degraded (HTTP 503), so read the body in both cases. */
 export async function fetchHealth(
   signal?: AbortSignal,
@@ -144,7 +180,10 @@ export type MessagePage = { items: ChatMessage[]; next_after: number | null };
 export const getConfig = () => apiGet<PublicConfig>("/config");
 export const listChats = () => apiGet<{ items: ChatSummary[] }>("/chats");
 export const getChat = (chatId: string) =>
-  apiGet<ChatDetail>(`/chats/${encodeURIComponent(chatId)}`);
+  cachedGet<ChatDetail>(`/chats/${encodeURIComponent(chatId)}`);
+
+/** Messages per page in the Overview's message browser (also used to prefetch the first page). */
+export const MESSAGE_PAGE_SIZE = 100;
 
 export function getMessages(
   chatId: string,
@@ -154,9 +193,7 @@ export function getMessages(
   if (options.after !== undefined) query.set("after", String(options.after));
   if (options.limit !== undefined) query.set("limit", String(options.limit));
   if (options.participant) query.set("participant", options.participant);
-  return apiGet<MessagePage>(
-    `/chats/${encodeURIComponent(chatId)}/messages?${query}`,
-  );
+  return cachedGet<MessagePage>(`/chats/${encodeURIComponent(chatId)}/messages?${query}`);
 }
 
 export async function apiDelete(path: string): Promise<void> {
@@ -173,8 +210,8 @@ export async function apiDelete(path: string): Promise<void> {
 }
 
 export const deleteChat = (chatId: string) =>
-  apiDelete(`/chats/${encodeURIComponent(chatId)}`);
-export const deleteAllMyData = () => apiDelete("/me");
+  apiDelete(`/chats/${encodeURIComponent(chatId)}`).finally(() => forgetCached(chatId));
+export const deleteAllMyData = () => apiDelete("/me").finally(() => forgetCached());
 
 export type UploadHandle = { promise: Promise<ChatDetail>; abort: () => void };
 
@@ -330,7 +367,10 @@ export type StatsPending = { status: "computing"; message_count: number };
 export const isStatsPending = (value: ChatAnalytics | StatsPending): value is StatsPending =>
   "status" in value && value.status === "computing";
 export const getStats = (chatId: string) =>
-  apiGet<ChatAnalytics | StatsPending>(`/chats/${encodeURIComponent(chatId)}/stats`);
+  cachedGet<ChatAnalytics | StatsPending>(
+    `/chats/${encodeURIComponent(chatId)}/stats`,
+    (value) => !isStatsPending(value),
+  );
 
 // --- Stage 1: conversation map (AI interpretation with evidence) ------------------------
 

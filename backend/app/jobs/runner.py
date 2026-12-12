@@ -1,7 +1,11 @@
 """A small persistent job runner.
 
 - Jobs live in the ``jobs`` table, so status survives page reloads and server restarts.
-- One job runs at a time (the free Gemini tier rewards sequential calls).
+- Up to ``concurrency`` jobs run at once (default 3), so one person's profile no longer waits
+  behind another chat's universe. Jobs in the same chat that read each other's results take turns:
+  one job per (chat, lane), where a lane is the job kind, except that profile and roast jobs share
+  the "people" lane (each reads the labels already given to others in the chat). Per-minute rate
+  limits are handled by the AI provider's backoff.
 - Progress is written only by real pipeline steps through ``JobContext``.
 - On startup, jobs left ``running`` by a crash or restart are marked failed (``interrupted``) so
   they can be retried; nothing is ever silently marked complete.
@@ -80,15 +84,32 @@ class JobContext:
 Handler = Callable[[JobContext], Awaitable[str | None]]
 
 
+# Kinds that read each other's saved results within one chat (role variety across people).
+_SHARED_LANES = {"participant_profile": "people", "participant_roasts": "people"}
+
+
+def lane(chat_id: str, kind: str) -> tuple[str, str]:
+    """Two jobs with the same lane never run at the same time."""
+    return chat_id, _SHARED_LANES.get(kind, kind)
+
+
 class JobRunner:
     def __init__(
-        self, db: Database, handlers: dict[str, Handler], *, idle_poll_s: float = 5.0
+        self,
+        db: Database,
+        handlers: dict[str, Handler],
+        *,
+        idle_poll_s: float = 5.0,
+        concurrency: int = 3,
     ) -> None:
         self._db = db
         self._handlers = handlers
         self._idle_poll_s = idle_poll_s
+        self._concurrency = max(1, concurrency)
         self._wake: asyncio.Event | None = None
         self._task: asyncio.Task[None] | None = None
+        self._running: dict[str, tuple[str, str]] = {}  # job id -> lane
+        self._workers: set[asyncio.Task[None]] = set()
 
     async def start(self) -> None:
         # Created here, not in __init__, so the event belongs to the running loop (the app's
@@ -98,10 +119,12 @@ class JobRunner:
         self._task = asyncio.create_task(self._loop(), name="job-runner")
 
     async def stop(self) -> None:
-        if self._task is not None:
-            self._task.cancel()
+        tasks = [t for t in [self._task, *self._workers] if t is not None]
+        for task in tasks:
+            task.cancel()
+        for task in tasks:
             with contextlib.suppress(asyncio.CancelledError):
-                await self._task
+                await task
 
     def wake(self) -> None:
         """Ask the loop to look for queued jobs now. Safe to call from request threads."""
@@ -118,10 +141,30 @@ class JobRunner:
 
     # -- internals ------------------------------------------------------------------------
 
+    async def _dispatch(self) -> None:
+        """Start queued jobs while there are free slots and lanes."""
+        while len(self._running) < self._concurrency:
+            busy = set(self._running.values())
+            job = await asyncio.to_thread(self._claim_next, busy)
+            if job is None:
+                return
+            self._running[job.id] = lane(job.chat_id, job.kind)
+            worker = asyncio.create_task(self._work(job), name=f"job-{job.id}")
+            self._workers.add(worker)
+            worker.add_done_callback(self._workers.discard)
+
+    async def _work(self, job: JobInfo) -> None:
+        try:
+            await self._run(job)
+        finally:
+            self._running.pop(job.id, None)
+            if self._wake is not None:
+                self._wake.set()  # a slot or lane is free: look for the next job
+
     async def _loop(self) -> None:
         while True:
             try:
-                await self.run_pending()
+                await self._dispatch()
             except Exception as exc:  # keep the runner alive whatever happens
                 logger.error("job loop error", extra=log_fields(exc_type=type(exc).__name__))
             wake = self._wake
@@ -148,11 +191,13 @@ class JobRunner:
         if count:
             logger.warning("jobs interrupted by restart", extra=log_fields(count=count))
 
-    def _claim_next(self) -> JobInfo | None:
+    def _claim_next(self, busy: set[tuple[str, str]] | None = None) -> JobInfo | None:
+        """Oldest queued job whose lane is free (all lanes are free for ``run_pending``)."""
         with self._db.session_factory() as session:
-            job = session.scalar(
-                select(Job).where(Job.status == QUEUED).order_by(Job.created_at).limit(1)
+            queued = session.scalars(
+                select(Job).where(Job.status == QUEUED).order_by(Job.created_at)
             )
+            job = next((j for j in queued if lane(j.chat_id, j.kind) not in (busy or set())), None)
             if job is None:
                 return None
             job.status = RUNNING

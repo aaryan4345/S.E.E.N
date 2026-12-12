@@ -113,6 +113,7 @@ def create_app(
             VISUAL_JOB: visual_stage.run,
             WRAPPED_JOB: wrapped_stage.run,
         },
+        concurrency=settings.job_concurrency,
     )
 
     register_error_handlers(app)

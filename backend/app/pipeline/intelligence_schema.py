@@ -30,7 +30,7 @@ def keep_first(limit: int) -> BeforeValidator:
     return BeforeValidator(trim)
 
 
-Ids = Annotated[list[MessageId], Field(min_length=1, max_length=12)]
+Ids = Annotated[list[MessageId], Field(min_length=1, max_length=12), keep_first(12)]
 Text = Annotated[str, Field(min_length=1, max_length=600)]
 Label = Annotated[str, Field(min_length=1, max_length=80)]
 

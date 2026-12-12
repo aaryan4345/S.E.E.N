@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ApiError, getMessages, type ChatMessage, type Participant } from "@/lib/api";
+import {
+  ApiError,
+  getMessages,
+  MESSAGE_PAGE_SIZE,
+  type ChatMessage,
+  type Participant,
+} from "@/lib/api";
 import { formatDayTime, parseNaive } from "@/lib/format";
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = MESSAGE_PAGE_SIZE;
 
 const KIND_NOTES: Partial<Record<ChatMessage["kind"], string>> = {
   media: "Media",
