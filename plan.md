@@ -1,0 +1,118 @@
+# plan.md — Phased Development Plan
+
+Statuses: NOT STARTED / IN PROGRESS / COMPLETED / BLOCKED. One phase at a time; stop after each
+phase for owner review. External dependencies: `docs/EXTERNAL_DEPENDENCIES.md`.
+
+Roadmap follows the owner's proposed order. Change from the proposal: a thin frontend slice is
+built in Phases 1, 2, 4–10 alongside each backend feature (owner explicitly asked for incremental
+frontend); Phase 11 polishes and completes it.
+
+---
+
+## Phase 0 — Repository inspection and architecture — COMPLETED (2026-12-12)
+- **Objective:** understand repo/environment, choose architecture, create persistent docs.
+- **Deliverables:** `AGENTS.md`, `CLAUDE.md`, `goal.md`, `memory.md`, `plan.md`, `CHANGELOG.md`,
+  `README.md`, `docs/{ARCHITECTURE,AI_PIPELINE,SECURITY_AND_PRIVACY,DATABASE_SCHEMA,API_SPECIFICATION,TESTING,EXTERNAL_DEPENDENCIES}.md`.
+- **Acceptance:** docs accurate and consistent; no application code; environment facts verified.
+
+## Phase 1 — Project foundation — NOT STARTED
+- **Objective:** runnable, testable skeleton of both apps.
+- **Tasks:**
+  1. `backend/`: `pyproject.toml` (pinned deps), venv, `app/main.py`, settings via
+     `pydantic-settings` with startup validation (missing optional `GEMINI_API_KEY` → AI disabled
+     flag, not a crash), structured logging with request IDs and no-content policy, error
+     handler returning safe JSON errors.
+  2. SQLAlchemy engine (SQLite WAL, FKs on), Alembic init, first migration (`sessions` table),
+     FTS5 availability check.
+  3. Anonymous session middleware (cookie, hashed token).
+  4. `GET /api/health` (DB check, `ai_configured`).
+  5. `frontend/`: Next.js + TS strict + Tailwind + ESLint; design tokens (type scale, palette,
+     spacing); base layout; dev proxy to backend; home page shell showing real backend health.
+  6. Tooling: Ruff, mypy, pytest (+httpx), Vitest; `Makefile` or npm scripts for common commands.
+  7. `.env.example` files; extend `.gitignore` (Python, venv, `data/`, `private_samples/`, `*.db`).
+- **Dependencies:** none external.
+- **Acceptance:** `pytest` green (health, settings validation, session cookie); Ruff + mypy clean;
+  `npm run lint`, `tsc --noEmit`, `npm run build` succeed; frontend displays real health status
+  from backend in the browser; README commands verified.
+
+## Phase 2 — WhatsApp parser + upload — NOT STARTED
+- **Tasks:** format detection (Android `dd/mm/yy, hh:mm - Name: msg`, iOS `[dd/mm/yy, hh:mm:ss] Name: msg`,
+  12h/24h, AM/PM variants incl. `a.m.`, narrow NBSP U+202F, LRM marks, 2/4-digit years, `.`/`-`/`/`
+  separators); DMY vs MDY disambiguation across the whole file; multiline continuation; system
+  events (joins, leaves, encryption notice, subject/icon changes, admin changes, "You deleted this
+  message"); attachment placeholders (`<Media omitted>`, `image omitted`, `<attached: ...>`);
+  deleted/edited markers; names with colons/emojis/phone numbers; BOM/UTF-16; stable IDs;
+  group vs DM detection; parse warnings. Upload endpoint with consent, size/type/content validation,
+  storage, delete chat / delete all. Frontend: consent + upload + participants screen.
+- **Acceptance:** parser fixture suite (≥ 15 synthetic fixtures incl. Hindi/Hinglish/emoji) green;
+  100k-message synthetic file parses within a documented time bound; API tests for upload, isolation
+  and deletion pass; manual browser upload of a real export (owner-provided, kept in
+  `private_samples/`) shows correct participants.
+
+## Phase 3 — Gemini integration — NOT STARTED (needs Gemini API key: USER)
+- **Tasks:** `LLMProvider` protocol; `GeminiProvider` (async, structured output, Pydantic
+  re-validation, repair retry, timeouts, backoff on 429/5xx, error categories); `ai_calls`
+  telemetry + cost table; prompt registry with shared safety/English/untrusted-data preamble;
+  model discovery via `models.list` to confirm model IDs; English-only checker.
+- **Acceptance:** unit tests with test-only fake provider; **live** structured test against real
+  Gemini passes; health shows `ai_configured: true`; no key in logs/responses (grep check).
+
+## Phase 4 — Conversation intelligence + analytics — NOT STARTED
+- **Tasks:** deterministic analytics (per-participant counts, daily/monthly, hour-of-day, response
+  gaps, emoji, recurring n-grams/phrases, conversation sessions/periods); chunker with overlap;
+  stage 1 per-chunk extraction + merge; message-ID validation; artifact cache; job runner with
+  real progress; frontend: stats view + intelligence progress.
+- **Acceptance:** analytics tests exact; chunker tests; live stage-1 run on synthetic multi-chunk
+  chat with all IDs valid; cache hit avoids second Gemini call.
+
+## Phase 5 — Individual personality analysis — NOT STARTED
+- **Tasks:** stage 2 behavioural extraction, stage 3 synthesis, stage 6 QA for profiles, analysis
+  config + hashing, roasts (independent regen), character matching with curated catalogue;
+  frontend profile report with evidence drawer and Observed/Interpretation/Fiction labels.
+- **Acceptance:** live run produces validated profile with every claim traceable to real message
+  IDs; changing roast level reruns only roasts; safety filter tests.
+
+## Phase 6 — Group analysis — NOT STARTED
+- **Tasks:** group profile, roles, collective humour, interaction stats (reply adjacency), awards
+  with evidence, pair analysis on request; frontend group dashboard.
+- **Acceptance:** live run validated; awards cite evidence; no hierarchy/romance language (QA +
+  tests).
+
+## Phase 7 — Fictional Universe Engine — NOT STARTED
+- **Tasks:** universe/tone selection incl. custom; comparative cast assignment in one call;
+  character profiles (role, archetype, power, weakness, arc, move, catchphrase, explanation,
+  evidence); series title/tagline/genre; storyline + episodes + finale + post-credits;
+  compatibility; frontend universe picker, cast view, story view.
+- **Acceptance:** live run for ≥ 2 universes on the same chat reuses stages 1–4 (verified via
+  `ai_calls`); fiction never claims real events; assignments consistent.
+
+## Phase 8 — Character visuals — NOT STARTED
+- **Tasks:** per-character visual spec; Gemini image generation via provider; storage +
+  authenticated serving; portraits, poster, cards, episode covers where practical; graceful
+  failure (analysis unaffected); franchise-safety handling.
+- **Acceptance:** live image generated and displayed; failure path shows honest error + retry.
+
+## Phase 9 — Chat Wrapped and Lore — NOT STARTED
+- **Tasks:** group + individual Wrapped from analytics with AI narration validated against
+  numbers; eras/timeline; Inside Joke Museum, first appearances, traditions, constitution,
+  unwritten rules; frontend story-style Wrapped and Lore archive.
+- **Acceptance:** every displayed number traced to analytics; live narration validated.
+
+## Phase 10 — Ask AI — NOT STARTED
+- **Tasks:** FTS5 retrieval (+ embeddings if needed), context expansion, grounded answers with
+  cited IDs, "not found" handling, privacy-aware answers; frontend chat-style Q&A with evidence.
+- **Acceptance:** retrieval tests; live answers cite valid IDs; out-of-scope question answered
+  honestly.
+
+## Phase 11 — Complete frontend and UX — NOT STARTED
+- **Tasks:** polish full journey, regeneration controls, progress, empty/error/retry states,
+  responsive + accessibility pass, share views excluding private quotes, Playwright E2E.
+- **Acceptance:** E2E journey passes against real backend; axe/keyboard checks; mobile layouts
+  reviewed in browser.
+
+## Phase 12 — Integration, security, production readiness — NOT STARTED
+- **Tasks:** full journey with real Gemini; large export test; malformed files; API failure
+  injection; privacy/deletion verification; rate limiting; security review; performance; all
+  tests/lint/types/builds; deployment docs (target chosen with owner).
+- **Acceptance:** all 20 completion criteria in `goal.md` §12 verified or explicitly marked
+  unverifiable with reason.

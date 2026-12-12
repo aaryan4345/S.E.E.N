@@ -1,0 +1,93 @@
+# Architecture
+
+Status: **designed in Phase 0, not yet implemented.** Update this file whenever the real
+implementation diverges.
+
+## 1. Shape of the system
+
+A two-app monorepo, one backend process, one database file (locally). No microservices.
+
+```
+┌──────────────────────────┐   HTTPS/JSON    ┌─────────────────────────────────────────────┐
+│ frontend/ (Next.js 16,   │ ──────────────► │ backend/ (FastAPI)                           │
+│ React, TS, Tailwind)     │ ◄────────────── │  api/        routes, request/response models │
+│  - upload + consent      │   session cookie│  parsing/    WhatsApp parser (pure Python)    │
+│  - reports, universe,    │                 │  analytics/  deterministic statistics         │
+│    wrapped, lore, ask    │                 │  ai/         provider interface + Gemini      │
+│  - polls job progress    │                 │  prompts/    versioned prompt files           │
+└──────────────────────────┘                 │  pipeline/   6-stage analysis orchestration   │
+                                             │  retrieval/  FTS5 (+ embeddings) evidence    │
+                                             │  jobs/       persistent in-process job runner │
+                                             │  imaging/    image generation (optional)      │
+                                             │  db/         SQLAlchemy models, repositories  │
+                                             │  schemas/    Pydantic domain + AI schemas     │
+                                             └───────────────┬─────────────────────────────┘
+                                                             │
+                                      ┌──────────────────────┼─────────────────────┐
+                                      ▼                      ▼                     ▼
+                               SQLite (WAL, FTS5)     data/images/ (local)   Google Gemini API
+                               → Postgres later       → object store later
+```
+
+The browser never talks to Gemini. The Next.js app calls the FastAPI backend (proxied through
+Next.js rewrites in development so cookies stay same-origin).
+
+## 2. Technology decisions
+
+| Concern | Decision | Why |
+|---|---|---|
+| Backend | Python 3.15 (installed), FastAPI, Pydantic v2, Uvicorn | Required stack; wheels for pydantic-core and SQLAlchemy exist for cp315 arm64 (checked in Phase 0). |
+| Python env | `venv` + `pip` with `pyproject.toml` and pinned versions | `uv`/`poetry` not installed; avoids an extra tool. |
+| AI SDK | `google-genai` (official Google Gen AI SDK) | Required. Structured output via `response_schema` + Pydantic validation. |
+| Database | SQLite via SQLAlchemy 2.x + Alembic migrations, WAL mode | Zero-install locally, adequate for one-node deployment. SQLAlchemy keeps a Postgres migration path (only FTS needs a swap). |
+| Background jobs | Persistent job table + in-process asyncio worker | No Redis/Docker available, single process is enough. Progress is written by real pipeline steps; jobs interrupted by a restart are marked failed-retryable, never silently "completed". Swappable for a queue later. |
+| Retrieval (Ask AI, evidence) | SQLite FTS5 (BM25) first; Gemini embeddings added in Phase 10 if quality needs it | FTS5 is built into SQLite; no vector DB needed initially. |
+| Image storage | Local `data/images/` (gitignored), served via authenticated endpoint | Abstracted behind a storage interface for a bucket later. |
+| Frontend | Next.js 16 (App Router), React, TypeScript strict, Tailwind CSS | Required stack; latest stable on npm at Phase 0 is 16.5.1. |
+| Charts | Lightweight SVG components (decide in Phase 4/9; candidate: hand-built or a small lib) | Avoid heavy dashboard libraries. |
+| Testing | pytest (+ httpx test client), Ruff, mypy; Vitest + Testing Library, ESLint, `tsc`; Playwright for E2E in Phase 11/12 | Standard, maintained. |
+
+## 3. Key internal concepts
+
+- **Chat** — one uploaded export, owned by one browser session. Raw upload is parsed in memory and
+  **not retained**; only normalised messages are stored.
+- **Participant** — stable ID `p_<n>` per chat (ordered by first appearance) plus a DB UUID. Display
+  names are attributes, never keys. Name collisions/renames are handled by the parser.
+- **Message** — stable ID `m_<ordinal>` per chat (zero-padded in storage, compact in prompts),
+  with timestamp (naive local time as exported + parse confidence), sender participant ID or
+  `null` for system, type (`text`, `media_omitted`, `deleted`, `system`, `poll`, `location`,
+  `contact`, `edited`, ...), original text untouched.
+- **Analysis artifact** — any AI output (intelligence, observations, profile, roast set, universe,
+  storyline, wrapped narrative, lore) stored as validated JSON with cache key:
+  `(chat_id, kind, subject_id, prompt_version, schema_version, model_id, config_hash)`.
+- **Job** — a background unit of work with status, progress (steps done / total, current step
+  label), error category, and the artifact IDs it produced.
+
+## 4. Request flow (upload → report)
+
+1. `POST /api/chats` (multipart, consent flag required) → validate size/extension/encoding/content
+   sniff → parse → store chat, participants, messages → compute deterministic analytics →
+   return chat summary (participants, type, date range, counts). No AI involved.
+2. User picks a person/group/universe → `POST /api/chats/{id}/analyses/...` creates a job (or
+   returns the cached artifact) → worker runs only the pipeline stages that are missing.
+3. Frontend polls `GET /api/jobs/{id}` for real progress, then fetches the artifact.
+4. Python validators check every cited message ID and every number before an artifact is saved;
+   QA flags are stored alongside and drive what the UI shows.
+
+## 5. Scaling notes
+
+- Large chats: chunking keeps each Gemini call bounded; stages run per chunk then merge.
+- Parser streams line by line; target: 100k+ messages without loading derived structures twice.
+- Concurrency limited by a semaphore around Gemini calls (rate limits), configurable.
+- Moving to Postgres + a real queue + object storage is a deployment-phase decision, not needed for
+  correctness.
+
+## 6. Repository layout (target)
+
+```
+backend/   app/{api,core,parsing,analytics,ai,prompts,pipeline,retrieval,jobs,imaging,db,schemas}
+           tests/{unit,integration,fixtures}   pyproject.toml   alembic/
+frontend/  src/{app,components,lib,styles}    tests/
+docs/      architecture, schema, API, pipeline, security, testing, external dependencies
+data/      runtime only (db, images) — gitignored
+```

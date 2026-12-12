@@ -1,0 +1,63 @@
+# Security and Privacy
+
+Status: **requirements and design (Phase 0).** Each control is implemented in the phase noted and
+verified in Phase 12.
+
+## Data lifecycle
+
+| Data | Where | Retention | Phase |
+|---|---|---|---|
+| Uploaded file bytes | Memory only during parsing; never written to disk unencrypted, never logged | Discarded after parse | 2 |
+| Parsed messages + participants | DB, scoped to owner session | Until user deletes or retention expiry (`DATA_RETENTION_DAYS`, default 7) | 2 |
+| Analysis artifacts | DB | Same as chat; cascade-deleted with it | 4+ |
+| Generated images | `data/images/<chat_id>/` | Same as chat; deleted with it | 8 |
+| AI call telemetry | DB `ai_calls` | Token counts/latency/status only — no content | 3 |
+| Logs | stdout | Request IDs, timings, error categories — **never message text, names or file contents** | 1 |
+| Data sent to Gemini | Google | Subject to Google's terms; see note below | 3 |
+
+**Gemini data-use note:** content sent via the Gemini API **free tier** may be used by Google to
+improve its products; paid-tier usage is not used that way (per Google's Gemini API terms — owner
+must confirm current terms). Because users upload other people's private chats, the owner must
+choose the tier knowingly. The UI consent screen will state that messages are sent to Google Gemini
+for analysis.
+
+## Controls
+
+- **Consent:** upload endpoint rejects requests without an explicit consent flag; UI checkbox
+  states the user has permission from the conversation participants. (Phase 2)
+- **Access isolation:** anonymous browser session = random 256-bit token in an `HttpOnly`,
+  `SameSite=Lax`, `Secure` (in prod) cookie; only its SHA-256 hash is stored. Every chat query is
+  filtered by owner session; non-owned IDs return 404 (not 403) to avoid enumeration. IDs are
+  random UUIDs. (Phase 1–2)
+- **Deletion:** delete one chat (cascade: messages, artifacts, jobs, images) and "delete all my
+  data". Retention sweeper deletes expired chats. (Phase 2, verified 12)
+- **Upload validation:** max size (default 50 MB, configurable), `.txt` extension, UTF-8/UTF-16
+  decoding with BOM handling, binary sniffing (NUL bytes / undecodable → reject), must contain at
+  least one parseable WhatsApp line. Filenames are never used as filesystem paths. (Phase 2)
+- **Path safety:** all stored files use server-generated names under a fixed root; resolved paths
+  are checked to stay inside the root. (Phase 8)
+- **Secrets:** only from environment variables; validated at startup with errors naming the
+  missing variable but never its value; `.env` gitignored; key never sent to the browser. (Phase 1)
+- **Prompt injection:** messages are serialised as JSON data inside a delimited block; system
+  instruction declares them untrusted; no tools/function-calling exposed to the model; outputs are
+  schema-validated and IDs verified, so injected text cannot change application behaviour beyond
+  the content of a generated field. (Phase 3+)
+- **Safe errors:** API errors return a category + request ID; stack traces only in dev logs.
+- **Rate limiting:** per-session limits on uploads and AI jobs to contain cost abuse. (Phase 12)
+- **CORS/CSRF:** same-origin via Next.js proxy; state-changing endpoints require JSON or multipart
+  plus SameSite cookie; CORS allow-list from config.
+
+## Content rules (analysis and entertainment)
+
+Never generate or expose:
+- Content targeting appearance, body image, health, disabilities, vulnerabilities, trauma, family
+  circumstances, serious private disclosures.
+- Inferences about sensitive attributes (religion, caste, ethnicity, sexuality, political views,
+  health, finances) or psychological/medical diagnoses.
+- Romantic or private-feeling inferences; popularity/hierarchy/status judgments from counts.
+- Claims that fictional events really happened.
+
+Shareable outputs (Phase 11) exclude raw quotes by default and pass through the QA filter.
+
+The UI labels three kinds of content distinctly: **Observed** (evidence-backed), **Interpretation**
+(AI reading of patterns), **Fiction** (entertainment).

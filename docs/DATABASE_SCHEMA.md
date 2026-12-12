@@ -1,0 +1,19 @@
+# Database Schema
+
+Status: **draft design (Phase 0).** Implemented with SQLAlchemy 2 + Alembic starting Phase 1/2.
+SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except the FTS5 table.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `sessions` | `id` UUID PK, `token_hash` (unique), `created_at`, `last_seen_at` | Anonymous browser owner. Raw token never stored. |
+| `chats` | `id` UUID PK, `owner_session_id` FK, `title`, `chat_type` (`group`/`direct`), `source_format` (e.g. `android_dash_24h_dmy`), `message_count`, `first_ts`, `last_ts`, `parser_version`, `created_at`, `expires_at` | No original filename stored beyond a sanitised display title. |
+| `participants` | `id` UUID PK, `chat_id` FK, `local_id` (`p1`…), `display_name`, `message_count`, `first_seen_message_ordinal` | Unique (`chat_id`, `local_id`). |
+| `messages` | `chat_id` FK, `ordinal` int (PK with chat_id), `ts`, `ts_confidence`, `participant_id` FK nullable, `kind` enum, `text`, `is_edited` | `local message id` = `m{ordinal}`. System messages have null participant. |
+| `messages_fts` | FTS5 virtual table over `text` (content=`messages`) | Retrieval for Ask AI / evidence. |
+| `analytics` | `chat_id` PK, `version`, `data` JSON | Deterministic statistics snapshot. |
+| `artifacts` | `id` UUID PK, `chat_id` FK, `kind`, `subject` (`chat`, `p3`, `p1:p4`, universe key), `prompt_version`, `schema_version`, `model_id`, `config_hash`, `data` JSON, `qa` JSON, `status`, `created_at` | Unique cache key over (`chat_id`,`kind`,`subject`,`prompt_version`,`schema_version`,`model_id`,`config_hash`) for the current artifact; regenerations keep history via `superseded_by`. |
+| `jobs` | `id` UUID PK, `chat_id` FK, `kind`, `params` JSON, `status` (`queued`/`running`/`succeeded`/`failed`/`cancelled`), `progress_done`, `progress_total`, `step_label`, `error_category`, `error_message_safe`, timestamps | Progress is written by real pipeline steps. |
+| `ai_calls` | `id`, `job_id` FK nullable, `task`, `model_id`, `prompt_version`, `input_tokens`, `output_tokens`, `latency_ms`, `status`, `error_category`, `cost_estimate_usd`, `created_at` | No prompt/response content. |
+| `images` | `id` UUID PK, `chat_id` FK, `artifact_id` FK, `kind`, `storage_key`, `spec_hash`, `status`, `created_at` | File lives under `data/images/`. |
+
+All child tables `ON DELETE CASCADE` from `chats`; deleting a session cascades to its chats.

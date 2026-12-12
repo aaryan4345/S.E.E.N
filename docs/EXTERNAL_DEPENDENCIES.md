@@ -1,0 +1,26 @@
+# External Dependencies
+
+Statuses: NOT STARTED / BLOCKED / AWAITING USER / VERIFIED. Never mark VERIFIED without running the
+verification method.
+
+| Dependency | Purpose | Phase | Owner | Setup | Verification | Status |
+|---|---|---|---|---|---|---|
+| Python 3.15.2 + pip | Backend runtime | 1 | AGENT | Already installed (`/Library/Frameworks/Python.framework`) | `python3 --version`; wheels for pydantic-core, sqlalchemy, google-genai, fastapi, uvicorn downloaded OK for cp315 arm64 in Phase 0 | VERIFIED (availability) |
+| Node 26.15 + npm 11.21 | Frontend runtime | 1 | AGENT | Already installed | `node --version`; `npm view next version` → 16.5.1 reachable | VERIFIED (availability) |
+| SQLite 3.51 (FTS5) | Database + search | 1 | AGENT | Bundled | Python `sqlite3` FTS5 check in Phase 1 | NOT STARTED |
+| Python/npm packages | Libraries | 1+ | AGENT | `pip install -e .[dev]`, `npm install` | Install + import/build | NOT STARTED |
+| **Gemini API key** | All AI features | 3 (needed before Phase 3 can be verified) | **USER** | See "Gemini API key" below | `GET /api/health` reports `ai_configured: true`; live structured-call test passes | AWAITING USER (not blocking until Phase 3) |
+| Gemini billing tier decision | Privacy (free-tier data use) + rate limits | 3 | **USER** | Decide free vs paid tier in Google AI Studio | Owner confirmation recorded in `memory.md` | AWAITING USER |
+| Gemini image model access | Phase 8 visuals | 8 | USER (key) / AGENT (verify) | Same key; image models may need paid tier | Live image-generation test | NOT STARTED |
+| Hosting/deployment target | Production deploy | 12 | **USER** decision | To be proposed in Phase 12 | Deployed health check | NOT STARTED |
+| GitHub CLI (`gh`) | Optional PR workflow | — | USER (optional) | Not installed; not required | — | NOT REQUIRED |
+
+## Gemini API key (for Phase 3)
+
+1. Go to https://aistudio.google.com/apikey and sign in with your Google account.
+2. Click **Create API key** (choose or create a Google Cloud project when asked).
+3. In this repo, copy `backend/.env.example` to `backend/.env` (created in Phase 1).
+4. Paste the key as `GEMINI_API_KEY=...` in `backend/.env`. Do **not** paste it in chat.
+5. Tell the agent "key added". The agent verifies by calling the health endpoint and a live test.
+
+`backend/.env` is gitignored; the key is only read by the backend.
