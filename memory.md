@@ -99,7 +99,7 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Open decisions / owner input pending
 - Whether the owner wants their real export run through Gemini (free tier ⇒ Google may use it).
   Not done without an explicit yes; the UI consent step is the normal way.
-- Deployment target: **this Mac + Cloudflare Tunnel** (owner, 2026-12-12). Waiting on the owner's dashboard setup (domain, tunnel, token file).
+- Deployment: **live on this Mac via a Cloudflare quick tunnel** (owner, 2026-12-12; no Cloudflare account or domain yet). The address changes on each tunnel restart.
 
 ## Parser facts (Phase 2)
 - `app/parsing/` pure; version `whatsapp_txt_v1` stored per chat. Message IDs `m<ordinal>` count
@@ -316,4 +316,10 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   `stop`/`start`, check `tunnel.log` for a registered connection, then verify through the
   owner's hostname: health, headers, cookie, that `X-Forwarded-For` gives the visitor IP (confirm
   TRUSTED_PROXY_HOPS=1), and a synthetic upload and delete.
+- Update (same day): the owner has no Cloudflare account or domain, so we are running a **quick tunnel**
+  (no token file → quick mode). Verified end to end through Cloudflare. XFF measured: the visitor
+  IP is right-most, a forged value is left, plus CF-Connecting-IP → `TRUSTED_PROXY_HOPS=1` is confirmed.
+  A new quick-tunnel hostname took ~75 s to resolve. To move to a stable domain later: owner
+  creates an account and domain, saves the token file, then `stop`/`start` (the script switches to
+  named mode).
 

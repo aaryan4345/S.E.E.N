@@ -1,9 +1,18 @@
 # Deployment
 
-Status: the chosen target is **this Mac behind a Cloudflare Tunnel** (owner decision,
-2026-12-12). The production-mode run on the Mac is verified locally; the public address is live
-only once the owner's tunnel is connected (see `docs/EXTERNAL_DEPENDENCIES.md`). The general
-requirements below apply to any host.
+Status: **live on this Mac through a Cloudflare quick tunnel** (owner decision, 2026-12-12).
+A quick tunnel needs no Cloudflare account. Its random `*.trycloudflare.com` address changes on
+every tunnel restart (`deploy/mac/chat-universe.sh status` prints it), and Cloudflare intends it
+for testing. Moving to a stable address on the owner's own domain is the named-tunnel setup
+below, and needs a Cloudflare account and a domain. The general requirements further down apply
+to any host.
+
+Verified through the quick tunnel: health (`environment: production`), CSP and frame headers,
+`no-store` on the API, `Secure` + `HttpOnly` session cookie, a fictional upload, statistics and
+delete, and production logs free of names and message text. A new quick tunnel's address took
+about 75 s to resolve. Measured forwarding: Cloudflare appends the visitor's IP as the
+right-most `X-Forwarded-For` entry (a forged entry stays to its left) and sends
+`CF-Connecting-IP`, so `TRUSTED_PROXY_HOPS=1` is correct.
 
 ## This Mac + Cloudflare Tunnel
 
@@ -28,7 +37,7 @@ Everything runs from `deploy/mac/chat-universe.sh` (`build`, `start`, `stop`, `s
   release; the binary's SHA-256 matched the release notes and it is signed by Cloudflare Inc.
   (Developer ID `68WVV388M8`).
 
-One-time Cloudflare setup (owner, in the Cloudflare dashboard):
+Stable address on your own domain (named tunnel), one-time setup in the Cloudflare dashboard:
 
 1. Add your domain to Cloudflare (its nameservers must point to Cloudflare).
 2. Zero Trust → Networks → Tunnels → create a tunnel of type Cloudflared and name it.
