@@ -9,6 +9,10 @@ _Last updated: 2026-12-12, end of Phase 2._
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with participants, parse report, message browser, delete / delete-all; retention
   sweeper. **No AI analysis yet.**
+- Gemini key in `backend/.env` (2026-12-12): accepted by `models.list` (70 models, incl.
+  gemini-2.5-*, gemini-3.x flash/pro previews, gemini-*-latest aliases, image models
+  gemini-2.5-flash-image / gemini-3.x-*-image, gemini-embedding-001/2). Key is 53 chars, not `AIza…`
+  format — fine. **Billing tier not yet confirmed by owner.**
 - Real export verified (2026-12-12): one iPhone group export in `private_samples/` (gitignored).
   Check it with an aggregate-only script — never print names or text.
 
