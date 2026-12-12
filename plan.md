@@ -37,7 +37,7 @@ frontend); Phase 11 polishes and completes it.
 - **Result:** all met. Backend 15 tests, frontend 3 tests; browser-verified (light/dark/mobile,
   backend-down → Retry → recovered). Deviation: no Makefile (per-app commands documented instead).
 
-## Phase 2 — WhatsApp parser + upload — COMPLETED (2026-12-12; real-export check pending owner sample)
+## Phase 2 — WhatsApp parser + upload — COMPLETED (2026-12-12; real export verified)
 - **Tasks:** format detection (Android `dd/mm/yy, hh:mm - Name: msg`, iOS `[dd/mm/yy, hh:mm:ss] Name: msg`,
   12h/24h, AM/PM variants incl. `a.m.`, narrow NBSP U+202F, LRM marks, 2/4-digit years, `.`/`-`/`/`
   separators); DMY vs MDY disambiguation across the whole file; multiline continuation; system
@@ -51,10 +51,11 @@ frontend); Phase 11 polishes and completes it.
   and deletion pass; manual browser upload of a real export (owner-provided, kept in
   `private_samples/`) shows correct participants.
 - **Result:** 20 synthetic fixtures + generated cases (BOM, UTF-16, CRLF, zip, binary, 100k
-  messages in ~0.8 s). 65 backend tests, 11 frontend tests green. Browser-verified upload →
+  messages in ~0.8 s). 66 backend tests, 11 frontend tests green. Browser-verified upload →
   participants → messages → delete / delete-all; 30 MB (291k msgs, ~7 s) and ~50 MB (485k msgs,
-  ~12 s) uploads through the Next.js proxy. **Not yet done: a real owner-provided export** — no
-  file in `private_samples/` yet. Deviations: raw-body upload instead of multipart (no temp files);
+  ~12 s) uploads through the Next.js proxy. Real owner export (iPhone group, 271 messages,
+  24 people) parsed and uploaded end to end with 0 warnings after two fixes (iOS poll-option
+  direction marks; captioned media). Deviations: raw-body upload instead of multipart (no temp files);
   FTS5 table deferred to Phase 10 (tokenizer choice depends on Hindi/Hinglish retrieval testing).
 
 ## Phase 3 — Gemini integration — NOT STARTED (needs Gemini API key: USER)

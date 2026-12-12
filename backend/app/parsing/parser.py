@@ -238,6 +238,10 @@ def _classify(
         content = content[: edited_match.start()]
 
     kind = _content_kind(content)
+    captioned = P.CAPTIONED_MEDIA.search(content) if kind is MessageKind.TEXT else None
+    if captioned:
+        kind = MessageKind.MEDIA
+        content = content[: captioned.start()] + captioned["placeholder"]
     # iOS writes notifications as "<group or contact name>: <LRM><event>".
     if (
         kind is MessageKind.TEXT
@@ -269,7 +273,8 @@ def _content_kind(content: str) -> MessageKind:
 
 
 def _clean_text(text: str) -> str:
-    return _strip_invisible(text).rstrip()
+    # iOS also prefixes some continuation lines (e.g. poll options) with direction marks.
+    return "\n".join(_strip_invisible(line) for line in text.split("\n")).rstrip()
 
 
 def _assign_participants(messages: list[ParsedMessage]) -> list[ParsedParticipant]:

@@ -9,8 +9,8 @@ _Last updated: 2026-12-12, end of Phase 2._
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with participants, parse report, message browser, delete / delete-all; retention
   sweeper. **No AI analysis yet.**
-- Still owed from Phase 2: verifying against a **real** export (owner hasn't put one in
-  `private_samples/` yet). All parser evidence so far is from synthetic fixtures.
+- Real export verified (2026-12-12): one iPhone group export in `private_samples/` (gitignored).
+  Check it with an aggregate-only script — never print names or text.
 
 ## Repository facts
 - Remote: `origin` → github.com/aaryan4345/Chatter-Box, default branch `main`.
@@ -65,6 +65,9 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 - System-event phrases are English-UI only; other UI languages fall back to "header without
   `Name:` = system". iOS notifications come as `<group name>: <LRM>event` — group name excluded
   from participants and used as subject fallback.
+- iOS specifics seen in the real export: poll options prefixed with LRM per line; captioned media
+  as `<caption> <LRM>image omitted` (→ MEDIA, caption kept); "pinned a message" / "joined using a
+  group link" notifications sometimes timestamped out of order (harmless; no warning).
 - Contact names containing ": " are split at the first ": " (documented limitation).
 - Date order: 4-digit first part → YMD; any part > 12 decides DMY/MDY; else chronology score;
   else DMY + `date_order_ambiguous` warning (not raised when day == month everywhere).

@@ -81,6 +81,11 @@ MEDIA = re.compile(
     r"|null)$",
     re.IGNORECASE,
 )
+# iOS appends the placeholder to a caption: "<caption> <LRM>image omitted".
+CAPTIONED_MEDIA = re.compile(
+    r"\u200e(?P<placeholder>(?:image|video|audio|sticker|GIF|document) omitted)$",
+    re.IGNORECASE,
+)
 POLL = re.compile(r"^POLL:")
 LOCATION = re.compile(r"^(?:location: https?://\S+|Live location shared)$", re.IGNORECASE)
 CALL = re.compile(

@@ -4,7 +4,9 @@ Status: tooling **installed and running (Phase 1)**: pytest 9.2 + httpx TestClie
 mypy 2.4 (strict), Vitest 5.1 + Testing Library + jsdom, ESLint 10 (next config), tsc.
 Backend tests use an isolated temp SQLite DB per test and never read `backend/.env`.
 Phase 1 results: backend 15 passed; frontend 3 passed.
-Phase 2 results: backend 65 passed (35 parser, 14 chat API, 16 system/config); frontend 11 passed.
+Phase 2 results: backend 66 passed (36 parser, 14 chat API, 16 system/config); frontend 11 passed.
+Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
+aggregates inspected (counts, kinds, masked line shapes).
 
 ## Layers
 

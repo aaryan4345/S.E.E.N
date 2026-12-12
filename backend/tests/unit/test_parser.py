@@ -328,3 +328,22 @@ def test_large_export_parses_within_time_bound() -> None:
     assert len(chat.participants) == 6
     assert chat.messages[-1].local_id == "m99999"
     assert elapsed < 5.0, f"parsing took {elapsed:.2f}s"
+
+
+def test_ios_poll_options_captioned_media_and_out_of_order_notifications() -> None:
+    """Structure observed in a real iPhone export (content here is fictional)."""
+    chat = load("ios_polls_captions_pins.txt")
+    assert chat.chat_type is ChatType.GROUP
+    assert chat.group_subject == "Trail Crew"
+    assert [p.display_name for p in chat.participants] == ["Marta Quill", "Ivo Brandt", "Sol Reyes"]
+    poll = next(m for m in chat.messages if m.kind is MessageKind.POLL)
+    assert poll.text.split("\n")[2] == "OPTION: Ridge loop (2 votes)"
+    assert not any(c in m.text for m in chat.messages for c in "‎‏﻿")
+    captioned = chat.messages[4]
+    assert captioned.kind is MessageKind.MEDIA
+    assert captioned.text == "view from last time, we should go back there image omitted"
+    system = [m.text for m in chat.messages if m.kind is MessageKind.SYSTEM]
+    assert "Marta Quill pinned a message" in system
+    assert "Sol Reyes joined using a group link." in system
+    # WhatsApp lists some notifications out of time order; that must not trigger date warnings.
+    assert chat.warnings == []

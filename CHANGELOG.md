@@ -21,6 +21,9 @@ All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
   uploads (set `experimental.proxyClientMaxBodySize: "64mb"`); Devanagari initials were split on
   combining marks (now grapheme-aware); spurious date-ambiguity warning when day == month.
 - Removed unused `python-multipart` dependency.
+- Verified against the owner's real iPhone export (aggregate checks only). Fixed: invisible
+  direction marks left in iOS poll options; captioned media (`caption ‎image omitted`) classified as
+  text. New fixture `ios_polls_captions_pins.txt` reproduces the structure with fictional content.
 
 ## 2026-12-12 — Phase 1: Project foundation
 - Backend (`backend/`): FastAPI app factory; pydantic-settings config with production validation

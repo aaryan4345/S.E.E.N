@@ -166,3 +166,6 @@ WhatsApp Chat*.zip
 
 # Local machine config (contains absolute paths)
 .claude/launch.json
+
+# macOS
+.DS_Store
