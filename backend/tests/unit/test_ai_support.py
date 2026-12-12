@@ -125,6 +125,18 @@ def test_every_active_prompt_loads_with_preamble() -> None:
             assert rule in prompt.system
 
 
+def test_person_prompts_do_not_guess_gendered_pronouns() -> None:
+    for name in (
+        "behaviour",
+        "behaviour_merge",
+        "personality",
+        "character_match",
+        "roasts",
+        "claim_qa",
+    ):
+        assert "they/them" in load_prompt(name).system
+
+
 def test_released_prompt_files_are_immutable() -> None:
     """Editing a released prompt is forbidden: add a new version file and pin it instead."""
     pinned = json.loads((PROMPTS_DIR / "RELEASED.json").read_text())

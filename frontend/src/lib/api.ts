@@ -532,6 +532,33 @@ const chatPath = (chatId: string) => `/chats/${encodeURIComponent(chatId)}`;
 
 export const getPeople = (chatId: string) =>
   apiGet<PeopleState>(`${chatPath(chatId)}/people`);
+
+export type GroupClaim = {
+  title: string; text: string; message_ids: string[]; participant_ids: string[];
+  qa_verdict: "VALID" | "WEAK_EVIDENCE" | "UNSUPPORTED" | "CONTRADICTED" | "DUPLICATE" | "INAPPROPRIATE" | null;
+  qa_reason: string | null;
+};
+export type GroupData = {
+  archetype: string; overview: GroupClaim; dynamics: GroupClaim[]; collective_humour: GroupClaim[];
+  roles: GroupClaim[]; awards: GroupClaim[]; uncertainties: string[];
+};
+export type GroupState = {
+  status: AnalysisStatus; ai_available: boolean; map_ready: boolean; job: Job | null;
+  result: null | { artifact_id: string; created_at: string; data: GroupData;
+    reply_stats: { replier: string; replied_to: string; count: number }[];
+    evidence: Record<string, EvidenceMessage> };
+};
+export type PairState = { status: AnalysisStatus; job: Job | null; result: null | {
+  artifact_id: string; created_at: string; participants: string[]; data: {
+    dynamic: GroupClaim; similarities: GroupClaim[]; differences: GroupClaim[]; collaboration: GroupClaim;
+  }; evidence: Record<string, EvidenceMessage>;
+}; };
+export const getGroup = (chatId: string) => apiGet<GroupState>(`${chatPath(chatId)}/group`);
+export const startGroup = (chatId: string) => apiPost<GroupState>(`${chatPath(chatId)}/group`, {});
+export const getPair = (chatId: string, a: string, b: string) =>
+  apiGet<PairState>(`${chatPath(chatId)}/pairs?${new URLSearchParams({ participant_a: a, participant_b: b })}`);
+export const startPair = (chatId: string, a: string, b: string) =>
+  apiPost<PairState>(`${chatPath(chatId)}/pairs`, { participant_a: a, participant_b: b });
 export const getProfile = (
   chatId: string,
   participantId: string,

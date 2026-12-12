@@ -18,6 +18,12 @@ roast/safety/placeholder/config-hash rules; people API 7 with a labelled task-di
 provider: eligibility, map required, full run with QA drops and Python-filled numbers, roast-level
 and regeneration rerun only roasts, invented numbers fail and resume, forbidden-topic roasts fail,
 privacy); live: 7 passed (adds the full profile on the fictional chat). Frontend 22 passed.
+Phase 6 verification: backend Ruff, format and mypy pass; 157 backend tests pass, including group
+and pair API flows with the labelled fake provider and claim-verdict filtering. The 100k-message
+analytics test passes in 8.76s after bounded per-calculation text-metric caches (cache lifetime is
+one calculation). Eight live tests were deselected, so real Gemini group/pair behavior is **not
+run**. Frontend lint, typecheck, 22 tests and production build pass (build used
+`next build --webpack`; Turbopack cannot start its CSS worker in this environment).
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).
 

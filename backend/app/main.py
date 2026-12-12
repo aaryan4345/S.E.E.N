@@ -16,6 +16,7 @@ from app.ai.errors import AIError
 from app.ai.gemini import GeminiProvider
 from app.ai.provider import LLMProvider
 from app.api.routes import analysis, chats, people, system
+from app.api.routes import groups as group_routes
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, log_fields
@@ -23,6 +24,7 @@ from app.core.middleware import RequestContextMiddleware
 from app.db.migrate import upgrade_to_head
 from app.db.session import Database
 from app.jobs.runner import JobRunner
+from app.pipeline.group import GROUP_JOB, PAIR_JOB, GroupStage
 from app.pipeline.intelligence import JOB_KIND, IntelligenceConfig, IntelligenceStage
 from app.pipeline.profile import PROFILE_JOB, ROASTS_JOB, ProfileSettings, ProfileStage
 from app.services.ai_telemetry import make_db_recorder
@@ -87,12 +89,15 @@ def create_app(
     profiles = ProfileStage(
         app.state.db, app.state.ai_provider, ProfileSettings.from_settings(settings)
     )
+    group_stage = GroupStage(app.state.db, app.state.ai_provider, settings)
     app.state.job_runner = JobRunner(
         app.state.db,
         {
             JOB_KIND: stage.run,
             PROFILE_JOB: profiles.run_profile,
             ROASTS_JOB: profiles.run_roasts,
+            GROUP_JOB: group_stage.run,
+            PAIR_JOB: group_stage.run_pair,
         },
     )
 
@@ -109,4 +114,5 @@ def create_app(
     app.include_router(chats.router, prefix="/api")
     app.include_router(analysis.router, prefix="/api")
     app.include_router(people.router, prefix="/api")
+    app.include_router(group_routes.router, prefix="/api")
     return app

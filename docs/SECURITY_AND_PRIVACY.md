@@ -70,3 +70,10 @@ Shareable outputs (Phase 11) exclude raw quotes by default and pass through the 
 
 The UI labels three kinds of content distinctly: **Observed** (evidence-backed), **Interpretation**
 (AI reading of patterns), **Fiction** (entertainment).
+
+Phase 6 group and pair claims validate cited message and participant IDs before saving; the API
+re-reads cited messages from the database for display. A separate model-based claim-verdict QA pass
+reviews cited evidence; unsupported, contradicted, duplicate, inappropriate and deterministically
+blocked claims are removed, while weak claims remain labelled. Prompts prohibit romance, hierarchy,
+status, and sensitive inferences. Versioned individual, group and pair prompts require participant
+names or they/them pronouns rather than guessing pronouns from names.

@@ -17,6 +17,7 @@ import statistics
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 
 from app.analytics.emoji import extract_emoji
 from app.analytics.models import (
@@ -69,6 +70,13 @@ def compute_analytics(
 ) -> ChatAnalytics:
     """``messages`` must be in chat order; ``participant_ids`` lists every participant."""
     pids = list(participant_ids)
+    # WhatsApp exports often repeat a small set of stock messages or short replies. Keep bounded
+    # caches local to this calculation: this avoids repeated parsing without retaining chat text
+    # across requests or after a chat is deleted.
+    word_count_for = lru_cache(maxsize=2048)(word_count)
+    question_for = lru_cache(maxsize=2048)(is_question)
+    emoji_for = lru_cache(maxsize=2048)(lambda text: tuple(extract_emoji(text)))
+    link_for = lru_cache(maxsize=2048)(lambda text: any(m in text.lower() for m in _LINK_MARKERS))
     spoken = [m for m in messages if m.participant is not None]
     texts = [m for m in spoken if m.kind == "text"]
     gap = timedelta(minutes=CONVERSATION_GAP_MINUTES)
@@ -134,12 +142,12 @@ def compute_analytics(
             deleted[p] += 1
         elif m.kind == "text":
             text_msgs[p] += 1
-            words[p] += word_count(m.text)
-            if is_question(m.text):
+            words[p] += word_count_for(m.text)
+            if question_for(m.text):
                 questions[p] += 1
-            if any(marker in m.text.lower() for marker in _LINK_MARKERS):
+            if link_for(m.text):
                 links[p] += 1
-            emoji_by[p].update(extract_emoji(m.text))
+            emoji_by[p].update(emoji_for(m.text))
 
     total_spoken = len(spoken)
     participants = [
@@ -306,16 +314,21 @@ def _ngrams(words: list[str]) -> set[tuple[str, ...]]:
 
 
 def _recurring_phrases(texts: Sequence[AnalyticsMessage]) -> list[Phrase]:
-    per_message: list[tuple[AnalyticsMessage, set[tuple[str, ...]]]] = []
+    @lru_cache(maxsize=2048)
+    def message_ngrams(text: str) -> frozenset[tuple[str, ...]]:
+        words = tokens(text)
+        if not words or len(words) > MAX_PHRASE_TOKENS_PER_MESSAGE:
+            return frozenset()
+        return frozenset(_ngrams(words))
+
+    per_message: list[tuple[AnalyticsMessage, frozenset[tuple[str, ...]]]] = []
     counts: Counter[tuple[str, ...]] = Counter()
     for m in texts:
-        words = tokens(m.text)
-        if not words or len(words) > MAX_PHRASE_TOKENS_PER_MESSAGE:
+        grams = message_ngrams(m.text)
+        if not grams:
             continue
-        grams = _ngrams(words)
-        if grams:
-            per_message.append((m, grams))
-            counts.update(grams)
+        per_message.append((m, grams))
+        counts.update(grams)
 
     candidates = {g for g, c in counts.items() if c >= MIN_PHRASE_MESSAGES}
     if not candidates:

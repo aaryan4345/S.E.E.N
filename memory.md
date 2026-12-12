@@ -1,9 +1,11 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, end of Phase 5._
+_Last updated: 2026-12-12, Phase 6 implementation checkpoint._
 
 ## Current state
-- **Phases 0–5 COMPLETED.** Next: **Phase 6 — Group analysis** (awaiting owner's `continue`).
+- **Phases 0–5 COMPLETED. Phase 6 IN PROGRESS.** Group/pair analysis and its UI are implemented;
+  see exact remaining steps below. Do not start Phase 7 until Phase 6 is verified and the owner
+  types `continue`.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -155,8 +157,34 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
 ## Phase 5 facts / open items (2026-12-12)
 - Free-tier daily quota ran out during the browser run (roasts step → `quota_exhausted`, shown
   honestly with retry). Retry Asha's roasts in the UI once quota resets to finish UI verification.
-- Generated prose infers gender pronouns from names ("her" for Asha). Fix in Phase 6: add
-  `*_v2` prompts requiring the person's name or they/them; never edit pinned v1 files.
+- Resolved in Phase 6: active individual prompts v2 require the participant's name or they/them;
+  released v1 prompts remain unchanged. Group/pair prompts similarly avoid pronoun guesses.
 - `behaviour_merge_v1` not yet exercised live (fictional chat fits one part).
 - Dev console shows Next 16 "instant navigation" warnings for stats/map routes (pre-existing).
 - Live cost per person ~46k tokens, 8 calls, ~100 s; owner's sample has 24 people → budget.
+
+## Phase 6 checkpoint (2026-12-12)
+- Added `backend/app/pipeline/group.py`: group portrait, evidence-backed roles/awards, deterministic
+  reply adjacency, and on-demand pair analysis. Both require consent + the stage-1 map, cache by
+  prompt/schema/model, validate message and participant IDs before save, and re-read evidence on
+  API reads. Group portrait rejects direct chats. No migration needed.
+- Added version-pinned group/pair analysis and claim-QA prompts. The QA stage reviews each claim
+  against cited messages; unsupported, contradicted, duplicate, inappropriate, and deterministically
+  blocked claims are removed, while weak-evidence claims remain labelled. Required overview/pair
+  dynamic claims must pass. `/group` includes job states, evidence expansion, reply connections,
+  and pair selection.
+- Active individual prompts are now v2 for behaviour extraction/merge, profile synthesis, character
+  matches, roasts, and QA. They require names or they/them pronouns. Group and pair prompts also
+  prohibit pronoun guesses. No pinned prompt was edited.
+- `compute_analytics` uses bounded memoization scoped to one calculation for repeated text metrics;
+  it does not retain message text between requests. The unchanged 100k-message performance test now
+  passes in 8.76s.
+- **Verification:** backend Ruff/format/mypy clean; full offline suite 157 passed, 8 deselected;
+  frontend lint/typecheck and 22 tests pass; production build passes with Webpack. Default
+  Turbopack cannot start a CSS worker in this environment.
+- **Not verified:** real Gemini group/pair behavior. The gated live test uses a fictional chat only
+  and was not run because Phase 5 notes record exhausted free-tier quota. No private export was sent.
+- **Exact next step:** when free-tier quota is available, run
+  `cd backend && .venv/bin/pytest -m live -s tests/live/test_group_live.py`. If unavailable, report
+  NOT RUN and wait; do not mark Phase 6 complete or start Phase 7 until live validation succeeds
+  and the owner reviews the phase report.

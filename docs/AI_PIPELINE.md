@@ -1,7 +1,22 @@
 # AI Pipeline
 
-Status: **provider layer (Phase 3), stage 1 (Phase 4) and per-person stages 2, 3, 5-matches,
-5-roasts and 6 (Phase 5) implemented and verified live.**
+Status: **provider layer (Phase 3), stage 1 (Phase 4), per-person stages 2, 3, 5-matches,
+5-roasts and 6 (Phase 5), and group/pair analysis (Phase 6) implemented.**
+
+### Implemented (Phase 6)
+- `app/pipeline/group.py` builds a group portrait from the cached stage-1 map and Python-computed
+  reply adjacency. Group roles describe conversational contributions; they do not imply status.
+- Pair analysis is on demand, keyed by the sorted participant IDs, and receives bounded relevant
+  messages plus stage-1 interaction patterns and computed reply counts.
+- Both outputs require citations checked against the chat before save, then a separate
+  `group_claim_qa` verdict call reviews every claim against only its cited messages. Unsupported,
+  contradicted, duplicate, inappropriate and deterministically blocked claims are removed; weak
+  claims remain labelled. The required group portrait and pair dynamic must pass. Evidence is
+  re-read from the database when returned.
+- New individual prompt versions require names or they/them pronouns, avoiding gender guesses from
+  names. Released v1 prompts remain pinned and unchanged.
+- Endpoints and dashboard expose real queued/running/failed states and support retry. Both jobs
+  require the previously stored AI consent and a completed conversation map.
 
 ### Implemented (Phase 5)
 - `app/pipeline/profile.py` `ProfileStage`, job `participant_profile` (6 steps) and

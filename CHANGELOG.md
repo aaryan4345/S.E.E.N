@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — Phase 6 group analysis (implementation ready; live check pending)
+- Added evidence-cited group portraits, computed reply adjacency, evidence-backed awards, and
+  on-demand pair analysis behind consent and conversation-map prerequisites.
+- Added a Group dashboard with group patterns, message evidence, reply connections, pair selection,
+  and honest job states. Added a separate verdict-style QA pass, versioned prompt and artifact
+  caching without a schema migration, and pronoun-safe v2 individual prompts.
+- Optimized repeated analytics text processing with bounded per-calculation caches; the existing
+  100k-message performance check passes without changing its threshold.
+- Verification: backend 157 passed / 8 live tests deselected; Ruff, format and strict mypy pass.
+  Frontend 22 tests, lint, typecheck and Webpack production build pass. Live Gemini group/pair
+  verification remains NOT RUN because the known free-tier quota was exhausted.
+
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
 ## 2026-12-12 — Phase 5: Individual personality analysis

@@ -97,11 +97,18 @@ frontend); Phase 11 polishes and completes it.
 - **Acceptance:** live run produces validated profile with every claim traceable to real message
   IDs; changing roast level reruns only roasts; safety filter tests.
 
-## Phase 6 — Group analysis — NOT STARTED
+## Phase 6 — Group analysis — IN PROGRESS
 - **Tasks:** group profile, roles, collective humour, interaction stats (reply adjacency), awards
   with evidence, pair analysis on request; frontend group dashboard.
 - **Acceptance:** live run validated; awards cite evidence; no hierarchy/romance language (QA +
   tests).
+- **Implemented:** group portrait + pair jobs, artifact caching, cited claims with Python ID checks,
+  server re-reads for evidence, deterministic reply-adjacency counts, consent/map prerequisites,
+  separate verdict-style QA with weak-claim labels and filtering, Group dashboard, versioned
+  pronoun-safe individual/group/pair prompts, and offline API/schema tests. The 100k analytics
+  timing test now passes (8.76s) with bounded per-calculation caches; its threshold is unchanged.
+- **Remaining to complete:** run the gated group/pair live test on its fictional fixture when
+  free-tier quota is available. Live Gemini verification was not run in this checkpoint.
 
 ## Phase 7 — Fictional Universe Engine — NOT STARTED
 - **Tasks:** universe/tone selection incl. custom; comparative cast assignment in one call;

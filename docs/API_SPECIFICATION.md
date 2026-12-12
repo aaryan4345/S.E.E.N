@@ -1,6 +1,6 @@
 # API Specification
 
-Status: system, chat, statistics, stage-1, job and people/profile endpoints **implemented (Phases 1–5)**; the rest are planned. Endpoints are marked with the phase that implements them; update
+Status: system, chat, statistics, stage-1, job, people/profile, group and pair endpoints **implemented (Phases 1–6)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
@@ -24,8 +24,10 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `GET /api/chats/{chat_id}/people/{pid}?tone&depth&roast&character_matching` | **Implemented.** `ProfileState`: eligibility (`unavailable_reason`), status/job, `measured` stats, verified `observations` (with verdict), `observations_dropped`, `frequency_adjustments`, `profile`, `matches` (with catalogue character), `roasts {items, variant, dropped}` (latest variant at that config), `evidence` (every cited message re-read from the DB). 404 for unknown person. | 5 |
 | `POST /api/chats/{chat_id}/people/{pid}/profile` | **Implemented.** Body `{config}`. Runs observations → QA → profile → matches → roasts, reusing every cached step. 503 `ai_unavailable`, 400 `consent_required`, 422 `insufficient_data`, 409 `map_required`; 202 when queued, 200 when ready or already running. | 5 |
 | `POST /api/chats/{chat_id}/people/{pid}/roasts` | **Implemented.** Body `{config}`. A new roast variant only (409 `map_required`/no profile yet). | 5 |
-| `POST /api/chats/{chat_id}/group` | Group profile + awards | 6 |
-| `POST /api/chats/{chat_id}/pairs` | Pair analysis for requested pairs | 6 |
+| `GET /api/chats/{chat_id}/group` | **Implemented.** Group job status and cached portrait with computed reply adjacency and re-read evidence. | 6 |
+| `POST /api/chats/{chat_id}/group` | **Implemented.** Queue group profile, roles, collective humour, dynamics and evidence-backed awards. Requires consent and stage-1 map. | 6 |
+| `GET /api/chats/{chat_id}/pairs?participant_a=p1&participant_b=p2` | **Implemented.** Pair job status and cached result with re-read evidence. | 6 |
+| `POST /api/chats/{chat_id}/pairs` | **Implemented.** Body `{participant_a,participant_b}`; queue on-demand pair analysis. Requires consent and stage-1 map. | 6 |
 | `POST /api/chats/{chat_id}/universes` | Cast for `{universe, tone, custom_prompt?}` | 7 |
 | `POST /api/chats/{chat_id}/universes/{uid}/storyline` | Season + episodes | 7 |
 | `POST /api/chats/{chat_id}/universes/{uid}/compatibility` | Duos/teams | 7 |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session
@@ -16,6 +17,8 @@ from app.parsing.models import PARSER_VERSION, ChatType, ParsedChat
 from app.schemas.chats import (
     ChatDetail,
     ChatSummary,
+    ChatTypeLiteral,
+    MessageKindLiteral,
     MessageOut,
     MessagePage,
     ParseWarningOut,
@@ -204,7 +207,7 @@ def message_page(
                 participant_id=participant_lookup.get(m.participant_id)
                 if m.participant_id
                 else None,
-                kind=m.kind,
+                kind=cast(MessageKindLiteral, m.kind),
                 text=m.text,
                 is_edited=m.is_edited,
             )
@@ -235,7 +238,7 @@ def _summary(chat: Chat, participant_count: int) -> ChatSummary:
     return ChatSummary(
         id=chat.id,
         title=chat.title,
-        chat_type=chat.chat_type,
+        chat_type=cast(ChatTypeLiteral, chat.chat_type),
         source_format=chat.source_format,
         message_count=chat.message_count,
         participant_message_count=chat.participant_message_count,
