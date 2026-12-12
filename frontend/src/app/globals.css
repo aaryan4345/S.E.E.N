@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — S.E.E.N., "social feed" theme, dark (2026-12-12): the look of messaging and
- * photo-sharing apps at night — dark rounded cards on a near-black background, pill buttons and
+ * Design tokens — S.E.E.N., "social feed" theme, light (2026-12-12): the look of messaging and
+ * photo-sharing apps — white rounded cards on a soft lavender background, pill buttons and
  * chips, chat bubbles for results, composer-style input bars, gradient "story" rings. Original
  * styling: no platform's logo, icons or exact brand colours.
  * Content always sits on an opaque card, so contrast never depends on the background.
@@ -12,29 +12,29 @@
  * paper-raised, paper-sunk and the bubble colours (the e2e axe scan enforces it).
  */
 :root {
-  --paper: #0c0b11;
-  --paper-raised: #17151f;
-  --paper-sunk: #221f2d;
-  --ink: #f2f0f8;
-  --ink-muted: #bab4cc;
-  --ink-faint: #a39cb9;
-  --line: #2e2a3c;
-  --edge: #3a3549;
-  --signal: #b69dfc;
-  --signal-deep: #8b5cf6;
-  --signal-ink: #120f1a;
-  --gold: #fbbf24;
-  --sky: #7db4ff;
-  --ok: #4ade80;
-  --warn: #fbbf24;
-  --error: #ff8f8f;
-  --bubble-out: #1c4a3a;
-  --bubble-in: #272336;
+  --paper: #f5f3fa;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f1eef8;
+  --ink: #17131f;
+  --ink-muted: #565169;
+  --ink-faint: #67627c;
+  --line: #e6e2ef;
+  --edge: #dcd6e8;
+  --signal: #7c3aed;
+  --signal-deep: #6d28d9;
+  --signal-ink: #ffffff;
+  --gold: #a14d05;
+  --sky: #1d5fd1;
+  --ok: #157a3c;
+  --warn: #a14d05;
+  --error: #c0262d;
+  --bubble-out: #dcf5e3;
+  --bubble-in: #efecf6;
   --story: linear-gradient(135deg, #f59e0b 0%, #ec4899 45%, #8b5cf6 100%);
   --cta: linear-gradient(135deg, #be185d 0%, #6d28d9 100%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -14px rgb(0 0 0 / 0.8);
-  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 20px 44px -16px rgb(139 92 246 / 0.45);
-  color-scheme: dark;
+  --shadow-card: 0 1px 2px rgb(23 19 31 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(23 19 31 / 0.06), 0 18px 40px -14px rgb(76 29 149 / 0.32);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -133,9 +133,9 @@ body {
 
 /* Callout: a soft highlighted note, like a pinned message. */
 .callout {
-  border: 1px solid #5c4716;
+  border: 1px solid #f6d7a7;
   border-radius: 1rem;
-  background: #261f0f;
+  background: #fff8eb;
 }
 
 /* Small pill label with a status dot. */
@@ -162,7 +162,7 @@ body {
   position: relative;
   border-radius: 999px;
   font-weight: 600;
-  box-shadow: 0 6px 18px -8px rgb(139 92 246 / 0.6);
+  box-shadow: 0 6px 16px -8px rgb(76 29 149 / 0.55);
   transition:
     transform 140ms ease,
     box-shadow 140ms ease,
@@ -182,7 +182,7 @@ body {
   transform: scale(0.97);
 }
 .btn-3d:disabled {
-  background: #4a4558;
+  background: #8d879e;
   box-shadow: none;
 }
 
@@ -278,7 +278,7 @@ body {
   position: relative;
   border-radius: 1.25rem;
   padding: 0.8rem 1.05rem;
-  box-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 1px rgb(23 19 31 / 0.08);
 }
 .bubble--in {
   margin-left: 0.45rem;
@@ -314,8 +314,9 @@ body {
 }
 .bubble--quote {
   border-radius: 1rem;
+  border: 1px solid var(--line);
   border-bottom-left-radius: 0.3rem;
-  background: var(--paper);
+  background: var(--paper-raised);
   padding: 0.55rem 0.8rem;
   box-shadow: none;
 }
@@ -374,7 +375,7 @@ main textarea {
 main select {
   appearance: none;
   padding-right: 2.4rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23bab4cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23565169' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
   background-size: 1rem;
@@ -389,7 +390,7 @@ main textarea:focus-visible,
 main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible {
   border-color: var(--signal);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(182 157 252 / 0.3);
+  box-shadow: 0 0 0 3px rgb(124 58 237 / 0.2);
 }
 main textarea::placeholder,
 main input::placeholder {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Back to light mode
+- At the owner's request the site is light again (the earlier soft lavender palette). The chat
+  bubbles and composer-style typing bars stay: incoming bubbles are light grey so they show on
+  white cards, quoted messages are white bubbles with a thin border, your Ask AI question stays a
+  green bubble. AA contrast scan passes.
+
 ## 2026-12-12 — Permanent free web address
 - The site now runs at https://<mac>.<tailnet>.ts.net (see `deploy/mac/chat-universe.sh status`) through Tailscale Funnel
   (free) instead of a temporary trycloudflare.com address that changed on every tunnel restart.
