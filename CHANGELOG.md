@@ -2,6 +2,25 @@
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
+## 2026-12-12 — Phase 4: Conversation intelligence and statistics
+- Measured statistics (`app/analytics/`, version `analytics_v1`): totals, active days, streaks,
+  conversations (60-min gap), per-person counts/words/media/emoji/questions/reply times, monthly,
+  hourly and weekday activity, busiest day, longest conversation and silences, reply pairs, emoji,
+  recurring and signature phrases. Cached per chat. `GET /api/chats/{id}/stats`.
+- Stage 1 "conversation map" (AI): token-estimated chunking with overlap, per-part extraction,
+  merge, every cited message/participant ID checked against the chat before saving, artifact cache
+  (re-running costs nothing; a failed run re-uses finished parts). Prompts
+  `conversation_intelligence_v1`, `conversation_merge_v1`.
+- Persistent background jobs with real progress, including "rate limit reached, retrying in N s";
+  jobs interrupted by a restart are marked failed. `GET /api/jobs/{id}`.
+- Explicit AI consent before any chat is sent to Gemini, stored per chat; wording depends on the
+  Gemini tier (free tier: Google may use the content). `/api/config` exposes `ai_tier`.
+- Fix: Gemini rejects response schemas with many length limits ("too many states"); those limits
+  are now enforced on our side only (`app/ai/schema.py`), with tests.
+- Frontend: chat tabs (Overview, Statistics, Conversation map); accessible column/bar charts with
+  table views; consent, progress, failure/retry and results views with expandable evidence.
+- Migration `0004`: `analytics`, `artifacts`, `jobs`, `chats.ai_consent_at`, `ai_calls.job_id` FK.
+
 ## 2026-12-12 — Phase 3: Gemini integration
 - `app/ai/`: `LLMProvider` protocol and `GeminiProvider` (official `google-genai` 3.9.0, async,
   JSON-schema structured output, Pydantic re-validation, one repair turn, English-only check,

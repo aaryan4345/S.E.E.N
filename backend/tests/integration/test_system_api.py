@@ -139,5 +139,10 @@ def test_public_config_exposes_limits_only(make_settings) -> None:  # type: igno
     )
     with TestClient(app) as test_client:
         response = test_client.get("/api/config")
-    assert response.json() == {"max_upload_mb": 20, "data_retention_days": 3, "ai_configured": True}
+    assert response.json() == {
+        "max_upload_mb": 20,
+        "data_retention_days": 3,
+        "ai_configured": True,
+        "ai_tier": "free",
+    }
     assert "k-123" not in response.text

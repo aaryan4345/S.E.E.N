@@ -12,19 +12,35 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api.routes import chats, system
+from app.ai.errors import AIError
+from app.ai.gemini import GeminiProvider
+from app.ai.provider import LLMProvider
+from app.api.routes import analysis, chats, system
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, log_fields
 from app.core.middleware import RequestContextMiddleware
 from app.db.migrate import upgrade_to_head
 from app.db.session import Database
+from app.jobs.runner import JobRunner
+from app.pipeline.intelligence import JOB_KIND, IntelligenceConfig, IntelligenceStage
+from app.services.ai_telemetry import make_db_recorder
 from app.services.retention import run_retention_sweeper
 
 logger = logging.getLogger("app")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def _build_provider(settings: Settings, db: Database) -> LLMProvider | None:
+    try:
+        return GeminiProvider.from_settings(settings, recorder=make_db_recorder(db, settings))
+    except AIError:
+        return None  # not configured: AI features report "unavailable", never fake results
+
+
+def create_app(
+    settings: Settings | None = None, *, ai_provider: LLMProvider | None = None
+) -> FastAPI:
+    """``ai_provider`` overrides the Gemini provider (tests inject a labelled test double)."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
@@ -41,7 +57,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         sweeper = asyncio.create_task(
             run_retention_sweeper(app.state.db, settings.retention_sweep_minutes * 60)
         )
+        runner: JobRunner = app.state.job_runner
+        await runner.start()
         yield
+        await runner.stop()
         sweeper.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await sweeper
@@ -58,6 +77,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.db = Database(settings)
+    app.state.ai_provider = (
+        ai_provider if ai_provider is not None else _build_provider(settings, app.state.db)
+    )
+    stage = IntelligenceStage(
+        app.state.db, app.state.ai_provider, IntelligenceConfig.from_settings(settings)
+    )
+    app.state.job_runner = JobRunner(app.state.db, {JOB_KIND: stage.run})
 
     register_error_handlers(app)
     app.add_middleware(
@@ -70,4 +96,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     app.include_router(system.router, prefix="/api")
     app.include_router(chats.router, prefix="/api")
+    app.include_router(analysis.router, prefix="/api")
     return app

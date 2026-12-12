@@ -8,7 +8,17 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
   protocol (`app/ai/provider.py`); tests inject a labelled fake client (`tests/doubles/`).
 - `app/prompts/` holds versioned prompt files + registry; `app/services/ai_telemetry.py` writes
   `ai_calls` rows from the provider's recorder callback (via `asyncio.to_thread`).
-- The provider is not yet wired into request handling; Phase 4's job runner will own it.
+- The provider is built once in `create_app` (`app.state.ai_provider`, None without a key) and used
+  only by background jobs, never by request handlers directly.
+
+### Implemented analysis notes (Phase 4)
+- `app/analytics/` pure functions → `ChatAnalytics`, cached in `analytics` by version.
+- `app/jobs/runner.py` `JobRunner`: persistent `jobs` rows, one job at a time in the server's event
+  loop, woken on enqueue, polls every 5 s as a fallback; on start, `running`/`queued` rows left by
+  a crash are marked failed ("interrupted") so nothing silently resumes or pretends to finish.
+- `app/pipeline/` stage implementations (stage 1 so far); `app/services/artifacts.py` cache.
+- Frontend chat routes share a layout (`ChatShell`) with tabs; charts are small hand-built HTML/CSS
+  components in `src/components/charts/` (thin columns, hairline grid, tooltip, table view).
 
 ### Implemented parsing + upload notes (Phase 2)
 - `app/parsing/` is pure (no I/O): `decoding` → `parser` (uses `patterns`, `dates`) → `ParsedChat`
@@ -75,7 +85,7 @@ Next.js rewrites in development so cookies stay same-origin).
 | Retrieval (Ask AI, evidence) | SQLite FTS5 (BM25) first; Gemini embeddings added in Phase 10 if quality needs it | FTS5 is built into SQLite; no vector DB needed initially. |
 | Image storage | Local `data/images/` (gitignored), served via authenticated endpoint | Abstracted behind a storage interface for a bucket later. |
 | Frontend | Next.js 16 (App Router), React, TypeScript strict, Tailwind CSS | Required stack; latest stable on npm at Phase 0 is 16.5.1. |
-| Charts | Lightweight SVG components (decide in Phase 4/9; candidate: hand-built or a small lib) | Avoid heavy dashboard libraries. |
+| Charts | Hand-built HTML/CSS components (decided Phase 4) | No chart library needed for columns/bars; each chart has a table view. |
 | Testing | pytest (+ httpx test client), Ruff, mypy; Vitest + Testing Library, ESLint, `tsc`; Playwright for E2E in Phase 11/12 | Standard, maintained. |
 
 ## 3. Key internal concepts

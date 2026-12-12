@@ -9,6 +9,10 @@ Phase 3 results: backend 105 passed offline (20 provider with a labelled fake cl
 language, serialiser, registry lock, pricing, telemetry); live `pytest -m live`: 5 passed against
 real Gemini (free tier). Live tests are deselected by default (`addopts -m 'not live'`) to save
 quota; if no key is configured they skip and must be reported as NOT RUN.
+Phase 4 results: backend 128 passed offline (analytics 7 incl. 100k-message performance, chunking
+5, analysis API 9 with a labelled fake provider, schema-limit tests 2); live: 6 passed (adds the
+end-to-end conversation map on a fictional multi-part chat). Frontend 18 passed (chart scale, map
+consent/progress/failure/results).
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).
 

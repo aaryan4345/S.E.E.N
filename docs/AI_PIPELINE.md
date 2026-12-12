@@ -1,6 +1,17 @@
 # AI Pipeline
 
-Status: **provider layer implemented and verified live (Phase 3)**; stages begin in Phase 4.
+Status: **provider layer (Phase 3) and stage 1 (Phase 4) implemented and verified live.**
+
+### Implemented (Phase 4)
+- Stage 1 `app/pipeline/intelligence.py`: chunk → per-part extraction (`conversation_intelligence_v1`)
+  → merge (`conversation_merge_v1`, only when 2+ parts) → validate every message/participant ID →
+  save. Each part is cached as its own artifact, so a failed or interrupted run resumes cheaply.
+- Chunker `app/pipeline/chunking.py`: estimated tokens (≈3 chars/token, non-ASCII counted double,
+  per-line overhead), default 100k tokens per part, 40 overlap messages marked `"ctx":true`,
+  boundary at the longest silence within the last 15% of a part.
+- Response schemas are sent without `maxLength`/`maxItems` (Gemini rejects large constrained
+  schemas); Pydantic enforces them on every reply (`app/ai/schema.py`).
+- Rate-limit waits are written to the job's step label via `StructuredRequest.on_retry`.
 
 ### Implemented (Phase 3)
 - `app/ai/gemini.py` `GeminiProvider.generate_structured(StructuredRequest) -> StructuredResult`

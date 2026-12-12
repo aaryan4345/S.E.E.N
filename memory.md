@@ -1,14 +1,16 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, end of Phase 3._
+_Last updated: 2026-12-12, end of Phase 4._
 
 ## Current state
-- **Phases 0–3 COMPLETED.** Next: **Phase 4 — Conversation intelligence + analytics** (awaiting
+- **Phases 0–4 COMPLETED.** Next: **Phase 5 — Individual personality analysis** (awaiting
   owner's `continue`).
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
-  chat page with participants, parse report, message browser, delete / delete-all; retention
-  sweeper. AI provider layer works live (Phase 3) but **no AI analysis of user chats yet**.
+  chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
+  (measured, no AI), Conversation map (stage 1 AI, explicit consent, live job progress, evidence).
+  **The owner's real export has NOT been sent to Gemini** (only fictional data so far); its local
+  statistics were checked in aggregate (sums consistent) and the chat deleted again.
 - Gemini key in `backend/.env` (2026-12-12): accepted by `models.list` (70 models, incl.
   gemini-2.5-*, gemini-3.x flash/pro previews, gemini-*-latest aliases, image models
   gemini-2.5-flash-image / gemini-3.x-*-image, gemini-embedding-001/2). Key is 53 chars, not `AIza…`
@@ -37,7 +39,10 @@ _Last updated: 2026-12-12, end of Phase 3._
   Python can't read `backend/.venv/pyvenv.cfg` under ~/Documents when launched by the pane
   (`PermissionError`). The frontend config works. Workaround: run uvicorn from the agent's Bash
   tool (background). Optional owner fix in `docs/EXTERNAL_DEPENDENCIES.md`.
-- `GEMINI_API_KEY` not configured yet.
+- Gemini key configured in `backend/.env` (free tier).
+- The Browser pane, when hidden, throttles the page: load timings there are meaningless. Show the
+  pane (`show_pane preview`) before measuring. Production build check: chat data requested ~0.37 s
+  after navigation.
 
 ## Gemini facts (verified live 2026-12-12, free tier)
 - SDK `google-genai==3.9.0` (uses the `httpx2` fork internally). SDK default API version is `v1`,
@@ -50,7 +55,13 @@ _Last updated: 2026-12-12, end of Phase 3._
 - 429 body: `QuotaFailure.violations[].quotaId` (…PerMinute… / …PerDay…) + `RetryInfo.retryDelay`
   ("7s"). Daily or > `AI_MAX_RETRY_WAIT_S` → `quota_exhausted` (no retry). Bad key → 400
   INVALID_ARGUMENT reason `API_KEY_INVALID` → `auth`.
-- `response_json_schema` accepts Pydantic `model_json_schema()` incl. `additionalProperties:false`.
+- `response_json_schema` accepts Pydantic `model_json_schema()` incl. `additionalProperties:false`
+  and `pattern`, **but `maxLength`/`maxItems` on a big schema → 400 "schema produces a constraint
+  that has too many states for serving"** (verified 2026-12-12 on the intelligence schema).
+  `app/ai/schema.serving_schema()` strips those two keys from what is sent; Pydantic still
+  enforces them (violation → repair turn → `invalid_output`).
+- Stage 1 live cost (150-message fictional chat, 2 parts + merge): ~12.4k input, ~5.2k output,
+  ~7.8k thinking tokens, ~45 s total; each call 13–18 s on `gemini-3.5-flash`.
 - Provider owns retries (SDK default never retries API errors). Repair = one extra turn with field
   paths + messages only (`include_input=False`). `StructuredRequest.extra_checks` feeds the same
   repair (used for citation validation). `Verbatim` (Annotated marker) exempts quote/name fields
@@ -83,8 +94,8 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
     `prefers-color-scheme`; Fraunces display, Geist sans/mono; tokens in `frontend/src/app/globals.css`.
 
 ## Open decisions / owner input pending
-- Gemini API key (needed to verify Phase 3) and free vs paid tier (privacy). Guide in
-  `docs/EXTERNAL_DEPENDENCIES.md`.
+- Whether the owner wants their real export run through Gemini (free tier ⇒ Google may use it).
+  Not done without an explicit yes; the UI consent step is the normal way.
 - Deployment target (Phase 12).
 
 ## Parser facts (Phase 2)
@@ -117,17 +128,27 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Commands
 See `AGENTS.md` → Commands (all verified in Phase 1).
 
-## Exact next steps (Phase 4)
-1. Deterministic analytics module (pure functions over stored messages): per-participant counts,
-   daily/monthly, hour-of-day, response gaps, emoji, recurring phrases, sessions/periods. Exact tests.
-2. Jobs table + in-process persistent job runner (resume/mark-failed on restart), real progress,
-   rate-limited state; add `ai_calls.job_id` FK.
-3. Chunker (token-estimated, overlap, prefer silence boundaries) + stage-1 prompt v1 + Pydantic
-   schema with message IDs; merge step; citation validation via `extra_checks`; artifact cache keyed
-   by (chat, stage, prompt version, schema version, model, config hash).
-4. **Before the first AI call on user data:** add an explicit "Analyse with AI" consent step whose
-   copy says messages are sent to Google Gemini and, on the free tier, may be used by Google to
-   improve its products. (Upload consent alone is not enough.)
-5. Free-tier budget: estimate calls per chat; prefer the fast model for extraction where quality
-   holds; measure on the owner's real sample (aggregate output only).
-6. Frontend: stats view + analysis progress (real job states, including rate-limited/retrying).
+## Phase 4 facts
+- Stage 1 = `app/pipeline/intelligence.py` (`IntelligenceStage`), job kind
+  `conversation_intelligence`; parts saved as `conversation_intelligence_part` artifacts (subject
+  `part:<first>-<last>:ctx<n>`), final as `conversation_intelligence` (prompt version
+  `conversation_intelligence_v1+conversation_merge_v1`, config hash `chunk<N>-ov<M>`).
+- Chunk size `INTELLIGENCE_CHUNK_TOKENS` (default 100k est. tokens), overlap
+  `INTELLIGENCE_OVERLAP_MESSAGES` (40). Overlap rows carry `"ctx":true`.
+- Job runner: one job at a time; `JobRunner.wake()` is thread-safe; its asyncio.Event is created in
+  `start()` (two TestClients in one test otherwise share a wrong loop).
+- Frontend chat routes share `app/chats/[chatId]/layout.tsx` → `ChatShell`, which must ALWAYS render
+  `{children}` (Next 16 instant-navigation validation drops segments otherwise). Context gives
+  `chatId` immediately and `chat` (nullable) once loaded.
+- `/api/config` now includes `ai_tier` (drives the consent wording).
+
+## Exact next steps (Phase 5)
+1. Stage 2 behavioural extraction per participant (participant's messages + context per chunk,
+   stage-1 summary as background) → `Observation`s with message IDs; validate IDs; cache per
+   (participant, config).
+2. Stage 3 personality synthesis from observations; stage 6 QA pass for profiles; analysis config
+   + hashing (roast level etc.) so changing roast level reruns only roasts.
+3. Roasts (independent regeneration); character matching against a curated catalogue only.
+4. Frontend: profile report with evidence drawer and Observed / Interpretation / Fiction labels.
+5. Free-tier budget: per-participant calls multiply fast (24 people in the owner's sample) — use
+   the fast model for extraction where quality holds; measure tokens per participant first.

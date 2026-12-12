@@ -75,6 +75,12 @@ class Settings(BaseSettings):
         description="Paid-tier USD prices per 1M tokens by model ID. Without an entry the cost "
         "estimate is left empty rather than guessed.",
     )
+    intelligence_chunk_tokens: int = Field(
+        default=100_000,
+        ge=2_000,
+        description="Estimated chat tokens per stage-1 request; longer chats are split into parts.",
+    )
+    intelligence_overlap_messages: int = Field(default=40, ge=0, le=500)
     ai_request_timeout_s: float = Field(default=180.0, gt=0, le=900)
     ai_max_attempts: int = Field(default=4, ge=1, le=8)
     ai_max_retry_wait_s: float = Field(

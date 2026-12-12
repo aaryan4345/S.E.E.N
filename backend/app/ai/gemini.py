@@ -28,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.ai.errors import AIError, AIErrorCategory
 from app.ai.language import LanguageIssue, find_language_issues
+from app.ai.schema import serving_schema
 from app.ai.types import (
     CallRecord,
     CallRecorder,
@@ -255,7 +256,7 @@ class GeminiProvider:
             temperature=request.temperature,
             max_output_tokens=request.max_output_tokens,
             response_mime_type="application/json",
-            response_json_schema=request.schema.model_json_schema(),
+            response_json_schema=serving_schema(request.schema),
         )
         contents: list[genai_types.Content] = [
             genai_types.Content(role="user", parts=[genai_types.Part(text=request.user)])
@@ -400,6 +401,8 @@ class GeminiProvider:
                     delay_s=round(delay, 2),
                 ),
             )
+            if request.on_retry is not None:
+                await request.on_retry(error, delay)
             await self._sleep(delay)
 
     def _backoff_delay(self, failures: int, hinted: float | None) -> float:

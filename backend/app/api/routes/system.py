@@ -29,6 +29,7 @@ class PublicConfig(BaseModel):
     max_upload_mb: int
     data_retention_days: int
     ai_configured: bool
+    ai_tier: str  # "free" | "paid": decides the data-use wording shown before AI analysis
 
 
 class SessionResponse(BaseModel):
@@ -58,6 +59,7 @@ def public_config(settings: SettingsDep) -> PublicConfig:
         max_upload_mb=settings.max_upload_mb,
         data_retention_days=settings.data_retention_days,
         ai_configured=settings.ai_configured,
+        ai_tier=settings.gemini_tier.value,
     )
 
 

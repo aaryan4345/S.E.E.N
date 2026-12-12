@@ -23,6 +23,8 @@ PROMPTS_DIR = Path(__file__).resolve().parent
 # Version used for new work, per prompt name.
 ACTIVE: dict[str, int] = {
     "smoke_summary": 1,
+    "conversation_intelligence": 1,
+    "conversation_merge": 1,
 }
 
 _FRONT_MATTER = re.compile(r"\A---\n(?P<head>.*?)\n---\n", re.DOTALL)

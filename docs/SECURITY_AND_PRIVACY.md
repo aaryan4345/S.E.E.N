@@ -19,8 +19,11 @@ verified in Phase 12.
 improve its products; paid-tier usage is not used that way (per Google's Gemini API terms — owner
 must confirm current terms). Because users upload other people's private chats, the owner must
 choose the tier knowingly. **Decision (2026-12-12): free tier.** The consent text must therefore
-state that messages are sent to Google and may be used by Google to improve its products. The UI consent screen will state that messages are sent to Google Gemini
-for analysis.
+state that messages are sent to Google and may be used by Google to improve its products.
+**Implemented (Phase 4):** before a chat is first sent to Gemini the user must tick a separate
+consent ("permission from the people in this chat to send it to Google Gemini"); the copy names
+Google Gemini and, on the free tier, says Google may use the content. The API refuses AI analysis
+(400 `consent_required`) until consent is given; the time is stored in `chats.ai_consent_at`.
 
 ## Controls
 

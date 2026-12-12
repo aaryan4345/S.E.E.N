@@ -71,13 +71,24 @@ frontend); Phase 11 polishes and completes it.
   injection reported not obeyed, telemetry persisted, bad key → auth). Key absent from logs, DB,
   responses, repo and frontend build. Model IDs chosen from live probes (see memory.md).
 
-## Phase 4 — Conversation intelligence + analytics — NOT STARTED
+## Phase 4 — Conversation intelligence + analytics — COMPLETED (2026-12-12)
 - **Tasks:** deterministic analytics (per-participant counts, daily/monthly, hour-of-day, response
   gaps, emoji, recurring n-grams/phrases, conversation sessions/periods); chunker with overlap;
   stage 1 per-chunk extraction + merge; message-ID validation; artifact cache; job runner with
   real progress; frontend: stats view + intelligence progress.
 - **Acceptance:** analytics tests exact; chunker tests; live stage-1 run on synthetic multi-chunk
   chat with all IDs valid; cache hit avoids second Gemini call.
+- **Result:** `app/analytics/` (deterministic stats, version `analytics_v1`, cached in `analytics`),
+  `app/jobs/` (persistent in-process runner; interrupted jobs marked failed on restart),
+  `app/pipeline/` (token-estimated chunker with overlap and silence-preferring boundaries; stage 1
+  per-part extraction + merge; every cited message/participant ID validated before saving; parts
+  cached so a retry re-uses finished parts), `artifacts` cache, explicit AI consent
+  (`chats.ai_consent_at`), migration `0004`. Frontend: chat tabs (Overview / Statistics /
+  Conversation map), measured stats with table views, consent step, live job progress incl.
+  rate-limit waits, results with expandable DB evidence. Backend 128 offline + 6 live passed;
+  frontend 18 passed. Live run: synthetic chat → 2 parts + merge, ~45 s, all IDs valid, injection
+  not obeyed, second request served from cache. Gemini rejected length limits in the response
+  schema ("too many states") → limits are enforced server-side only (`app/ai/schema.py`).
 
 ## Phase 5 — Individual personality analysis — NOT STARTED
 - **Tasks:** stage 2 behavioural extraction, stage 3 synthesis, stage 6 QA for profiles, analysis

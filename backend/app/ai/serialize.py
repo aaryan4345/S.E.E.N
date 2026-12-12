@@ -25,10 +25,18 @@ def _dumps(obj: object) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
-def serialise_chat(participants: Mapping[str, str], messages: Iterable[PromptMessage]) -> str:
-    """Return the ``<chat_data>`` block: a participant legend, then one message per line."""
+def serialise_chat(
+    participants: Mapping[str, str],
+    messages: Iterable[PromptMessage],
+    context: Iterable[PromptMessage] = (),
+) -> str:
+    """Return the ``<chat_data>`` block: a participant legend, then one message per line.
+
+    ``context`` messages (overlap from an earlier part) come first, marked ``"ctx":true``.
+    """
     lines = ["<chat_data>", "participants: " + _dumps(dict(participants))]
-    for m in messages:
+    rows = [(m, True) for m in context] + [(m, False) for m in messages]
+    for m, is_context in rows:
         row: dict[str, object] = {"id": m.id, "t": m.sent_at.strftime("%Y-%m-%d %H:%M")}
         if m.participant_id is None:
             row["sys"] = True
@@ -36,6 +44,8 @@ def serialise_chat(participants: Mapping[str, str], messages: Iterable[PromptMes
             row["p"] = m.participant_id
         if m.kind not in ("text", "system"):
             row["k"] = m.kind
+        if is_context:
+            row["ctx"] = True
         row["x"] = m.text
         lines.append(_dumps(row))
     lines.append("</chat_data>")

@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.ai.errors import AIError, AIErrorCategory
 from app.ai.gemini import GeminiProvider
 from app.ai.language import Verbatim
+from app.ai.schema import serving_schema
 from app.ai.types import CallRecord, StructuredRequest
 from app.core.config import Settings
 from tests.doubles.fake_genai import FakeGenaiClient, api_error, rate_limited, response
@@ -87,7 +88,7 @@ def test_success_validates_and_records_usage() -> None:
     assert [(r.status, r.attempt, r.error_category) for r in h.records] == [("ok", 1, None)]
     config = h.client.calls[0]["config"]
     assert config.response_mime_type == "application/json"
-    assert config.response_json_schema == Report.model_json_schema()
+    assert config.response_json_schema == serving_schema(Report)
     assert config.system_instruction == "system"
 
 
@@ -101,6 +102,33 @@ def test_invalid_json_gets_one_repair_with_field_errors_only() -> None:
     assert "findings.0.quote: Field required" in repair_turn
     assert "secret chat words" not in repair_turn  # inputs are never echoed into errors
     assert [r.status for r in h.records] == ["invalid", "ok"]
+
+
+class Bounded(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ids: list[str] = Field(max_length=2)
+    label: str = Field(max_length=10, pattern=r"^[a-z ]+$")
+
+
+def test_length_limits_are_left_out_of_the_served_schema_only() -> None:
+    sent = json.dumps(serving_schema(Bounded))
+    assert "maxItems" not in sent and "maxLength" not in sent
+    assert "pattern" in sent  # other constraints still reach Gemini
+
+
+def test_length_limits_are_still_enforced_on_the_response() -> None:
+    too_many = json.dumps({"ids": ["a", "b", "c"], "label": "ok"})
+    fixed = json.dumps({"ids": ["a"], "label": "ok"})
+    h = Harness([response(too_many), response(fixed)])
+    result = asyncio.run(h.provider.generate_structured(request(schema=Bounded)))  # type: ignore[arg-type]
+    assert result.repaired is True and result.value.ids == ["a"]
+    repair_turn = h.client.calls[1]["contents"][-1].parts[0].text
+    assert "ids" in repair_turn and "at most 2" in repair_turn
+
+    h = Harness([response(too_many), response(too_many)])
+    with pytest.raises(AIError) as exc:
+        asyncio.run(h.provider.generate_structured(request(schema=Bounded)))  # type: ignore[arg-type]
+    assert exc.value.category is AIErrorCategory.INVALID_OUTPUT
 
 
 def test_fails_clearly_after_one_failed_repair() -> None:

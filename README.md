@@ -4,9 +4,10 @@ Upload an exported WhatsApp conversation and discover the personalities behind t
 see your whole friend group reimagined as an anime, sitcom, fantasy kingdom, superhero universe or
 horror movie.
 
-> **Development status:** Phase 3 of 12 complete. You can upload a WhatsApp export and inspect the
-> participants and messages read from it. The Gemini integration is built and verified, but **no
-> AI analysis of your chats exists yet** (from Phase 4). Progress: [`plan.md`](plan.md).
+> **Development status:** Phase 4 of 12 complete. Upload a WhatsApp export to see measured
+> statistics and, after a separate consent step, an AI "conversation map" (topics, running jokes,
+> nicknames, phases) where every point links to the real messages behind it. Personality reports
+> come next. Progress: [`plan.md`](plan.md).
 
 ## Planned features
 - **People** — evidence-backed personality profiles, behavioural patterns, fictional character

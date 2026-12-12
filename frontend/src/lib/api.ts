@@ -84,6 +84,7 @@ export type PublicConfig = {
   max_upload_mb: number;
   data_retention_days: number;
   ai_configured: boolean;
+  ai_tier: "free" | "paid";
 };
 
 export type ChatType = "group" | "direct";
@@ -201,3 +202,151 @@ export function uploadChat(file: File, onProgress: (fraction: number) => void): 
   });
   return { promise, abort: () => xhr.abort() };
 }
+
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("The server could not be reached.", "network_error", 0);
+  }
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as T;
+}
+
+// --- Statistics (measured, computed by the backend) -------------------------------------
+
+export type DayCount = { day: string; count: number };
+export type EmojiCount = { emoji: string; count: number };
+export type Phrase = {
+  phrase: string;
+  messages: number;
+  distinct_days: number;
+  top_participant: string;
+  top_share: number;
+  first_message_id: string;
+};
+export type ParticipantStats = {
+  id: string;
+  messages: number;
+  share: number;
+  words: number;
+  avg_words: number;
+  media: number;
+  deleted: number;
+  edited: number;
+  emoji: number;
+  questions: number;
+  links: number;
+  active_days: number;
+  first_message_at: string | null;
+  last_message_at: string | null;
+  busiest_hour: number | null;
+  conversations_started: number;
+  replies: number;
+  median_reply_minutes: number | null;
+};
+export type ChatAnalytics = {
+  version: string;
+  conversation_gap_minutes: number;
+  totals: {
+    messages: number;
+    participant_messages: number;
+    words: number;
+    kind_counts: Record<string, number>;
+    edited: number;
+    active_days: number;
+    span_days: number;
+    first_at: string | null;
+    last_at: string | null;
+    messages_per_active_day: number;
+    longest_daily_streak: number;
+    conversations: number;
+  };
+  participants: ParticipantStats[];
+  by_month: { month: string; total: number; by_participant: Record<string, number> }[];
+  by_day: DayCount[];
+  by_hour: number[];
+  by_hour_participant: Record<string, number[]>;
+  by_weekday: number[];
+  busiest_day: DayCount | null;
+  longest_conversation: {
+    start_id: string;
+    end_id: string;
+    start_at: string;
+    messages: number;
+    participants: number;
+    duration_minutes: number;
+  } | null;
+  longest_silences: { before_id: string; after_id: string; start_at: string; end_at: string; days: number }[];
+  reply_pairs: { replier: string; replied_to: string; count: number }[];
+  top_emoji: EmojiCount[];
+  emoji_by_participant: Record<string, EmojiCount[]>;
+  recurring_phrases: Phrase[];
+  signature_phrases: Record<string, Phrase[]>;
+};
+
+export const getStats = (chatId: string) =>
+  apiGet<ChatAnalytics>(`/chats/${encodeURIComponent(chatId)}/stats`);
+
+// --- Stage 1: conversation map (AI interpretation with evidence) ------------------------
+
+export type Job = {
+  id: string;
+  kind: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  progress_done: number;
+  progress_total: number;
+  step_label: string;
+  error_category: string | null;
+  error_message: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+type Cited = { message_ids: string[] };
+export type ConversationIntelligence = {
+  overview: string;
+  topics: (Cited & { label: string; description: string })[];
+  incidents: (Cited & { title: string; description: string })[];
+  running_jokes: (Cited & { title: string; description: string; origin_message_id: string })[];
+  references: (Cited & { name: string; description: string })[];
+  nicknames: (Cited & { nickname: string; participant_id: string | null; description: string })[];
+  traditions: (Cited & { title: string; description: string })[];
+  interaction_patterns: (Cited & { description: string; participant_ids: string[] })[];
+  periods: { label: string; description: string; start_message_id: string; end_message_id: string }[];
+  uncertainties: string[];
+};
+export type EvidenceMessage = {
+  id: string;
+  participant_id: string | null;
+  sent_at: string;
+  kind: MessageKind;
+  text: string;
+};
+export type IntelligenceState = {
+  status: "not_started" | "queued" | "running" | "failed" | "ready";
+  ai_available: boolean;
+  ai_consent_at: string | null;
+  job: Job | null;
+  result: {
+    artifact_id: string;
+    created_at: string;
+    model_id: string;
+    prompt_version: string;
+    parts: number;
+    data: ConversationIntelligence;
+    evidence: Record<string, EvidenceMessage>;
+  } | null;
+};
+
+export const getIntelligence = (chatId: string) =>
+  apiGet<IntelligenceState>(`/chats/${encodeURIComponent(chatId)}/intelligence`);
+export const startIntelligence = (chatId: string, consent: boolean) =>
+  apiPost<IntelligenceState>(`/chats/${encodeURIComponent(chatId)}/intelligence`, { consent });

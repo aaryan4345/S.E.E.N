@@ -1,6 +1,9 @@
 # Database Schema
 
-Status: `sessions` (`0001`) and `chats`, `participants`, `messages` (`0002`) **implemented**.
+Status: `sessions` (`0001`), `chats`, `participants`, `messages` (`0002`), `ai_calls` (`0003`),
+`analytics`, `artifacts`, `jobs` (`0004`) **implemented**; `chats.ai_consent_at` added in `0004`.
+Implemented `artifacts` has no `qa`/`status`/`superseded_by` yet (added when needed); `jobs` has
+`error_message` (user-safe text) and `artifact_id`.
 Others are design. Implemented columns differ slightly from the draft: `chats` has
 `participant_message_count`, `first_message_at`, `last_message_at`, `warnings` (JSON); `messages`
 has an integer surrogate `id` (for a future FTS5 external-content table), `ordinal` unique per chat,
@@ -18,7 +21,7 @@ SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except th
 | `analytics` | `chat_id` PK, `version`, `data` JSON | Deterministic statistics snapshot. |
 | `artifacts` | `id` UUID PK, `chat_id` FK, `kind`, `subject` (`chat`, `p3`, `p1:p4`, universe key), `prompt_version`, `schema_version`, `model_id`, `config_hash`, `data` JSON, `qa` JSON, `status`, `created_at` | Unique cache key over (`chat_id`,`kind`,`subject`,`prompt_version`,`schema_version`,`model_id`,`config_hash`) for the current artifact; regenerations keep history via `superseded_by`. |
 | `jobs` | `id` UUID PK, `chat_id` FK, `kind`, `params` JSON, `status` (`queued`/`running`/`succeeded`/`failed`/`cancelled`), `progress_done`, `progress_total`, `step_label`, `error_category`, `error_message_safe`, timestamps | Progress is written by real pipeline steps. |
-| `ai_calls` | **Implemented (`0003`).** `id`, `job_id` (nullable; FK added with `jobs` in Phase 4), `task`, `model_id`, `prompt_name`, `prompt_version`, `attempt`, `status` (ok/error/invalid), `error_category`, `input_tokens`, `output_tokens`, `thinking_tokens`, `latency_ms`, `cost_estimate_usd` (0 on free tier, NULL if price unknown), `created_at` | One row per HTTP attempt. No prompt/response content. |
+| `ai_calls` | **Implemented (`0003`).** `id`, `job_id` (nullable FK → `jobs`, `SET NULL`; `0004`), `task`, `model_id`, `prompt_name`, `prompt_version`, `attempt`, `status` (ok/error/invalid), `error_category`, `input_tokens`, `output_tokens`, `thinking_tokens`, `latency_ms`, `cost_estimate_usd` (0 on free tier, NULL if price unknown), `created_at` | One row per HTTP attempt. No prompt/response content. |
 | `images` | `id` UUID PK, `chat_id` FK, `artifact_id` FK, `kind`, `storage_key`, `spec_hash`, `status`, `created_at` | File lives under `data/images/`. |
 
 All child tables `ON DELETE CASCADE` from `chats`; deleting a session cascades to its chats.

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 
-from app.ai.errors import AIErrorCategory
+from app.ai.errors import AIError, AIErrorCategory
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,8 @@ class StructuredRequest[T: BaseModel]:
     # Extra deterministic checks (e.g. cited IDs exist). Problems returned here get the same single
     # repair attempt as schema/language failures. Each problem is a short line, no content.
     extra_checks: Callable[[T], list[str]] | None = None
+    # Called before each retry wait (e.g. to show "rate limited, retrying in 8 s" on a job).
+    on_retry: Callable[[AIError, float], Awaitable[None]] | None = None
 
 
 @dataclass(frozen=True)
