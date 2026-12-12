@@ -58,8 +58,8 @@ export function GroupStory() {
               aria-selected={active}
               aria-controls="story-panel"
               onClick={() => choose(s.id)}
-              className={`pop min-w-0 border-3 border-edge px-3 py-3 text-left sm:px-4 ${
-                active ? "bg-signal text-signal-ink shadow-[4px_4px_0_var(--edge)]" : "bg-paper-sunk text-ink"
+              className={`pop min-w-0 border px-3 py-3 text-left sm:px-4 ${
+                active ? "border-signal bg-signal text-signal-ink shadow-[var(--shadow-card)]" : "border-line bg-paper-raised text-ink"
               }`}
             >
               <span className="block font-display text-sm leading-tight break-words min-[400px]:text-base sm:text-lg">{s.label}</span>

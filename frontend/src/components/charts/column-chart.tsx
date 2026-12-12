@@ -78,7 +78,7 @@ export function ColumnChart({
                 >
                   <span
                     className={`block w-full max-w-6 rounded-t-[4px] ${
-                      i === peak ? "bg-signal" : "bg-ink-muted"
+                      i === peak ? "bg-[#db2777]" : "bg-[#9f7aea]"
                     } ${active === i ? "opacity-100" : active === null ? "opacity-100" : "opacity-60"} group-focus-visible:ring-2 group-focus-visible:ring-ink`}
                     style={{ height: `${(d.value / top) * 100}%`, minHeight: d.value > 0 ? 2 : 0 }}
                   />

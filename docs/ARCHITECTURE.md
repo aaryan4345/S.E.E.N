@@ -44,15 +44,17 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
 - DB: SQLAlchemy 2 sync sessions (FastAPI threadpool), SQLite pragmas WAL/foreign_keys/busy_timeout,
   data dir created with 0700. Alembic runs on startup when `AUTO_MIGRATE=true`.
 - Frontend: Next.js 16.5 (App Router, `cacheComponents`), Tailwind v4 tokens in
-  `src/app/globals.css`. Theme (owner's choice, 2026-12-12): an original pirate-adventure look in
-  the spirit of One Piece (no characters, logos or art from the series), with the game-UI build of
-  a Minecraft-themed event site — bright sky-and-sea backdrop (`components/anime-backdrop.tsx`,
-  original SVG: sun, drifting clouds, island, bobbing ship, rolling waves; motion off under reduced
-  motion), solid parchment `.anime-panel`s with a wooden plank on top, `.btn-3d` buttons, `.badge`,
-  `.callout`, `.plaque` tabs hanging from a rope, `.title-card` cream outlined headings (all in
-  `@layer components` so utilities still win). Light parchment palette; text always sits on a
-  solid surface; the e2e axe scan enforces AA contrast. Fonts: Luckiest Guy (display), Special Elite
-  (labels, `font-mono`), Geist (body). `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
+  `src/app/globals.css`. Theme (owner's choice, 2026-12-12, replacing earlier anime and pirate looks): the
+  clean style of messaging and photo-sharing apps, with no platform's logo, icons or exact brand
+  colours. Soft lavender background with blurred colour glows, a faint doodle pattern of chat icons
+  and a few floating reaction emojis (`components/social-backdrop.tsx`; reactions off under
+  reduced motion); white rounded cards (`.anime-panel`, name kept), pill buttons (`.btn-3d`,
+  `.btn-cta` pink→violet gradient), pill `.badge`s, `.plaque` tabs as filter chips (current = ink),
+  `.story-ring` gradient avatar rings, `.bubble--in/--out` chat bubbles, `.text-story` gradient
+  words, `.title-card` bold ink headings (all in `@layer components` so utilities still win). The
+  chat page header is profile-style (avatar with initials in a story ring, counts). Text always sits
+  on a solid surface; the e2e axe scan enforces AA contrast. Fonts: Plus Jakarta Sans (display),
+  Geist (body and `font-mono` labels, semibold with tabular digits). `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
 
 ## 1. Shape of the system
 

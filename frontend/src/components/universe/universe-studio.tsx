@@ -89,7 +89,7 @@ export function UniverseStudio() {
           {tones.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
       </label>
-      <button type="button" className="rounded-md bg-ink px-5 py-2.5 text-sm text-paper disabled:opacity-50" disabled={!canCreate || busy} onClick={create}>{currentState?.status === "ready" ? "Create this version" : "Create universe"}</button>
+      <button type="button" className="btn-3d btn-cta bg-signal text-white disabled:cursor-not-allowed px-5 py-2.5 text-sm" disabled={!canCreate || busy} onClick={create}>{currentState?.status === "ready" ? "Create this version" : "Create universe"}</button>
     </section>
     {currentState && !currentState.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/story#map`}>conversation map</Link> first.</Notice>}
     {currentState && currentState.map_ready && !currentState.group_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/story#group`}>group portrait</Link> first.</Notice>}
@@ -119,7 +119,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
     <section>
       <SectionTitle>Meet the cast</SectionTitle>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {data.cast.map(person => <article key={person.participant_id} className="pop border-2 border-edge bg-paper-raised p-5">
+        {data.cast.map(person => <article key={person.participant_id} className="pop border border-line bg-paper-raised shadow-[var(--shadow-card)] p-5">
           <VisualPanel chatId={chatId} config={state.config} subject={person.participant_id} title="Character portrait" />
           <p className="font-mono text-xs uppercase tracking-widest text-signal">{person.role} · {person.archetype}</p>
           <h3 className="mt-2 font-display text-2xl">{nameOf(person.participant_id)}</h3>
@@ -142,7 +142,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
     <section>
       <SectionTitle>Episodes</SectionTitle>
       <ol className="mt-5 space-y-6">
-        {data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="pop border-2 border-edge bg-paper-raised p-5 sm:p-7">
+        {data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="pop border border-line bg-paper-raised shadow-[var(--shadow-card)] p-5 sm:p-7">
           <p className="font-mono text-xs uppercase tracking-widest text-signal">Episode {String(i + 1).padStart(2, "0")} · Spotlight: {episode.spotlight.map(nameOf).join(", ")}</p>
           <h4 className="mt-2 font-display text-2xl">{episode.title}</h4>
           <p className="mt-2 text-lg italic text-ink-muted">{episode.logline}</p>

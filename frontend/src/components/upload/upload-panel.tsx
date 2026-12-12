@@ -108,7 +108,7 @@ export function UploadPanel() {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`mt-5 border-3 border-dashed px-4 py-7 text-center transition-colors ${
+        className={`mt-5 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors ${
           dragging ? "border-signal bg-signal/[0.1]" : "border-line bg-paper-sunk"
         }`}
       >
@@ -198,7 +198,7 @@ export function UploadPanel() {
               aria-valuenow={Math.round(phase.fraction * 100)}
               className="h-4 overflow-hidden border-2 border-ink p-0.5"
             >
-              <div className="h-full bg-ink transition-[width]" style={{ width: `${phase.fraction * 100}%` }} />
+              <div className="h-full bg-[image:var(--story)] transition-[width]" style={{ width: `${phase.fraction * 100}%` }} />
             </div>
             <p className="mt-1 font-mono text-xs text-ink-muted">
               Sent {Math.round(phase.fraction * 100)}%

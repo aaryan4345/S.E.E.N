@@ -1,34 +1,38 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — S.E.E.N., "pirate adventure" theme (an original seafaring look in the spirit of
- * adventure anime; no characters, logos or art from any existing series).
- * Bright sea-and-sky backdrop with solid parchment panels on top: content always sits on an
- * opaque panel, so text contrast never depends on the artwork behind it.
- * Accents: captain red (actions, current state), treasure gold (callouts), sea blue (links).
- * Contrast: ink/ink-muted, signal, gold and sky pass WCAG AA on paper and paper-raised.
- * ink-faint is for large text, borders and decoration only.
+ * Design tokens — S.E.E.N., "social feed" theme (2026-12-12): the clean, friendly look of messaging
+ * and photo-sharing apps — white rounded cards on a soft background, pill buttons and chips,
+ * chat bubbles, gradient "story" rings. Original styling: no platform's logo, icons or exact
+ * brand colours.
+ * Content always sits on an opaque white card, so contrast never depends on the background.
+ * Accents: violet (actions, links, current state), a pink→violet gradient (primary buttons,
+ * rings, decoration), amber (callouts), blue (secondary actions), green (success, "sent" bubbles).
+ * Contrast: ink/ink-muted/ink-faint, signal, gold, sky and ok pass WCAG AA on white and paper.
  */
 :root {
-  --paper: #f4e6c4;
-  --paper-raised: #fbf2dc;
-  --paper-sunk: #f0dfb6;
-  --ink: #2a1a0d;
-  --ink-muted: #5d4630;
-  --ink-faint: #6e573b;
-  --line: #d9c090;
-  --edge: #2a1a0d;
-  --signal: #a8182a;
-  --signal-deep: #861220;
+  --paper: #f5f3fa;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f1eef8;
+  --ink: #17131f;
+  --ink-muted: #565169;
+  --ink-faint: #6b6681;
+  --line: #e6e2ef;
+  --edge: #dcd6e8;
+  --signal: #7c3aed;
+  --signal-deep: #6d28d9;
   --signal-ink: #ffffff;
-  --gold: #8f5400;
-  --sky: #165f94;
-  --title: #fffaf0;
-  --wood: #8b5a2b;
-  --rope: #c9a46a;
-  --ok: #276b3f;
-  --warn: #8f5400;
-  --error: #b3261e;
+  --gold: #a14d05;
+  --sky: #1d5fd1;
+  --ok: #157a3c;
+  --warn: #a14d05;
+  --error: #c0262d;
+  --bubble-out: #dff7e6;
+  --bubble-in: #ffffff;
+  --story: linear-gradient(135deg, #f59e0b 0%, #ec4899 45%, #8b5cf6 100%);
+  --cta: linear-gradient(135deg, #be185d 0%, #6d28d9 100%);
+  --shadow-card: 0 1px 2px rgb(23 19 31 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(23 19 31 / 0.06), 0 18px 40px -14px rgb(76 29 149 / 0.32);
   color-scheme: light;
 }
 
@@ -50,17 +54,18 @@
   --color-gold: var(--gold);
   --color-sky: var(--sky);
 
-  --font-display: var(--font-luckiest), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-elite), var(--font-geist-mono), ui-monospace, monospace;
+  /* Small labels, timestamps and numbers: the app font, semibold, with even-width digits. */
+  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale (1.25 ratio, display sizes fluid) */
-  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.025em;
-  --text-headline: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
-  --text-headline--line-height: 1.1;
-  --text-headline--letter-spacing: -0.015em;
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(1.6rem, 1.25rem + 1.4vw, 2.25rem);
+  --text-headline--line-height: 1.12;
+  --text-headline--letter-spacing: -0.025em;
 }
 
 body {
@@ -70,259 +75,246 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Display type is a heavy title face; its weight comes from the font, not from font-weight. */
 .font-display {
-  font-weight: 400 !important;
-  letter-spacing: 0.01em;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+.font-mono {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 @layer components {
-/* --- Anime UI kit -------------------------------------------------------------------------- */
+/* --- Social UI kit ------------------------------------------------------------------------- */
 
-/* Big manga title lettering: cream letters, ink outline, red drop. */
+/* Big headings: bold ink lettering (the class name is kept from earlier themes). */
 .title-card {
   font-family: var(--font-display);
-  color: var(--title);
-  letter-spacing: 0.02em;
-  text-shadow:
-    -2px -2px 0 var(--edge),
-    2px -2px 0 var(--edge),
-    -2px 2px 0 var(--edge),
-    2px 2px 0 var(--edge),
-    5px 6px 0 var(--signal-deep);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.035em;
+}
+/* Gradient-filled words inside a heading; solid violet where clipping is unsupported. */
+.text-story {
+  color: var(--signal);
+}
+@supports (background-clip: text) {
+  .text-story {
+    background: var(--story);
+    background-clip: text;
+    color: transparent;
+  }
 }
 
-/* The solid parchment panel every page's content sits on: thick ink frame, wooden plank on top,
-   hard shadow. */
+/* The white card every page's content sits on (class name kept from earlier themes). */
 .anime-panel {
   position: relative;
   background: var(--paper-raised);
-  border: 3px solid var(--edge);
-  box-shadow:
-    inset 0 0 0 4px rgb(255 255 255 / 0.45),
-    inset 0 0 40px rgb(139 90 43 / 0.18),
-    8px 8px 0 var(--edge);
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-card);
 }
-.anime-panel::before {
+/* Accent variants: a thin gradient line across the top. */
+.anime-panel--gold,
+.anime-panel--sky {
+  overflow: hidden;
+}
+.anime-panel--gold::before,
+.anime-panel--sky::before {
   content: "";
   display: block;
-  height: 14px;
-  margin: -3px -3px 0;
-  border: 3px solid var(--edge);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 46px, rgb(0 0 0 / 0.35) 46px 48px),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 5px),
-    linear-gradient(#a8703a, var(--wood));
-}
-.anime-panel--gold::before {
-  background:
-    repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 0.25) 8px 12px),
-    linear-gradient(#e2a93b, #b37414);
+  height: 4px;
+  background: linear-gradient(90deg, #f59e0b, #ec4899);
 }
 .anime-panel--sky::before {
-  background:
-    repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 0.25) 8px 12px),
-    linear-gradient(#3d93cf, var(--sky));
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
 }
 
-/* Callout box (the reference's gold-framed notice). */
+/* Callout: a soft highlighted note, like a pinned message. */
 .callout {
-  border: 2px solid var(--gold);
-  background: rgb(226 169 59 / 0.12);
-  box-shadow: 4px 4px 0 rgb(143 84 0 / 0.25);
+  border: 1px solid #f6d7a7;
+  border-radius: 1rem;
+  background: #fff8eb;
 }
 
-/* Small bordered status badge in the pixel face. */
+/* Small pill label with a status dot. */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border: 2px solid currentColor;
-  padding: 0.2rem 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 .badge::before {
   content: "";
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
   background: currentColor;
 }
 
-/* Chunky 3D button that presses down when clicked. */
+/* Pill button (class name kept from earlier themes). */
 .btn-3d {
   position: relative;
-  border: 3px solid var(--edge);
-  box-shadow:
-    inset 0 -4px 0 rgb(0 0 0 / 0.28),
-    inset 0 3px 0 rgb(255 255 255 / 0.28),
-    0 4px 0 var(--edge);
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -8px rgb(76 29 149 / 0.55);
   transition:
-    transform 80ms ease,
-    box-shadow 80ms ease,
-    filter 120ms ease;
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    filter 140ms ease;
+}
+.btn-3d.btn-cta {
+  background: var(--cta);
 }
 .btn-3d:hover:not(:disabled) {
   filter: brightness(1.08);
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 22px -10px rgb(76 29 149 / 0.6);
 }
 .btn-3d:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow:
-    inset 0 -2px 0 rgb(0 0 0 / 0.28),
-    inset 0 3px 0 rgb(255 255 255 / 0.2),
-    0 0 0 var(--edge);
+  transform: scale(0.97);
 }
 .btn-3d:disabled {
-  filter: saturate(0.2) brightness(0.7);
+  background: #8d879e;
+  box-shadow: none;
 }
 
-/* Hanging plaques (ema) for section navigation: two strings and a wooden board. */
+/* Section tabs as filter chips (class name kept from earlier themes). */
 .plaque {
-  position: relative;
   display: block;
-  margin-top: 1.4rem;
-  padding: 0.45rem 0.9rem 0.4rem;
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px),
-    linear-gradient(#e9c58f, #c99a5e);
-  color: #2a1606;
-  border: 3px solid #3a2210;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.35),
-    0 4px 0 #3a2210;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  padding: 0.5rem 1.05rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
   white-space: nowrap;
-  transform-origin: 50% -1.4rem;
-  transition: transform 160ms ease;
-}
-.plaque::before,
-.plaque::after {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  width: 3px;
-  height: calc(1.4rem + 3px);
-  background: var(--rope);
-  box-shadow: 1px 0 0 var(--edge);
-}
-.plaque::before {
-  left: 18%;
-}
-.plaque::after {
-  right: 18%;
+  box-shadow: 0 1px 2px rgb(23 19 31 / 0.05);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 .plaque:hover {
-  transform: rotate(-2.5deg);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
 }
 .plaque[aria-current="page"] {
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px),
-    linear-gradient(var(--signal), var(--signal-deep));
-  color: #fff;
-  border-color: var(--edge);
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.35),
-    0 4px 0 var(--edge);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
 }
 
-/* Hover magnify. .pop: boxed cards grow and lift, their hard shadow deepening. .pop-soft: plain
-   tiles and rows grow inside a parchment highlight (a spread shadow, so layout never shifts).
-   Keyboard focus inside a block triggers the same effect. */
+/* Gradient "story" ring around an avatar. */
+.story-ring {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--story);
+  padding: 3px;
+}
+.story-ring > * {
+  border: 3px solid var(--paper-raised);
+  border-radius: 999px;
+}
+
+/* Chat bubbles. */
+.bubble {
+  position: relative;
+  max-width: 34rem;
+  border-radius: 1.25rem;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 1px 1px rgb(23 19 31 / 0.08);
+}
+.bubble--in {
+  border-bottom-left-radius: 0.35rem;
+  background: var(--bubble-in);
+  border: 1px solid var(--line);
+}
+.bubble--out {
+  margin-left: auto;
+  border-bottom-right-radius: 0.35rem;
+  background: var(--bubble-out);
+}
+
+/* Hover magnify. .pop: cards grow and lift with a deeper soft shadow. .pop-soft: plain tiles and
+   rows grow inside a soft highlight (a spread shadow, so layout never shifts). Keyboard focus
+   inside a block triggers the same effect. */
 .pop,
 .pop-soft {
   position: relative;
   /* Colours change instantly on .pop (it is also used for selectable buttons), so text never
      passes through a low-contrast in-between colour. */
   transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.4),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2),
     box-shadow 180ms ease;
+}
+.pop {
+  border-radius: 1.25rem;
 }
 .pop-soft {
   transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.4),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2),
     box-shadow 180ms ease,
     background-color 180ms ease;
 }
 .pop:hover,
 .pop:focus-within {
   z-index: 2;
-  transform: scale(1.04) translateY(-3px);
-  box-shadow: 7px 9px 0 var(--edge);
+  transform: scale(1.03) translateY(-3px);
+  box-shadow: var(--shadow-lift);
 }
 .pop-soft:hover,
 .pop-soft:focus-within {
   z-index: 2;
-  transform: scale(1.03);
+  border-radius: 0.75rem;
+  transform: scale(1.02);
   background-color: var(--paper-sunk);
-  box-shadow: 0 0 0 10px var(--paper-sunk), 0 0 0 12px var(--line);
-}
-.btn-3d:hover:not(:disabled) {
-  transform: scale(1.05);
+  box-shadow: 0 0 0 10px var(--paper-sunk);
 }
 @media (prefers-reduced-motion: reduce) {
   .pop:hover,
   .pop:focus-within,
   .pop-soft:hover,
   .pop-soft:focus-within,
-  .btn-3d:hover:not(:disabled) {
+  .btn-3d:hover:not(:disabled),
+  .plaque:hover {
     transform: none;
   }
 }
 
-/* Backdrop motion: rolling waves, drifting clouds and a bobbing ship. */
-@keyframes wave-roll {
-  from {
-    transform: translateX(0);
+/* Backdrop: reaction emojis drifting up the screen. */
+@keyframes reaction-float {
+  0% {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 0;
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes cloud-drift {
-  from {
-    transform: translateX(-30vw);
-  }
-  to {
-    transform: translateX(130vw);
-  }
-}
-@keyframes ship-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1.5deg);
+  10% {
+    opacity: 0.4;
   }
   50% {
-    transform: translateY(6px) rotate(1.5deg);
+    transform: translateY(-55vh) rotate(8deg);
+  }
+  90% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-115vh) rotate(-6deg);
+    opacity: 0;
   }
 }
-.wave-band {
+.reaction {
   position: absolute;
-  left: 0;
-  width: 200%;
-  animation: wave-roll linear infinite;
-}
-.cloud {
-  position: absolute;
-  animation: cloud-drift linear infinite;
-}
-.ship {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: ship-bob 5s ease-in-out infinite;
+  bottom: -3rem;
+  animation: reaction-float linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wave-band,
-  .cloud,
-  .ship {
-    animation: none;
+  .reaction {
+    display: none;
   }
 }
 }
@@ -335,7 +327,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -359,7 +350,7 @@ body {
     color-scheme: light;
   }
 
-  .anime-backdrop {
+  .social-backdrop {
     display: none !important;
   }
 
@@ -370,10 +361,6 @@ body {
 
   .anime-panel::before {
     display: none;
-  }
-
-  .title-card {
-    text-shadow: none;
   }
 
   body {

@@ -39,7 +39,7 @@ export function ParticipantsList({
                 </p>
                 <div className="mt-1.5 h-1 rounded-full bg-line" aria-hidden>
                   <div
-                    className="h-full rounded-full bg-ink/70"
+                    className="h-full rounded-full bg-[image:var(--story)]"
                     style={{ width: `${(participant.message_count / max) * 100}%` }}
                   />
                 </div>

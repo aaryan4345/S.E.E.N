@@ -65,7 +65,7 @@ export function ChatOverview() {
         </div>
       </div>
 
-      <section id="statistics" aria-label="Statistics" className="mt-14 scroll-mt-6 border-t border-ink pt-8">
+      <section id="statistics" aria-label="Statistics" className="mt-14 scroll-mt-24 border-t border-ink pt-8">
         <StatsView />
       </section>
 

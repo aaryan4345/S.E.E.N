@@ -18,7 +18,7 @@ export function BarList({ rows, unit }: { rows: BarRow[]; unit: string }) {
               <div className="flex items-center gap-2" title={row.detail}>
                 <span
                   aria-hidden="true"
-                  className="block h-3 rounded-r-[4px] bg-ink-muted"
+                  className="block h-3 rounded-r-full bg-[#9f7aea]"
                   style={{ width: `${(row.value / max) * 80}%`, minWidth: row.value > 0 ? 2 : 0 }}
                 />
                 <span className="font-mono text-xs tabular-nums text-ink">{formatNumber(row.value)}</span>

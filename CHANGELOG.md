@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 — Social-app theme
+- At the owner's request ("like WhatsApp, Instagram and other social media platforms") the pirate
+  look became a clean social-app style: soft background with colour glows, a faint chat-icon
+  doodle pattern and floating reaction emojis; white rounded cards; pill buttons with a pink→violet
+  gradient; tabs as filter chips; the home intro as chat bubbles; feature cards with story-ring
+  icons; a profile-style chat header (initials avatar in a gradient ring, message/people counts);
+  gradient chart bars; Ask AI questions as sent bubbles; sticky header. Original styling — no
+  platform's logo, icons or exact brand colours. Fonts: Plus Jakarta Sans + Geist.
+- Contrast checked by the e2e accessibility scan (AA).
+
 ## 2026-12-12 — Fewer tabs, deeper universe stories
 - Chat tabs are now **Overview · Group story · People · Universe · Ask AI**. Overview includes the
   measured statistics (`#statistics`). Group story holds Conversation map, The group, Wrapped and

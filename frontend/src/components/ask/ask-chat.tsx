@@ -62,7 +62,7 @@ export function AskChat() {
     <section aria-label="Answers" className="space-y-5">
       {!turns.length && <p className="border-y border-line py-6 text-sm text-ink-muted">Try asking what the group planned, when a mentioned event happened, or who offered to do something.</p>}
       {turns.map(turn => <article key={turn.id} className="space-y-3">
-        <p className="ml-auto max-w-[90%] rounded-2xl rounded-br-sm bg-ink px-4 py-3 text-paper">{turn.question}</p>
+        <p className="bubble bubble--out max-w-[90%] text-ink">{turn.question}</p>
         {turn.error ? <p role="alert" className="rounded-2xl rounded-bl-sm border border-line px-4 py-3 text-sm">{turn.error}</p> : turn.result ? <div className="rounded-2xl rounded-bl-sm bg-paper-raised px-4 py-4"><p className="leading-relaxed">{turn.result.answer}</p>
           {turn.result.citations.length > 0 && <details className="mt-3 border-t border-line pt-3"><summary className="cursor-pointer text-sm text-signal">Check message evidence ({turn.result.citations.length})</summary><ul className="mt-3 space-y-3">{turn.result.citations.map(id => { const message = turn.result?.evidence[id]; return message ? <li key={id} className="border-l-2 border-line pl-3"><p className="text-xs text-ink-muted">{nameOf(message.participant_id)} · {new Date(message.sent_at).toLocaleString()}</p><p className="mt-1 whitespace-pre-wrap text-sm">{message.text || `[${message.kind}]`}</p></li> : null; })}</ul></details>}
           {turn.result.not_found && <p className="mt-2 text-xs text-ink-muted">No answer was generated from unrelated or insufficient messages.</p>}
@@ -76,7 +76,7 @@ export function AskChat() {
         <select id="ask-participant" aria-label="Limit search to a participant" className="rounded border border-line bg-paper px-3 py-2 text-sm" value={participant} onChange={event => setParticipant(event.target.value)}><option value="">Whole chat</option>{chat.participants.map(item => <option key={item.id} value={item.id}>{item.display_name}</option>)}</select>
         <label className="sr-only" htmlFor="ask-question">Your question</label>
         <textarea id="ask-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={500} rows={2} placeholder="Ask about something in this chat…" className="min-h-11 min-w-0 flex-1 resize-y max-sm:order-first max-sm:basis-full rounded border border-line bg-paper px-3 py-2 text-sm" />
-        <button type="submit" disabled={!status.ai_available || sending || !question.trim() || (status.ai_consent_at === null && !consentChecked)} className="self-end rounded bg-ink px-4 py-2 text-sm text-paper disabled:opacity-50">{sending ? "Searching…" : "Ask"}</button>
+        <button type="submit" disabled={!status.ai_available || sending || !question.trim() || (status.ai_consent_at === null && !consentChecked)} className="btn-3d btn-cta bg-signal text-white disabled:cursor-not-allowed self-end px-5 py-2.5 text-sm">{sending ? "Searching…" : "Ask"}</button>
       </div>
     </form>
   </div>;

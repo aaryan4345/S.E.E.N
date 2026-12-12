@@ -8,7 +8,7 @@ import {
   type ChatContextValue,
 } from "@/components/chats/chat-context";
 import { ApiError, getChat, type ChatDetail } from "@/lib/api";
-import { formatDateRange, pluralise } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 
 type State =
   | { kind: "loading" }
@@ -118,22 +118,38 @@ function ChatHeader({ chat }: { chat: ChatDetail }) {
     <header className="pt-10 sm:pt-14">
       <Link
         href="/"
-        className="inline-block border-2 border-edge bg-paper-raised px-2 py-1 font-mono text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+        className="inline-flex rounded-full border border-line bg-paper-raised px-3 py-1 text-sm font-medium text-ink-muted shadow-[var(--shadow-card)] hover:text-ink"
       >
         ← All chats
       </Link>
-      <p className="badge mt-8 bg-paper-raised text-gold">
-        {chat.chat_type === "group" ? "Group chat" : "Direct chat"} · {platform}{" "}
-        export
-      </p>
-      <h1 className="title-card mt-3 text-headline break-words sm:text-display">
-        {chat.title}
-      </h1>
-      <p className="mt-5 inline-block border-2 border-edge bg-paper-raised px-3 py-1 text-lg text-ink">
-        {formatDateRange(chat.first_message_at, chat.last_message_at)} ·{" "}
-        {pluralise(chat.participant_message_count, "message")} ·{" "}
-        {pluralise(chat.participant_count, "person", "people")}
-      </p>
+      {/* Profile-style header: avatar in a story ring, name, then counts. */}
+      <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+        <span aria-hidden className="story-ring size-20 shrink-0 sm:size-24">
+          <span className="grid size-full place-items-center bg-paper-sunk font-display text-2xl text-signal sm:text-3xl">
+            {initials(chat.title)}
+          </span>
+        </span>
+        <div className="min-w-0">
+          <p className="badge bg-paper-raised text-ok">
+            {chat.chat_type === "group" ? "Group chat" : "Direct chat"} · {platform}{" "}
+            export
+          </p>
+          <h1 className="title-card mt-2 text-headline break-words sm:text-[3.25rem] sm:leading-[1.05]">
+            {chat.title}
+          </h1>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-ink-muted">
+            <span>
+              <strong className="font-semibold text-ink">{chat.participant_message_count.toLocaleString("en")}</strong>{" "}
+              {chat.participant_message_count === 1 ? "message" : "messages"}
+            </span>
+            <span>
+              <strong className="font-semibold text-ink">{chat.participant_count}</strong>{" "}
+              {chat.participant_count === 1 ? "person" : "people"}
+            </span>
+            <span>{formatDateRange(chat.first_message_at, chat.last_message_at)}</span>
+          </p>
+        </div>
+      </div>
     </header>
   );
 }
@@ -166,9 +182,7 @@ function ChatTabs({ chatId }: { chatId: string }) {
   }, [pathname]);
   return (
     <nav aria-label="Chat sections" className="chat-tabs mt-8">
-      {/* The rope the plaques hang from. */}
-      <div aria-hidden className="h-2 border-y-2 border-edge bg-[repeating-linear-gradient(-60deg,var(--rope)_0_6px,#a6814a_6px_10px)]" />
-      <ul ref={listRef} className="relative flex gap-3 overflow-x-auto px-1 pb-2">
+      <ul ref={listRef} className="relative flex gap-2 overflow-x-auto px-1 py-1.5 [scrollbar-width:none]">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;
           // Sub-pages (e.g. one person's profile) keep their section's tab active.
@@ -217,4 +231,10 @@ export function ChatShellSkeleton() {
       <div className="mt-6 h-4 w-1/2 rounded bg-line" />
     </div>
   );
+}
+
+// Up to two initials for the chat's avatar, from its title's words (letters and digits only).
+function initials(title: string): string {
+  const words = title.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "#";
 }
