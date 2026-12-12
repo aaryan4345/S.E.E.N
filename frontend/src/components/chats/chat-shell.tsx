@@ -107,7 +107,9 @@ export function ChatShell({
         {chat ? <ChatHeader chat={chat} /> : <HeaderSkeleton />}
         <ChatTabs chatId={chatId} />
         {/* Always rendered (also while loading) so each tab can show its own loading state. */}
-        <div className="pt-8">{children}</div>
+        <div className="anime-panel mt-6">
+          <div className="px-5 py-8 sm:px-10 sm:py-10">{children}</div>
+        </div>
       </div>
     </ChatContext.Provider>
   );
@@ -120,18 +122,18 @@ function ChatHeader({ chat }: { chat: ChatDetail }) {
     <header className="pt-10 sm:pt-14">
       <Link
         href="/"
-        className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+        className="font-mono text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
       >
         ← All chats
       </Link>
-      <p className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
+      <p className="mt-8 font-mono text-sm uppercase tracking-[0.16em] text-gold">
         {chat.chat_type === "group" ? "Group chat" : "Direct chat"} · {platform}{" "}
         export
       </p>
-      <h1 className="mt-3 font-display text-display font-medium break-words">
+      <h1 className="title-card mt-3 text-headline break-words sm:text-display">
         {chat.title}
       </h1>
-      <p className="mt-5 text-lg text-ink-muted">
+      <p className="mt-5 text-lg text-ink">
         {formatDateRange(chat.first_message_at, chat.last_message_at)} ·{" "}
         {pluralise(chat.participant_message_count, "message")} ·{" "}
         {pluralise(chat.participant_count, "person", "people")}
@@ -167,8 +169,10 @@ function ChatTabs({ chatId }: { chatId: string }) {
     list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
   }, [pathname]);
   return (
-    <nav aria-label="Chat sections" className="chat-tabs mt-10 border-b border-ink">
-      <ul ref={listRef} className="relative -mb-px flex gap-6 overflow-x-auto">
+    <nav aria-label="Chat sections" className="chat-tabs mt-8">
+      {/* The rope the plaques hang from. */}
+      <div aria-hidden className="h-1.5 border-y-2 border-edge bg-[#b9b1d6]" />
+      <ul ref={listRef} className="relative flex gap-3 overflow-x-auto px-1 pb-2">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;
           // Sub-pages (e.g. one person's profile) keep their section's tab active.
@@ -178,11 +182,7 @@ function ChatTabs({ chatId }: { chatId: string }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap border-b-2 pb-3 text-sm font-medium ${
-                  active
-                    ? "border-signal text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
+                className="plaque"
               >
                 {tab.label}
               </Link>

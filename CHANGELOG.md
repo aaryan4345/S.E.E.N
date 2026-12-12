@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-12 — New name
+- The product is now **S.E.E.N. — Summarising Everything Everyone Neglected** (was "Your Chat
+  Universe"): site header, browser tab titles, API title, README and AGENTS. The released AI
+  preamble `_preamble_v1.md` still says the old name (released prompts are immutable; users never
+  see it). The repository is still called Chatter-Box.
+
+## 2026-12-12 — Anime theme
+- New look, at the owner's request, modelled on the game-UI feel of a Minecraft-themed event site
+  but anime-themed: a night-sky backdrop (moon, mountains, torii gate, cherry branch, falling
+  petals; original SVG, petals off under reduced motion), solid panels with a sakura-pink band and
+  hard shadows, outlined title lettering (Dela Gothic One), pixel-style labels (DotGothic16),
+  chunky 3D buttons, bordered status badges, chat sections as hanging plaques, home features as
+  "episode" cards. Upload progress uses the pixel loading-bar style (it shows real bytes sent).
+- Deliberately not copied: the reference's opening percentage loader, which would be simulated
+  progress and would delay every page.
+- Dark only (the old light/dark editorial palette is gone); print still renders black on white.
+
+## 2026-12-12 — Less repetition
+- A fictional character is matched to at most 2 people per chat, and an archetype can't reuse a
+  word ("Coordinator", "Pragmatic", ...) already in 2 other people's archetypes. Both are enforced
+  in Python (`app/pipeline/variety.py`) and stated in the new prompts `personality_v3` and
+  `character_match_v3`. Measured before: one villain was given to 9 of the 12 people with matches.
+- Profiles are shorter: the separate title, communication fingerprint, conversation habits,
+  distinctive behaviours, topic behaviour, strengths and blind spots are gone; the narrative is
+  1–2 paragraphs and traits 1–4. The full observation list is collapsed at the bottom.
+- Lore no longer repeats the conversation map's overview; Wrapped shows a headline and one summary
+  (not a third "highlight" sentence); the artwork/billing note appears once on the Universe page
+  instead of under every character; the print control is a small button.
+- Existing profiles and matches were made with the old prompts, so they show as "not started"
+  and must be generated again (cache keys include the prompt version).
+- Test fix: the "profile needs the map" test no longer races the background job runner.
+
 ## 2026-12-12 — Speed
 - Production on this Mac now defaults to `gemini-3.1-flash-lite` (unless a model is set in
   `backend/.env`). On the free tier `gemini-3.5-flash` took 10–180 s per call, with timeouts,

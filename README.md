@@ -1,4 +1,6 @@
-# Your Chat Universe
+# S.E.E.N. — Summarising Everything Everyone Neglected
+
+_Formerly "Your Chat Universe"._
 
 Upload an exported WhatsApp conversation and discover the personalities behind the messages — then
 see your whole friend group reimagined as an anime, sitcom, fantasy kingdom, superhero universe or

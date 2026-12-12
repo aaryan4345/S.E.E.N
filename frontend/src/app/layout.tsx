@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Dela_Gothic_One, DotGothic16, Geist, Geist_Mono } from "next/font/google";
+import { AnimeBackdrop } from "@/components/anime-backdrop";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Heavy title lettering in the style of anime title cards.
+const dela = Dela_Gothic_One({
+  variable: "--font-dela",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
+  weight: "400",
+});
+
+// Pixel-style game face for labels, badges, buttons and navigation.
+const dotGothic = DotGothic16({
+  variable: "--font-dotgothic",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const geistSans = Geist({
@@ -21,7 +30,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Your Chat Universe",
+  title: "S.E.E.N. · Summarising Everything Everyone Neglected",
   description:
     "Upload a WhatsApp export to discover the personalities behind the messages, then see your group recast as a fictional universe.",
 };
@@ -30,9 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${dela.variable} ${dotGothic.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="relative isolate flex min-h-full flex-col">
+        <AnimeBackdrop />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2"

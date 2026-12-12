@@ -3,6 +3,18 @@
 _Last updated: 2026-12-12, Phase 12 completion checkpoint._
 
 ## Current state
+- **2026-12-12 (latest):** product renamed **S.E.E.N. — Summarising Everything Everyone
+  Neglected** (UI, tab titles, API title, README, AGENTS; `_preamble_v1.md` keeps the old name
+  because released prompts are immutable). New dark anime game-UI theme (owner's request, modelled
+  on hackfusion.in's Minecraft styling): see `docs/ARCHITECTURE.md`. Preview without touching real
+  data: `.claude/launch.json` `frontend-preview` (:3200, BACKEND_URL :8200); the :8200 backend must
+  be started from a shell (macOS Documents permission), with DATA_DIR in the scratchpad. Stop the
+  :3200 dev server before `npm run test:e2e` (Next refuses a second dev server in one folder).
+  Live production calls from a script need the session cookie passed by hand (it is Secure).
+- **2026-12-12 (latest):** less repetition — per-chat cap of 2 people per catalogue character and
+  per archetype word (`app/pipeline/variety.py`, prompts `personality_v3` / `character_match_v3`),
+  slimmer profile schema, duplicated page content removed. Production redeployed; old profiles
+  need regenerating. See CHANGELOG.
 - **Phases 0–7 and 9–12 COMPLETED (Phase 12: not deployed; hosting target awaits the owner). Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
   implemented; live image creation is unavailable to the current free-tier Gemini key. The text
   universe remains usable. Do not make paid image requests or enable billing. Phase 9 proceeded

@@ -61,9 +61,10 @@ export function RecentChats() {
   if (state.chats.length === 0) return null;
 
   return (
-    <section aria-labelledby="your-chats-heading" className="border-t border-ink pb-12 pt-8">
+    <section aria-labelledby="your-chats-heading" className="anime-panel anime-panel--sky mb-14 px-5 pb-6 pt-0 sm:px-8">
+      <div className="pt-6" />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-4">
-        <h2 id="your-chats-heading" className="font-display text-headline font-medium">
+        <h2 id="your-chats-heading" className="font-display text-headline">
           Your chats
         </h2>
         <Button variant="quiet" onClick={() => setConfirming(true)}>
@@ -77,7 +78,7 @@ export function RecentChats() {
               href={`/chats/${chat.id}`}
               className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
             >
-              <span className="font-display text-xl font-medium group-hover:text-signal">
+              <span className="font-display text-xl group-hover:text-signal">
                 {chat.title}
               </span>
               <span className="text-sm text-ink-muted">

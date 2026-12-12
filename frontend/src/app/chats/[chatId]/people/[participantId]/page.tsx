@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProfileView } from "@/components/people/profile-view";
 
-export const metadata: Metadata = { title: "Profile · Your Chat Universe" };
+export const metadata: Metadata = { title: "Profile · S.E.E.N." };
 
 export default function ProfilePage({
   params,

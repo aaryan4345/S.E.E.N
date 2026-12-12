@@ -90,8 +90,10 @@ export function UploadPanel() {
   }
 
   return (
-    <section aria-labelledby="upload-heading" className="rounded-2xl border border-line bg-paper-raised p-5 sm:p-6">
-      <h2 id="upload-heading" className="font-display text-2xl font-medium">
+    <section aria-labelledby="upload-heading" className="anime-panel">
+      <div className="p-5 sm:p-7">
+      <span className="badge text-signal">Step 1 · Start here</span>
+      <h2 id="upload-heading" className="mt-4 font-display text-2xl">
         Upload a chat
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
@@ -106,8 +108,8 @@ export function UploadPanel() {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`mt-5 rounded-xl border border-dashed px-4 py-6 text-center transition-colors ${
-          dragging ? "border-signal bg-signal/[0.06]" : "border-ink/25"
+        className={`mt-5 border-3 border-dashed px-4 py-7 text-center transition-colors ${
+          dragging ? "border-signal bg-signal/[0.1]" : "border-line bg-paper-sunk"
         }`}
       >
         <input
@@ -194,7 +196,7 @@ export function UploadPanel() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(phase.fraction * 100)}
-              className="h-1 overflow-hidden rounded-full bg-line"
+              className="h-4 overflow-hidden border-2 border-ink p-0.5"
             >
               <div className="h-full bg-ink transition-[width]" style={{ width: `${phase.fraction * 100}%` }} />
             </div>
@@ -219,6 +221,7 @@ export function UploadPanel() {
         {config ? ` after ${config.data_retention_days} days` : ""}. You can delete them sooner at
         any time.
       </p>
+      </div>
     </section>
   );
 }

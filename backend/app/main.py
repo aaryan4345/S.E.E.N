@@ -79,7 +79,7 @@ def create_app(
 
     is_prod = settings.app_env.value == "production"
     app = FastAPI(
-        title="Your Chat Universe API",
+        title="S.E.E.N. API",
         version=__version__,
         lifespan=lifespan,
         docs_url=None if is_prod else "/api/docs",

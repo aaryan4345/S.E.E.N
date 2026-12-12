@@ -1,7 +1,7 @@
 # AGENTS.md — Instructions for coding agents
 
 ## Project
-**Your Chat Universe** (repo: Chatter-Box) turns an exported WhatsApp chat into evidence-backed
+**S.E.E.N. — Summarising Everything Everyone Neglected** (formerly "Your Chat Universe"; repo: Chatter-Box) turns an exported WhatsApp chat into evidence-backed
 personality profiles, group analysis, a fictional universe adaptation (cast, storyline, visuals),
 Chat Wrapped, group lore and grounded Q&A. Full requirements: `goal.md`.
 
@@ -58,7 +58,9 @@ affected `docs/*`, and record unresolved issues.
   `frontend/node_modules/next/dist/docs/` for current APIs). Keep it committed; don't hand-edit.
 - TypeScript: strict mode, ESLint, functional components, shared UI primitives in
   `src/components/ui/`, feature components per module. No giant components.
-- Design: follow `goal.md` §10 — restrained, typographic, consistent palette; no gradient/glass
+- Design: the owner replaced the §10 editorial look with an anime game-UI theme (2026-12-12, see
+  `docs/ARCHITECTURE.md`). Keep text on solid panels, keep contrast AA, no fake loaders. Otherwise
+  follow `goal.md` §10 — consistent palette; no gradient/glass
   overload.
 
 ## Commands (verified Phase 1)

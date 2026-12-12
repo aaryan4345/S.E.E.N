@@ -1,42 +1,31 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — Your Chat Universe
- * Warm "paper and ink" editorial palette with a single signal accent.
- * Rules: one accent only; semantic colours only for status; no decorative gradients.
- * Contrast: ink/ink-muted pass WCAG AA on paper and paper-raised in both themes.
- * ink-faint is for large text, borders and decoration only.
+ * Design tokens — S.E.E.N., "anime title card at night" theme.
+ * A night-sky backdrop with solid manga-style panels on top: content always sits on an opaque
+ * panel, so text contrast never depends on the artwork behind it.
+ * Accents: sakura pink (actions, current state), moon gold (callouts), sky cyan (links/charts).
+ * Contrast: ink/ink-muted pass WCAG AA on paper and paper-raised. ink-faint is for large text,
+ * borders and decoration only.
  */
 :root {
-  --paper: #f6f3ec;
-  --paper-raised: #fffdf8;
-  --ink: #17150f;
-  --ink-muted: #5e584d;
-  --ink-faint: #716b5f;
-  --line: #e3ddd0;
-  --signal: #c2391f;
-  --signal-ink: #ffffff;
-  --ok: #2f7a4a;
-  --warn: #8a5a00;
-  --error: #b3261e;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #12110e;
-    --paper-raised: #1b1915;
-    --ink: #f2eee6;
-    --ink-muted: #aba496;
-    --ink-faint: #938c7f;
-    --line: #2c2924;
-    --signal: #f0623f;
-    --signal-ink: #12110e;
-    --ok: #6cc48a;
-    --warn: #e0b04a;
-    --error: #f2847b;
-    color-scheme: dark;
-  }
+  --paper: #0e0c1d;
+  --paper-raised: #1a1631;
+  --paper-sunk: #13102a;
+  --ink: #f7f2ff;
+  --ink-muted: #bcb3dc;
+  --ink-faint: #8d84b5;
+  --line: #3b3466;
+  --edge: #050410;
+  --signal: #ff5fa2;
+  --signal-deep: #c2306f;
+  --signal-ink: #1d0612;
+  --gold: #ffd166;
+  --sky: #5ad2ff;
+  --ok: #5fe3a1;
+  --warn: #ffd166;
+  --error: #ff8080;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -51,10 +40,15 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-error: var(--error);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-edge: var(--edge);
+  --color-signal-deep: var(--signal-deep);
+  --color-gold: var(--gold);
+  --color-sky: var(--sky);
 
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-dela), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: var(--font-dotgothic), var(--font-geist-mono), ui-monospace, monospace;
 
   /* Type scale (1.25 ratio, display sizes fluid) */
   --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
@@ -70,6 +64,197 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+}
+
+/* Display type is a heavy title face; its weight comes from the font, not from font-weight. */
+.font-display {
+  font-weight: 400 !important;
+  letter-spacing: 0.01em;
+}
+
+@layer components {
+/* --- Anime UI kit -------------------------------------------------------------------------- */
+
+/* Big title lettering with an ink outline and a pink drop, like an anime title card. */
+.title-card {
+  font-family: var(--font-display);
+  color: var(--ink);
+  text-shadow:
+    -2px -2px 0 var(--edge),
+    2px -2px 0 var(--edge),
+    -2px 2px 0 var(--edge),
+    2px 2px 0 var(--edge),
+    5px 6px 0 var(--signal-deep);
+}
+
+/* The solid panel every page's content sits on: thick ink frame, sakura band on top, hard shadow. */
+.anime-panel {
+  position: relative;
+  background: var(--paper-raised);
+  border: 3px solid var(--edge);
+  box-shadow:
+    inset 0 0 0 1px #2c2653,
+    8px 8px 0 var(--edge);
+}
+.anime-panel::before {
+  content: "";
+  display: block;
+  height: 10px;
+  margin: -3px -3px 0;
+  border: 3px solid var(--edge);
+  border-bottom-width: 0;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 0.18) 8px 12px),
+    linear-gradient(var(--signal), var(--signal-deep));
+}
+.anime-panel--gold::before {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 0.25) 8px 12px),
+    linear-gradient(var(--gold), #d99a1e);
+}
+.anime-panel--sky::before {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 0.25) 8px 12px),
+    linear-gradient(var(--sky), #2b8fc2);
+}
+
+/* Callout box (the reference's gold-framed notice). */
+.callout {
+  border: 2px solid var(--gold);
+  background: rgb(255 209 102 / 0.07);
+  box-shadow: 4px 4px 0 rgb(255 209 102 / 0.25);
+}
+
+/* Small bordered status badge in the pixel face. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 2px solid currentColor;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.badge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: currentColor;
+}
+
+/* Chunky 3D button that presses down when clicked. */
+.btn-3d {
+  position: relative;
+  border: 3px solid var(--edge);
+  box-shadow:
+    inset 0 -4px 0 rgb(0 0 0 / 0.28),
+    inset 0 3px 0 rgb(255 255 255 / 0.28),
+    0 4px 0 var(--edge);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    filter 120ms ease;
+}
+.btn-3d:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.28),
+    inset 0 3px 0 rgb(255 255 255 / 0.2),
+    0 0 0 var(--edge);
+}
+.btn-3d:disabled {
+  filter: saturate(0.2) brightness(0.7);
+}
+
+/* Hanging plaques (ema) for section navigation: two strings and a wooden board. */
+.plaque {
+  position: relative;
+  display: block;
+  margin-top: 1.4rem;
+  padding: 0.45rem 0.9rem 0.4rem;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px),
+    linear-gradient(#e9c58f, #c99a5e);
+  color: #2a1606;
+  border: 3px solid #3a2210;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.35),
+    0 4px 0 #3a2210;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 50% -1.4rem;
+  transition: transform 160ms ease;
+}
+.plaque::before,
+.plaque::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 3px;
+  height: calc(1.4rem + 3px);
+  background: #b9b1d6;
+  box-shadow: 1px 0 0 var(--edge);
+}
+.plaque::before {
+  left: 18%;
+}
+.plaque::after {
+  right: 18%;
+}
+.plaque:hover {
+  transform: rotate(-2.5deg);
+}
+.plaque[aria-current="page"] {
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px),
+    linear-gradient(var(--signal), var(--signal-deep));
+  color: #fff;
+  border-color: var(--edge);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.35),
+    0 4px 0 var(--edge);
+}
+
+/* Falling sakura petals in the backdrop. */
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-18vw, 110vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+.petal {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 9px;
+  border-radius: 12px 0 12px 0;
+  background: linear-gradient(135deg, #ffd1e4, #ff8cbc);
+  animation: petal-fall linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .petal {
+    display: none;
+  }
+}
 }
 
 ::selection {
@@ -93,6 +278,34 @@ body {
 }
 
 @media print {
+  :root {
+    --paper: #fff;
+    --paper-raised: #fff;
+    --paper-sunk: #fff;
+    --ink: #111;
+    --ink-muted: #444;
+    --ink-faint: #666;
+    --line: #ccc;
+    color-scheme: light;
+  }
+
+  .anime-backdrop {
+    display: none !important;
+  }
+
+  .anime-panel {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .anime-panel::before {
+    display: none;
+  }
+
+  .title-card {
+    text-shadow: none;
+  }
+
   body {
     background: #fff;
     color: #111;

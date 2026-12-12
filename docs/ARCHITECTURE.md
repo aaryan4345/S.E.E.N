@@ -41,8 +41,13 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
 - DB: SQLAlchemy 2 sync sessions (FastAPI threadpool), SQLite pragmas WAL/foreign_keys/busy_timeout,
   data dir created with 0700. Alembic runs on startup when `AUTO_MIGRATE=true`.
 - Frontend: Next.js 16.5 (App Router, `cacheComponents`), Tailwind v4 tokens in
-  `src/app/globals.css` (paper/ink palette, one signal accent, light + dark), fonts Fraunces
-  (display) + Geist + Geist Mono. `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
+  `src/app/globals.css`. Theme (owner's choice, 2026-12-12): "anime title card at night", modelled
+  on the game-UI feel of a Minecraft-themed event site — dark night-sky backdrop
+  (`components/anime-backdrop.tsx`, original SVG, petals hidden under reduced motion), solid
+  `.anime-panel`s with a sakura band, `.btn-3d` buttons, `.badge`, `.callout`, `.plaque` hanging
+  tabs, `.title-card` outlined headings (all in `@layer components` so utilities still win). Dark
+  only; print resets to black on white. Fonts: Dela Gothic One (display), DotGothic16 (labels,
+  `font-mono`), Geist (body). `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
 
 ## 1. Shape of the system
 
