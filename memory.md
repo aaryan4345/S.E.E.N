@@ -12,7 +12,13 @@ _Last updated: 2026-12-12, end of Phase 2._
 - Gemini key in `backend/.env` (2026-12-12): accepted by `models.list` (70 models, incl.
   gemini-2.5-*, gemini-3.x flash/pro previews, gemini-*-latest aliases, image models
   gemini-2.5-flash-image / gemini-3.x-*-image, gemini-embedding-001/2). Key is 53 chars, not `AIza…`
-  format — fine. **Billing tier not yet confirmed by owner.**
+  format — fine. **Owner chose the FREE tier (2026-12-12).** Consequences to honour:
+  - Consent/upload copy (Phase 3+, before any AI call) must say messages are sent to Google Gemini
+    and that on the free tier Google may use them to improve its products.
+  - Low free-tier rate limits: minimise calls (batch/cached stages), handle 429 with backoff and a
+    clear "rate limited, retrying" job state; never fake results while waiting.
+  - Image models may be unavailable/limited on free tier — verify live in Phase 8, mark unavailable
+    honestly if so.
 - Real export verified (2026-12-12): one iPhone group export in `private_samples/` (gitignored).
   Check it with an aggregate-only script — never print names or text.
 

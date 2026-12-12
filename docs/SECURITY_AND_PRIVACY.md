@@ -18,7 +18,8 @@ verified in Phase 12.
 **Gemini data-use note:** content sent via the Gemini API **free tier** may be used by Google to
 improve its products; paid-tier usage is not used that way (per Google's Gemini API terms — owner
 must confirm current terms). Because users upload other people's private chats, the owner must
-choose the tier knowingly. The UI consent screen will state that messages are sent to Google Gemini
+choose the tier knowingly. **Decision (2026-12-12): free tier.** The consent text must therefore
+state that messages are sent to Google and may be used by Google to improve its products. The UI consent screen will state that messages are sent to Google Gemini
 for analysis.
 
 ## Controls
