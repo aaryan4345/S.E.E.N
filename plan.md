@@ -107,8 +107,9 @@ frontend); Phase 11 polishes and completes it.
   separate verdict-style QA with weak-claim labels and filtering, Group dashboard, versioned
   pronoun-safe individual/group/pair prompts, and offline API/schema tests. The 100k analytics
   timing test now passes (8.76s) with bounded per-calculation caches; its threshold is unchanged.
-- **Remaining to complete:** run the gated group/pair live test on its fictional fixture when
-  free-tier quota is available. Live Gemini verification was not run in this checkpoint.
+- **Live result:** the synthetic-chat run completed stage 1, group analysis, and claim QA with
+  validated evidence. The pair request returned HTTP 429, so pair live verification remains pending.
+- **Remaining to complete:** rerun the gated group/pair live test when Gemini quota permits.
 
 ## Phase 7 — Fictional Universe Engine — NOT STARTED
 - **Tasks:** universe/tone selection incl. custom; comparative cast assignment in one call;

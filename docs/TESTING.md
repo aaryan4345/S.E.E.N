@@ -21,8 +21,10 @@ privacy); live: 7 passed (adds the full profile on the fictional chat). Frontend
 Phase 6 verification: backend Ruff, format and mypy pass; 157 backend tests pass, including group
 and pair API flows with the labelled fake provider and claim-verdict filtering. The 100k-message
 analytics test passes in 8.76s after bounded per-calculation text-metric caches (cache lifetime is
-one calculation). Eight live tests were deselected, so real Gemini group/pair behavior is **not
-run**. Frontend lint, typecheck, 22 tests and production build pass (build used
+one calculation). Live Phase 6 test reached Gemini: stage 1, group analysis, and group claim QA
+succeeded with citations validated; the pair request returned HTTP 429, so the live test failed
+and pair behavior remains unverified. Seven other live tests were deselected. Frontend lint,
+typecheck, 22 tests and production build pass (build used
 `next build --webpack`; Turbopack cannot start its CSS worker in this environment).
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).

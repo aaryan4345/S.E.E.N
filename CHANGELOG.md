@@ -10,7 +10,8 @@
   100k-message performance check passes without changing its threshold.
 - Verification: backend 157 passed / 8 live tests deselected; Ruff, format and strict mypy pass.
   Frontend 22 tests, lint, typecheck and Webpack production build pass. Live Gemini group/pair
-  verification remains NOT RUN because the known free-tier quota was exhausted.
+  test: stage 1, group analysis and QA succeeded; the pair request received HTTP 429, leaving pair
+  live verification incomplete.
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
