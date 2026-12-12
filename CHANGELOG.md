@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-12 — Fewer tabs, deeper universe stories
+- Chat tabs are now **Overview · Group story · People · Universe · Ask AI**. Overview includes the
+  measured statistics (`#statistics`). Group story holds Conversation map, The group, Wrapped and
+  Lore behind a section switcher, with the chosen section kept in the address (`/story#lore`).
+  The old addresses (`/stats`, `/map`, `/group`, `/wrapped`, `/lore`) redirect there through
+  `next.config.ts`.
+- Universe stories are much richer (prompt `universe_creation_v2`, `universe_schema_v2`): each
+  character gets a fictional backstory; the world, central conflict, season arc and finale are
+  multi-paragraph; the season has 5–10 connected episodes, each with a logline, 2–3 story
+  paragraphs, the characters it spotlights, a key scene and a "next time" cliffhanger. Python
+  checks that every cast member leads at least one episode (casts up to 12) and that the prose
+  isn't thin (minimum lengths); a short answer gets one repair turn. A live run on the fictional
+  chat gave 5 episodes of about 1,000 characters each. Universes made before this show as not
+  started and need generating again.
+- More reliable group analysis: over-cited evidence lists are trimmed to their first 8 distinct
+  IDs (each one still checked against the database) instead of failing the whole answer; the
+  forbidden-language check names the words to rewrite; "status" is blocked only in its social
+  sense ("social status", "high-status"), not in "status update".
+- Buttons no longer fade their colours, so the accessibility scan never catches text mid-fade.
+
 ## 2026-12-12 — Hover effects
 - Cards and blocks magnify slightly on hover or keyboard focus: boxed cards (home episodes,
   character matches, cast, lore, Wrapped facts, emoji tiles) grow and lift with a deeper shadow

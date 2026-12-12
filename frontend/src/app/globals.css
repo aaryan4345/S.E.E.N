@@ -239,6 +239,13 @@ body {
 .pop,
 .pop-soft {
   position: relative;
+  /* Colours change instantly on .pop (it is also used for selectable buttons), so text never
+     passes through a low-contrast in-between colour. */
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.4),
+    box-shadow 180ms ease;
+}
+.pop-soft {
   transition:
     transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.4),
     box-shadow 180ms ease,

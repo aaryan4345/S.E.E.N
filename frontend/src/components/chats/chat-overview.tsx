@@ -7,6 +7,7 @@ import { useChat } from "@/components/chats/chat-context";
 import { MessageBrowser } from "@/components/chats/message-browser";
 import { ParseReport } from "@/components/chats/parse-report";
 import { ParticipantsList } from "@/components/chats/participants-list";
+import { StatsView } from "@/components/stats/stats-view";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ApiError, deleteChat } from "@/lib/api";
@@ -47,22 +48,26 @@ export function ChatOverview() {
         <div className="lg:col-span-7">
           <ParticipantsList participants={chat.participants} totalMessages={chat.participant_message_count} />
           <p className="mt-6 border-l-2 border-signal pl-4 text-sm leading-relaxed text-ink-muted">
-            Everything on this tab was read directly from the file. See measured{" "}
-            <Link href={`/chats/${chat.id}/stats`} className="text-ink underline underline-offset-4">
-              statistics
-            </Link>
-            , or ask the AI to build a{" "}
-            <Link href={`/chats/${chat.id}/map`} className="text-ink underline underline-offset-4">
-              conversation map
+            Everything on this tab was read directly from the file: the{" "}
+            <a href="#statistics" className="text-ink underline underline-offset-4">
+              measured statistics
+            </a>{" "}
+            below and every message. In{" "}
+            <Link href={`/chats/${chat.id}/story`} className="text-ink underline underline-offset-4">
+              Group story
             </Link>{" "}
-            of topics, running jokes and moments. Use the sections above to explore profiles, group
-            patterns, fictional stories, annual recaps, the lore archive and grounded chat answers.
+            the AI maps topics and running jokes, reads the group, and builds your Wrapped and lore.
+            Use the sections above for profiles, fictional universes and grounded chat answers.
           </p>
         </div>
         <div className="lg:col-span-5">
           <ParseReport chat={chat} />
         </div>
       </div>
+
+      <section id="statistics" aria-label="Statistics" className="mt-14 scroll-mt-6 border-t border-ink pt-8">
+        <StatsView />
+      </section>
 
       <div className="mt-14 border-t border-ink pt-8">
         <MessageBrowser chatId={chat.id} participants={chat.participants} />

@@ -202,3 +202,11 @@ frontend); Phase 11 polishes and completes it.
   `docs/DEPLOYMENT.md`, `docs/COMPLETION_CRITERIA.md` (all 20 verified; not deployed).
 - **Verification:** backend 202 passed / 12 live deselected; Ruff, format, strict mypy pass.
   Frontend lint, typecheck, 28 unit tests, Webpack build and Playwright E2E pass.
+
+## Owner requests after Phase 12 (2026-12-12) — DONE
+- Cloudflare quick-tunnel deploy, speed (flash-lite), role cap, rename to S.E.E.N., themes, hover
+  effects: see CHANGELOG.
+- Tabs merged (Overview + statistics; Group story = map/group/Wrapped/lore) and universe stories
+  made detailed (prompt v2, schema v2). Verified: backend 216 passed / 12 live deselected, Ruff,
+  format, mypy; frontend lint, typecheck, 28 unit tests, build, E2E; live flash-lite run on the
+  fictional chat (group + universe ready, 5 episodes, every cast member spotlit).

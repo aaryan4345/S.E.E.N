@@ -6,11 +6,11 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.pipeline.intelligence_schema import MessageId, ParticipantId
+from app.pipeline.intelligence_schema import MessageId, ParticipantId, keep_first
 
 GROUP_SCHEMA_VERSION = "group_schema_v2"
 Text = Annotated[str, Field(min_length=1, max_length=600)]
-Ids = Annotated[list[MessageId], Field(min_length=1, max_length=8)]
+Ids = Annotated[list[MessageId], Field(min_length=1, max_length=8), keep_first(8)]
 
 
 class _Model(BaseModel):

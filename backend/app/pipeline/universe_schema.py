@@ -7,9 +7,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.pipeline.intelligence_schema import MessageId, ParticipantId
+from app.pipeline.intelligence_schema import MessageId, ParticipantId, keep_first
 
-UNIVERSE_SCHEMA_VERSION = "universe_schema_v1"
+UNIVERSE_SCHEMA_VERSION = "universe_schema_v2"
 
 UniverseKind = Literal[
     "anime", "superhero", "sitcom", "fantasy_kingdom", "horror_movie", "school_drama", "custom"
@@ -57,7 +57,10 @@ class UniverseConfig(_Model):
 
 Short = Annotated[str, Field(min_length=1, max_length=140)]
 Prose = Annotated[str, Field(min_length=1, max_length=600)]
-MessageIds = Annotated[list[MessageId], Field(min_length=1, max_length=8)]
+MessageIds = Annotated[list[MessageId], Field(min_length=1, max_length=8), keep_first(8)]
+# Story writing (v2): several paragraphs' worth, so the season reads like a real show.
+LongProse = Annotated[str, Field(min_length=1, max_length=1500)]
+Paragraph = Annotated[str, Field(min_length=1, max_length=900)]
 
 
 class CharacterAssignment(_Model):
@@ -66,6 +69,7 @@ class CharacterAssignment(_Model):
     archetype: Short
     superpower: Short
     fictional_weakness: Short
+    backstory: Prose
     character_arc: Prose
     signature_move: Short
     catchphrase: Short
@@ -77,7 +81,11 @@ class CharacterAssignment(_Model):
 
 class UniverseEpisode(_Model):
     title: Short
-    description: Prose
+    logline: Short
+    story: Annotated[list[Paragraph], Field(min_length=2, max_length=3)]
+    spotlight: Annotated[list[ParticipantId], Field(min_length=1, max_length=4)]
+    key_scene: Prose
+    cliffhanger: Short
 
 
 class Compatibility(_Model):
@@ -96,11 +104,11 @@ class UniverseDraft(_Model):
     genre: Short
     group_identity: Prose
     cast: Annotated[list[CharacterAssignment], Field(min_length=2, max_length=40)]
-    setting: Prose
-    main_conflict: Prose
-    season_arc: Prose
-    episodes: Annotated[list[UniverseEpisode], Field(min_length=3, max_length=8)]
-    finale: Prose
+    setting: LongProse
+    main_conflict: LongProse
+    season_arc: LongProse
+    episodes: Annotated[list[UniverseEpisode], Field(min_length=5, max_length=10)]
+    finale: LongProse
     post_credit_scene: Prose
     compatibility: Annotated[list[Compatibility], Field(min_length=5, max_length=7)]
 

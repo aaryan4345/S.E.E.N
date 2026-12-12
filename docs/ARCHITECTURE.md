@@ -17,7 +17,10 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
   loop, woken on enqueue, polls every 5 s as a fallback; on start, `running`/`queued` rows left by
   a crash are marked failed ("interrupted") so nothing silently resumes or pretends to finish.
 - `app/pipeline/` stage implementations (stage 1 so far); `app/services/artifacts.py` cache.
-- Frontend chat routes share a layout (`ChatShell`) with tabs; charts are small hand-built HTML/CSS
+- Frontend chat routes share a layout (`ChatShell`) with five tabs: Overview (includes the
+  statistics), Group story (`/story`: conversation map, group, Wrapped and lore behind a section
+  switcher; the section is the URL hash), People, Universe, Ask AI. The pre-2026-12-12 routes
+  `/stats`, `/map`, `/group`, `/wrapped`, `/lore` redirect in `next.config.ts`. Charts are small hand-built HTML/CSS
   components in `src/components/charts/` (thin columns, hairline grid, tooltip, table view).
 
 ### Implemented parsing + upload notes (Phase 2)

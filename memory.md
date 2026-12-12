@@ -3,6 +3,13 @@
 _Last updated: 2026-12-12, Phase 12 completion checkpoint._
 
 ## Current state
+- **2026-12-12 (latest):** tabs are Overview (with statistics) · Group story (map / group /
+  Wrapped / lore switcher, `src/components/story/group-story.tsx`, hash = section) · People ·
+  Universe · Ask AI; old routes redirect in `next.config.ts`. Universe prompt v2 / schema v2:
+  backstories, multi-paragraph world/conflict/arc/finale, 5–10 episodes with spotlight, key scene,
+  cliffhanger; Python checks spotlight coverage and minimum lengths (`app/pipeline/universe.py`).
+  Older universes need regenerating. Group citation lists over 8 are trimmed (`keep_first` in
+  `intelligence_schema.py`).
 - **2026-12-12 (latest):** product renamed **S.E.E.N. — Summarising Everything Everyone
   Neglected** (UI, tab titles, API title, README, AGENTS; `_preamble_v1.md` keeps the old name
   because released prompts are immutable). Theme is now an original pirate-adventure look (owner asked for One

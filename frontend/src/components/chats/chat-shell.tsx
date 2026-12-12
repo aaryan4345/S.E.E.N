@@ -23,13 +23,9 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 const TABS = [
   { href: "", label: "Overview" },
-  { href: "/stats", label: "Statistics" },
-  { href: "/map", label: "Conversation map" },
+  { href: "/story", label: "Group story" },
   { href: "/people", label: "People" },
-  { href: "/group", label: "Group" },
   { href: "/universe", label: "Universe" },
-  { href: "/wrapped", label: "Wrapped" },
-  { href: "/lore", label: "Lore" },
   { href: "/ask", label: "Ask AI" },
 ] as const;
 

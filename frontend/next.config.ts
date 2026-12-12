@@ -48,6 +48,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Sections merged into combined tabs (2026-12-12): old links and bookmarks land in the right
+  // place. Temporary (307) so the layout can change again without browsers caching it forever.
+  async redirects() {
+    return [
+      { source: "/chats/:chatId/stats", destination: "/chats/:chatId#statistics", permanent: false },
+      ...["map", "group", "wrapped", "lore"].map((section) => ({
+        source: `/chats/:chatId/${section}`,
+        destination: `/chats/:chatId/story#${section}`,
+        permanent: false,
+      })),
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

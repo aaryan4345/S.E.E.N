@@ -101,6 +101,12 @@ def _sample_messages(data: ChatData, limit_per_person: int = 4) -> list[PromptMe
     return sorted(chosen, key=lambda item: int(item.id[1:]))
 
 
+MAX_CAST_FOR_FULL_SPOTLIGHT = 12
+# Slightly below the targets in the prompt, so a close answer is not sent back.
+STORY_MINIMUMS = {"setting": 350, "main_conflict": 300, "season_arc": 300, "finale": 300}
+EPISODE_STORY_MINIMUM = 400
+
+
 def validate_draft(
     draft: UniverseDraft, participant_ids: set[str], visible_message_ids: set[str]
 ) -> list[str]:
@@ -129,6 +135,30 @@ def validate_draft(
             issues.append("- compatibility: references an unknown participant")
         if not set(compatibility.message_ids).issubset(visible_message_ids):
             issues.append("- compatibility: cites messages not supplied to the model")
+    # Detail floors (v2): a thin answer gets one repair turn asking for more, so the season reads
+    # like a show rather than a summary. Lengths are counted in Python, never trusted.
+    for field, floor in STORY_MINIMUMS.items():
+        if len(getattr(draft, field)) < floor:
+            issues.append(f"- {field}: too short; write at least {floor} characters")
+    for index, episode in enumerate(draft.episodes):
+        if len(" ".join(episode.story)) < EPISODE_STORY_MINIMUM:
+            issues.append(
+                f"- episodes.{index}.story: too short; write at least "
+                f"{EPISODE_STORY_MINIMUM} characters across its paragraphs"
+            )
+    spotlit: set[str] = set()
+    for index, episode in enumerate(draft.episodes):
+        if not set(episode.spotlight).issubset(participant_ids):
+            issues.append(f"- episodes.{index}.spotlight: references an unknown participant")
+        if len(episode.spotlight) != len(set(episode.spotlight)):
+            issues.append(f"- episodes.{index}.spotlight: participant IDs must be unique")
+        spotlit.update(episode.spotlight)
+    # Every character gets an episode of their own when the cast is small enough to allow it.
+    missing = participant_ids - spotlit
+    if missing and len(participant_ids) <= MAX_CAST_FOR_FULL_SPOTLIGHT:
+        issues.append(
+            f"- episodes: give each cast member at least one spotlight; missing {sorted(missing)}"
+        )
     issues.extend(
         f"- {path}: contains language forbidden for these shareable fictional outputs"
         for path in _unsafe_paths(draft.model_dump(mode="json"))

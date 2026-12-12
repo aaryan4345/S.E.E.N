@@ -173,7 +173,7 @@ describe("ProfileView", () => {
     renderView();
     expect(
       await screen.findByRole("link", { name: "Go to the conversation map" }),
-    ).toHaveAttribute("href", "/chats/c1/map");
+    ).toHaveAttribute("href", "/chats/c1/story#map");
     expect(
       screen.queryByRole("button", { name: /Build/ }),
     ).not.toBeInTheDocument();

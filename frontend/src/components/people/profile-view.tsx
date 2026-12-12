@@ -240,7 +240,7 @@ function StartPanel({
           {blocked}{" "}
           {blocked.startsWith("Build the conversation map") ? (
             <Link
-              href={`/chats/${chatId}/map`}
+              href={`/chats/${chatId}/story#map`}
               className="text-signal underline underline-offset-4"
             >
               Go to the conversation map

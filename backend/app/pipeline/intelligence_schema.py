@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from app.ai.language import Verbatim
 
@@ -15,6 +15,21 @@ INTELLIGENCE_SCHEMA_VERSION = "intelligence_schema_v1"
 
 MessageId = Annotated[str, Field(pattern=r"^m\d+$")]
 ParticipantId = Annotated[str, Field(pattern=r"^p\d+$")]
+
+
+def keep_first(limit: int) -> BeforeValidator:
+    """Citation lists: drop repeats and keep the first ``limit`` IDs instead of rejecting the
+    whole answer when the model over-cites. Every kept ID is still checked against the database
+    (and by the evidence review); nothing is added or invented."""
+
+    def trim(value: object) -> object:
+        if isinstance(value, list):
+            return list(dict.fromkeys(value))[:limit]
+        return value
+
+    return BeforeValidator(trim)
+
+
 Ids = Annotated[list[MessageId], Field(min_length=1, max_length=12)]
 Text = Annotated[str, Field(min_length=1, max_length=600)]
 Label = Annotated[str, Field(min_length=1, max_length=80)]

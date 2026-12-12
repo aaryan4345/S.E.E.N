@@ -570,10 +570,13 @@ export type UniverseState = {
     data: {
       series_title: string; tagline: string; genre: string; group_identity: string;
       cast: ({ participant_id: string; role: string; archetype: string; superpower: string;
-        fictional_weakness: string; character_arc: string; signature_move: string; catchphrase: string;
+        fictional_weakness: string; backstory: string; character_arc: string; signature_move: string; catchphrase: string;
         explanation: string } & UniverseClaim)[];
       setting: string; main_conflict: string; season_arc: string;
-      episodes: { title: string; description: string }[]; finale: string; post_credit_scene: string;
+      episodes: {
+        title: string; logline: string; story: string[]; spotlight: string[];
+        key_scene: string; cliffhanger: string;
+      }[]; finale: string; post_credit_scene: string;
       compatibility: ({ kind: string; title: string; participant_ids: string[]; explanation: string } & UniverseClaim)[];
     };
   };

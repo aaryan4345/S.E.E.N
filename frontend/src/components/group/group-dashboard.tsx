@@ -57,7 +57,7 @@ export function GroupDashboard() {
     </header>
       {chat.chat_type !== "group" && <Notice>This view is for group chats. Pair analysis is still available below.</Notice>}
     {!state.ai_available && <Notice>AI analysis isn’t set up on this server.</Notice>}
-    {!state.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/map`}>conversation map</Link> first.</Notice>}
+    {!state.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/story#map`}>conversation map</Link> first.</Notice>}
     {error && <Notice>{error} <button type="button" className="ml-2 text-signal underline" onClick={() => void refresh()}>Retry</button></Notice>}
     {chat.chat_type === "group" && state.status === "not_started" && <button className="rounded-md bg-ink px-5 py-3 text-sm text-paper disabled:opacity-50" disabled={!state.ai_available || !state.map_ready || busy} onClick={createGroup}>Build group portrait</button>}
     {["queued", "running"].includes(state.status) && <p aria-live="polite" className="text-ink-muted">{state.job?.step_label ?? "Starting…"}</p>}

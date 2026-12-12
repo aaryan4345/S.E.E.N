@@ -34,7 +34,7 @@ ACTIVE: dict[str, int] = {
     "group_analysis": 4,
     "pair_analysis": 3,
     "group_claim_qa": 2,
-    "universe_creation": 1,
+    "universe_creation": 2,
     "universe_claim_qa": 1,
     "wrapped_narrative": 1,
     "ask": 1,

@@ -104,7 +104,7 @@ export function PeopleList() {
           <p className="mt-4 rounded-lg border border-line bg-paper-raised p-4 text-sm">
             Profiles build on the conversation map.{" "}
             <Link
-              href={`/chats/${chatId}/map`}
+              href={`/chats/${chatId}/story#map`}
               className="text-signal underline underline-offset-4"
             >
               Build the conversation map first

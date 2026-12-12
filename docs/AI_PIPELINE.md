@@ -45,6 +45,14 @@ and a message-grounded Lore archive (Phase 9), and Ask AI retrieval (Phase 10) i
   participant completeness, uniqueness and citation visibility before save; a separate QA request
   reviews grounded claims, and the API re-reads evidence from the database. The storyline is clearly
   labeled Fiction in the UI.
+- Since `universe_creation_v2` / `universe_schema_v2` (2026-12-12) the story is detailed: each
+  cast member has a fictional backstory; setting, main conflict, season arc and finale are
+  multi-paragraph; 5–10 episodes each carry a logline, 2–3 story paragraphs, spotlight participant
+  IDs, a key scene and a cliffhanger. `validate_draft` checks spotlight IDs, that every cast member
+  (casts of 12 or fewer) leads an episode, and minimum lengths (`STORY_MINIMUMS`,
+  `EPISODE_STORY_MINIMUM`); problems get one repair turn, then `invalid_output`.
+- Citation lists in group and universe outputs keep their first 8 distinct IDs (`keep_first`)
+  rather than failing validation; every kept ID is still validated against the database.
 - The Universe tab polls real job progress, supports retry and renders cast cards, evidence,
   season/episodes, finale, post-credit scene and compatibility. Different configurations have
   separate cache entries.

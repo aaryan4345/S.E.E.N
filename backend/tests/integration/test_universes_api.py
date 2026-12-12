@@ -16,6 +16,9 @@ from tests.integration.test_analysis_api import wait_for_job
 from tests.integration.test_chats_api import upload
 from tests.integration.test_groups_api import provider_answer as shared_provider_answer
 
+# Episode spotlights per test; the default spotlights everyone. A test can leave someone out.
+SPOTLIGHTS: list[list[str]] = []
+
 
 def provider_answer(request: StructuredRequest[Any]) -> BaseModel:
     if request.task not in {"universe_creation", "universe_claim_qa"}:
@@ -34,6 +37,7 @@ def provider_answer(request: StructuredRequest[Any]) -> BaseModel:
                         "archetype": archetype,
                         "superpower": "Turning a suggestion into a workable plan",
                         "fictional_weakness": "Over-preparing the getaway snacks",
+                        "backstory": "Raised in the city's poll-counting tower.",
                         "character_arc": "Learns when the plan is ready to leave the page.",
                         "signature_move": "The last-minute checklist",
                         "catchphrase": "What time are we actually leaving?",
@@ -46,14 +50,26 @@ def provider_answer(request: StructuredRequest[Any]) -> BaseModel:
                         ("p3", "Support lead", "The Quiet Anchor", "m7"),
                     ]
                 ],
-                "setting": "A fictional city where every outing begins with a group poll.",
-                "main_conflict": "The crew must agree on one departure time.",
-                "season_arc": "Each episode tests a different part of their plan.",
+                "setting": "A fictional city where every outing begins with a group poll. " * 8,
+                "main_conflict": "The crew must agree on one departure time. " * 8,
+                "season_arc": "Each episode tests a different part of their plan. " * 7,
                 "episodes": [
-                    {"title": f"Episode {i}", "description": "A fictional planning mishap."}
-                    for i in range(1, 4)
+                    {
+                        "title": f"Episode {i}",
+                        "logline": "A fictional planning mishap.",
+                        "story": [
+                            "The crew makes a plan. " * 10,
+                            "The plan meets the weekend. " * 8,
+                        ],
+                        "spotlight": spotlight,
+                        "key_scene": "Three alarms ring at once.",
+                        "cliffhanger": "Someone forgot the tickets.",
+                    }
+                    for i, spotlight in enumerate(
+                        SPOTLIGHTS or [["p1"], ["p2"], ["p3"], ["p1", "p2"], ["p3"]], 1
+                    )
                 ],
-                "finale": "The crew finally starts the trip together.",
+                "finale": "The crew finally starts the trip together. " * 8,
                 "post_credit_scene": "A new plan appears on the board.",
                 "compatibility": [
                     {
@@ -113,7 +129,10 @@ def test_universe_creation_is_comparative_evidence_checked_and_cached(universe_c
         "p2",
         "p3",
     }
-    assert len(result["result"]["data"]["episodes"]) == 3
+    episodes = result["result"]["data"]["episodes"]
+    assert len(episodes) == 5
+    assert len(episodes[0]["story"]) == 2
+    assert {pid for e in episodes for pid in e["spotlight"]} == {"p1", "p2", "p3"}
     assert len(result["result"]["data"]["compatibility"]) == 5
     for character in result["result"]["data"]["cast"]:
         assert character["qa_verdict"] == "VALID"
@@ -239,3 +258,42 @@ def test_unsupported_compatibility_is_omitted_not_fatal(make_settings) -> None: 
         assert "rival_duo" not in kinds
         assert len(kinds) == 4
         assert len(data["result"]["data"]["cast"]) == 3
+
+
+def test_every_character_must_lead_an_episode(universe_client) -> None:  # type: ignore[no-untyped-def]
+    client, provider = universe_client
+    chat_id = upload(client).json()["id"]
+    map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True}).json()[
+        "job"
+    ]
+    assert wait_for_job(client, map_job["id"])["status"] == "succeeded"
+    group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+    assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+    SPOTLIGHTS[:] = [["p1"], ["p2"], ["p1"], ["p2"], ["p1", "p2"]]  # p3 never leads
+    try:
+        config = {"kind": "anime", "tone": "balanced", "custom_name": ""}
+        started = client.post(f"/api/chats/{chat_id}/universe", json={"config": config})
+        job = wait_for_job(client, started.json()["job"]["id"])
+        assert job["status"] == "failed" and job["error_category"] == "invalid_output"
+        # Rejected by the spotlight check (after its repair turn); nothing was saved.
+        assert provider.tasks().count("universe_creation") == 1
+        state = client.get(f"/api/chats/{chat_id}/universe", params={"kind": "anime"}).json()
+        assert state["status"] == "failed" and state["result"] is None
+    finally:
+        SPOTLIGHTS.clear()
+
+
+def test_thin_stories_are_sent_back_for_more_detail() -> None:
+    from types import SimpleNamespace
+
+    from app.pipeline.universe import validate_draft
+
+    draft = provider_answer(SimpleNamespace(task="universe_creation"))  # type: ignore[arg-type]
+    assert isinstance(draft, UniverseDraft)
+    people = {"p1", "p2", "p3"}
+    cited = {"m3", "m4", "m7"}
+    assert validate_draft(draft, people, cited) == []
+    thin = draft.model_copy(update={"main_conflict": "They argue about time."})
+    assert validate_draft(thin, people, cited) == [
+        "- main_conflict: too short; write at least 300 characters"
+    ]

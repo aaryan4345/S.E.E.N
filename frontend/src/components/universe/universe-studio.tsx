@@ -91,8 +91,8 @@ export function UniverseStudio() {
       </label>
       <button type="button" className="rounded-md bg-ink px-5 py-2.5 text-sm text-paper disabled:opacity-50" disabled={!canCreate || busy} onClick={create}>{currentState?.status === "ready" ? "Create this version" : "Create universe"}</button>
     </section>
-    {currentState && !currentState.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/map`}>conversation map</Link> first.</Notice>}
-    {currentState && currentState.map_ready && !currentState.group_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/group`}>group portrait</Link> first.</Notice>}
+    {currentState && !currentState.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/story#map`}>conversation map</Link> first.</Notice>}
+    {currentState && currentState.map_ready && !currentState.group_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/story#group`}>group portrait</Link> first.</Notice>}
     {currentState && !currentState.ai_available && <Notice>AI analysis isn’t set up on this server.</Notice>}
     {error && <Notice>{error} <button className="ml-2 text-signal underline" onClick={() => void refresh()}>Retry</button></Notice>}
     {currentState?.job && ["queued", "running"].includes(currentState.status) && <AnalysisProgress job={currentState.job} title="Building your fictional universe" note="The cast, season, and compatibility are generated together so the story stays coherent." />}
@@ -124,6 +124,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
           <p className="font-mono text-xs uppercase tracking-widest text-signal">{person.role} · {person.archetype}</p>
           <h3 className="mt-2 font-display text-2xl">{nameOf(person.participant_id)}</h3>
           <p className="mt-3 text-sm text-ink-muted">{person.explanation}</p>
+          <p className="mt-3 text-sm leading-relaxed"><span className="font-mono text-xs uppercase tracking-wide text-ink-muted">Backstory · fiction </span>{person.backstory}</p>
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             <Entry label="Power" value={person.superpower} /><Entry label="Story weakness" value={person.fictional_weakness} />
             <Entry label="Character arc" value={person.character_arc} /><Entry label="Signature move" value={person.signature_move} />
@@ -133,11 +134,25 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
         </article>)}
       </div>
     </section>
-    <section className="grid gap-8 md:grid-cols-2">
-      <div><SectionTitle>Setting and season</SectionTitle><p className="mt-4 leading-relaxed">{data.setting}</p><h4 className="mt-5 font-medium">The central conflict</h4><p className="mt-2 text-ink-muted">{data.main_conflict}</p><h4 className="mt-5 font-medium">Season arc</h4><p className="mt-2 text-ink-muted">{data.season_arc}</p></div>
-      <div><SectionTitle>Episodes</SectionTitle><ol className="mt-4 divide-y divide-line border-y border-line">{data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="py-4"><p className="font-mono text-xs text-ink-muted">EPISODE {String(i + 1).padStart(2, "0")}</p><h4 className="mt-1 font-medium">{episode.title}</h4><p className="mt-2 text-sm leading-relaxed text-ink-muted">{episode.description}</p></li>)}</ol></div>
+    <section className="max-w-3xl space-y-8">
+      <div><SectionTitle>The world</SectionTitle><Story text={data.setting} /></div>
+      <div><SectionTitle>The central conflict</SectionTitle><Story text={data.main_conflict} /></div>
+      <div><SectionTitle>The season arc</SectionTitle><Story text={data.season_arc} /></div>
     </section>
-    <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-2"><div><SectionTitle>Finale</SectionTitle><p className="mt-3 leading-relaxed">{data.finale}</p></div><div><SectionTitle>Post-credit scene</SectionTitle><p className="mt-3 leading-relaxed">{data.post_credit_scene}</p></div></section>
+    <section>
+      <SectionTitle>Episodes</SectionTitle>
+      <ol className="mt-5 space-y-6">
+        {data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="pop border-2 border-edge bg-paper-raised p-5 sm:p-7">
+          <p className="font-mono text-xs uppercase tracking-widest text-signal">Episode {String(i + 1).padStart(2, "0")} · Spotlight: {episode.spotlight.map(nameOf).join(", ")}</p>
+          <h4 className="mt-2 font-display text-2xl">{episode.title}</h4>
+          <p className="mt-2 text-lg italic text-ink-muted">{episode.logline}</p>
+          <div className="mt-4 max-w-3xl space-y-3 leading-relaxed">{episode.story.map((paragraph, j) => <p key={j}>{paragraph}</p>)}</div>
+          <div className="callout mt-5 max-w-3xl p-4"><p className="font-mono text-xs uppercase tracking-widest text-gold">Key scene</p><p className="mt-1 leading-relaxed">{episode.key_scene}</p></div>
+          <p className="mt-4 font-medium">Next time: <span className="font-normal italic">{episode.cliffhanger}</span></p>
+        </li>)}
+      </ol>
+    </section>
+    <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-[2fr_1fr]"><div><SectionTitle>Finale</SectionTitle><Story text={data.finale} /></div><div><SectionTitle>Post-credit scene</SectionTitle><Story text={data.post_credit_scene} /></div></section>
     <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="pop-soft border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p><Evidence ids={pair.message_ids} evidence={evidence} nameOf={nameOf} verdict={pair.qa_verdict} /></article>)}</div></section>
   </article>;
 }
@@ -179,6 +194,10 @@ function VisualPanel({ chatId, config, subject, title }: { chatId: string; confi
     {current?.asset && <Image src={current.asset.url} alt={title} width={960} height={960} unoptimized className="mt-4 h-auto max-h-[36rem] w-full rounded-sm object-contain" />}
     {current?.visual_spec && <details className="mt-3 text-xs text-ink-muted"><summary className="cursor-pointer">Visual direction</summary><p className="mt-2">{current.visual_spec.style_direction} {current.visual_spec.composition}</p></details>}
   </section>;
+}
+/** Long story text; the model may separate paragraphs with blank lines. */
+function Story({ text }: { text: string }) {
+  return <div className="mt-3 space-y-3 leading-relaxed">{text.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>;
 }
 function Entry({ label, value }: { label: string; value: string }) { return <div><dt className="text-xs uppercase tracking-wide text-ink-muted">{label}</dt><dd className="mt-1">{value}</dd></div>; }
 function SectionTitle({ children }: { children: React.ReactNode }) { return <h3 className="font-display text-2xl font-medium">{children}</h3>; }

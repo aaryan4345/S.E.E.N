@@ -56,6 +56,16 @@ export function StatsView() {
     };
   }, [chatId, attempt]);
 
+  // Statistics live on the Overview below other sections and load after the page, so the
+  // browser's own jump to #statistics (from the old Statistics address or a link) happens too
+  // early. Jump once they have rendered.
+  const ready = state.kind === "ready";
+  useEffect(() => {
+    if (ready && window.location.hash === "#statistics") {
+      document.getElementById("statistics")?.scrollIntoView();
+    }
+  }, [ready]);
+
   if (state.kind === "loading" || (state.kind === "ready" && !chat)) {
     return (
       <p className="py-16 text-center text-ink-muted" aria-busy="true">

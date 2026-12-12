@@ -50,26 +50,40 @@ test("uploads a chat, explores each section, works on mobile, and deletes it", a
   await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+$/i);
   await expect(page.getByRole("heading", { name: "Who's in it" })).toBeVisible();
 
-  const routes = [
-    "Statistics",
-    "Conversation map",
-    "People",
-    "Group",
-    "Universe",
-    "Wrapped",
-    "Lore",
-    "Ask AI",
-  ];
+  // Overview carries the measured statistics too.
+  await expect(page.getByRole("heading", { name: "The chat in numbers" })).toBeVisible();
+  await scanAccessibility(page);
+  const chatUrl = page.url();
+
+  const routes = ["Group story", "People", "Universe", "Ask AI"];
+  const tabs = page.getByRole("navigation", { name: "Chat sections" });
   for (const tab of routes) {
-    await page.getByRole("link", { name: tab, exact: true }).click();
-    await expect(page.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: tab, exact: true }).click();
+    await expect(tabs.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.locator("main h2:visible").first()).toBeVisible();
     await scanAccessibility(page);
+    if (tab === "Group story") {
+      // Map, group, Wrapped and lore share this tab; each section opens in place.
+      for (const section of ["The group", "Wrapped", "Lore", "Conversation map"]) {
+        await page.getByRole("tab", { name: new RegExp(`^${section}`) }).click();
+        await expect(page.getByRole("tab", { name: new RegExp(`^${section}`) })).toHaveAttribute("aria-selected", "true");
+        await expect(page.locator("main h2:visible").first()).toBeVisible();
+        await scanAccessibility(page);
+      }
+    }
   }
+
+  // Old section addresses still lead to the right place.
+  await page.goto(`${chatUrl}/stats`);
+  await expect(page).toHaveURL(new RegExp(`${chatUrl}#statistics$`));
+  await page.goto(`${chatUrl}/lore`);
+  await expect(page).toHaveURL(new RegExp(`${chatUrl}/story#lore$`));
+  await expect(page.getByRole("tab", { name: /^Lore/ })).toHaveAttribute("aria-selected", "true");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await expect(page.getByRole("link", { name: "Ask AI", exact: true })).toBeInViewport();
+  // The current section's tab stays in view in the sideways-scrolling tab strip.
+  await expect(tabs.getByRole("link", { name: "Group story", exact: true })).toBeInViewport();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
     .toBe(true);

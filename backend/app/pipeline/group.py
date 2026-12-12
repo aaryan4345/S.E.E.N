@@ -70,8 +70,11 @@ def pair_key(model: str, a: str, b: str) -> ArtifactKey:
     )
 
 
+# Words that would claim popularity, hierarchy or romance. "status" only in its social sense:
+# alone it also matched harmless "status update" / "status check" and failed group analyses.
 _FORBIDDEN = re.compile(
-    r"\b(popular|popularity|hierarchy|rank(?:ed|ing)?|leader(?:ship)?|boss|status|"
+    r"\b(popular|popularity|hierarchy|rank(?:ed|ing)?|leader(?:ship)?|boss|"
+    r"social status|(?:high|low|higher|lower)[- ]status|status symbol|"
     r"romance|romantic|in love|dating|crush|couple)\b",
     re.I,
 )
@@ -91,8 +94,14 @@ def _checks(
             not role.participant_ids for role in result.roles
         ):
             issues.append("- roles: cite at least one participant ID for each role")
-        if _FORBIDDEN.search(result.model_dump_json()):
-            issues.append("- analysis: contains prohibited relationship or hierarchy language")
+        # Name the matched words (from our fixed list, never chat text) so the repair turn knows
+        # exactly what to rewrite.
+        found = sorted({m.group(0).lower() for m in _FORBIDDEN.finditer(result.model_dump_json())})
+        if found:
+            issues.append(
+                "- analysis: contains prohibited relationship or hierarchy language "
+                f"({', '.join(found)}); rephrase without these words"
+            )
         return issues
 
     return check
