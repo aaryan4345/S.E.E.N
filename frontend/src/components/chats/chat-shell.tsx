@@ -122,18 +122,18 @@ function ChatHeader({ chat }: { chat: ChatDetail }) {
     <header className="pt-10 sm:pt-14">
       <Link
         href="/"
-        className="font-mono text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+        className="inline-block border-2 border-edge bg-paper-raised px-2 py-1 font-mono text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
       >
         ← All chats
       </Link>
-      <p className="mt-8 font-mono text-sm uppercase tracking-[0.16em] text-gold">
+      <p className="badge mt-8 bg-paper-raised text-gold">
         {chat.chat_type === "group" ? "Group chat" : "Direct chat"} · {platform}{" "}
         export
       </p>
       <h1 className="title-card mt-3 text-headline break-words sm:text-display">
         {chat.title}
       </h1>
-      <p className="mt-5 text-lg text-ink">
+      <p className="mt-5 inline-block border-2 border-edge bg-paper-raised px-3 py-1 text-lg text-ink">
         {formatDateRange(chat.first_message_at, chat.last_message_at)} ·{" "}
         {pluralise(chat.participant_message_count, "message")} ·{" "}
         {pluralise(chat.participant_count, "person", "people")}
@@ -171,7 +171,7 @@ function ChatTabs({ chatId }: { chatId: string }) {
   return (
     <nav aria-label="Chat sections" className="chat-tabs mt-8">
       {/* The rope the plaques hang from. */}
-      <div aria-hidden className="h-1.5 border-y-2 border-edge bg-[#b9b1d6]" />
+      <div aria-hidden className="h-2 border-y-2 border-edge bg-[repeating-linear-gradient(-60deg,var(--rope)_0_6px,#a6814a_6px_10px)]" />
       <ul ref={listRef} className="relative flex gap-3 overflow-x-auto px-1 pb-2">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;

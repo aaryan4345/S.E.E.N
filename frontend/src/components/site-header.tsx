@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function SiteHeader() {
   return (
-    <header className="site-header border-b-3 border-edge bg-paper/85">
+    <header className="site-header border-b-3 border-edge bg-paper">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-3" aria-label="S.E.E.N., Summarising Everything Everyone Neglected, home">
           <span
@@ -20,7 +20,7 @@ export function SiteHeader() {
             </span>
           </span>
         </Link>
-        <span className="badge hidden text-gold sm:inline-flex">Early build</span>
+        <span className="badge hidden bg-paper-raised text-gold sm:inline-flex">Early build</span>
       </div>
     </header>
   );

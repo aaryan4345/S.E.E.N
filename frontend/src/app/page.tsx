@@ -35,11 +35,11 @@ export default function Home() {
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid gap-10 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-20">
         <div className="self-center lg:col-span-7">
-          <p className="badge mb-6 bg-paper/70 text-gold">For WhatsApp group chats and DMs</p>
+          <p className="badge mb-6 bg-paper/90 text-gold">For WhatsApp group chats and DMs</p>
           <h1 className="title-card text-display">
             Your group chat, <span className="text-signal">recast</span> as a universe.
           </h1>
-          <p className="mt-8 max-w-xl bg-paper/70 p-3 text-lg leading-relaxed text-ink">
+          <p className="mt-8 max-w-xl border-3 border-edge bg-paper-raised p-4 text-lg leading-relaxed text-ink shadow-[5px_5px_0_var(--edge)]">
             Upload a chat export and meet the personalities behind the messages, grounded in what
             was actually said. Then see your friends as an anime cast, a sitcom ensemble or a
             fantasy court.
@@ -57,7 +57,7 @@ export default function Home() {
           <h2 id="modules-heading" className="title-card text-headline">
             Explore your chat
           </h2>
-          <span className="badge bg-paper/70 text-sky">Six episodes</span>
+          <span className="badge bg-paper/90 text-sky">Six islands to explore</span>
         </div>
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MODULES.map((module, index) => (

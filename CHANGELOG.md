@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Pirate-adventure theme
+- At the owner's request ("make it One Piece themed") the anime night theme became an original
+  pirate-adventure look: bright sky and sea with a sun, drifting clouds, gulls, an island and a
+  bobbing sailing ship, rolling waves along the bottom; parchment panels topped with a wooden
+  plank; chunky manga lettering (Luckiest Guy) and typewriter labels (Special Elite); captain-red
+  buttons and current tab; plaques hanging from a rope; "Six islands to explore". One Piece's own
+  characters, logo and artwork are deliberately not used (copyright).
+- Colours checked by the e2e accessibility scan: red and faint ink darkened to pass AA on parchment.
+
 ## 2026-12-12 — New name
 - The product is now **S.E.E.N. — Summarising Everything Everyone Neglected** (was "Your Chat
   Universe"): site header, browser tab titles, API title, README and AGENTS. The released AI

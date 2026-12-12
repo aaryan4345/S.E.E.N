@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Dela_Gothic_One, DotGothic16, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Luckiest_Guy, Special_Elite } from "next/font/google";
 import { AnimeBackdrop } from "@/components/anime-backdrop";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-// Heavy title lettering in the style of anime title cards.
-const dela = Dela_Gothic_One({
-  variable: "--font-dela",
+// Chunky manga-style title lettering.
+const luckiest = Luckiest_Guy({
+  variable: "--font-luckiest",
   subsets: ["latin"],
   weight: "400",
 });
 
-// Pixel-style game face for labels, badges, buttons and navigation.
-const dotGothic = DotGothic16({
-  variable: "--font-dotgothic",
+// Worn typewriter face for labels, badges, buttons and navigation (logbook / wanted poster).
+const elite = Special_Elite({
+  variable: "--font-elite",
   subsets: ["latin"],
   weight: "400",
 });
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dela.variable} ${dotGothic.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${luckiest.variable} ${elite.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative isolate flex min-h-full flex-col">
         <AnimeBackdrop />

@@ -5,8 +5,8 @@ _Last updated: 2026-12-12, Phase 12 completion checkpoint._
 ## Current state
 - **2026-12-12 (latest):** product renamed **S.E.E.N. — Summarising Everything Everyone
   Neglected** (UI, tab titles, API title, README, AGENTS; `_preamble_v1.md` keeps the old name
-  because released prompts are immutable). New dark anime game-UI theme (owner's request, modelled
-  on hackfusion.in's Minecraft styling): see `docs/ARCHITECTURE.md`. Preview without touching real
+  because released prompts are immutable). Theme is now an original pirate-adventure look (owner asked for One
+  Piece; no series characters/logo/art used), built like hackfusion.in's Minecraft game UI: see `docs/ARCHITECTURE.md`. Preview without touching real
   data: `.claude/launch.json` `frontend-preview` (:3200, BACKEND_URL :8200); the :8200 backend must
   be started from a shell (macOS Documents permission), with DATA_DIR in the scratchpad. Stop the
   :3200 dev server before `npm run test:e2e` (Next refuses a second dev server in one folder).

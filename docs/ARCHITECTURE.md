@@ -41,13 +41,15 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
 - DB: SQLAlchemy 2 sync sessions (FastAPI threadpool), SQLite pragmas WAL/foreign_keys/busy_timeout,
   data dir created with 0700. Alembic runs on startup when `AUTO_MIGRATE=true`.
 - Frontend: Next.js 16.5 (App Router, `cacheComponents`), Tailwind v4 tokens in
-  `src/app/globals.css`. Theme (owner's choice, 2026-12-12): "anime title card at night", modelled
-  on the game-UI feel of a Minecraft-themed event site — dark night-sky backdrop
-  (`components/anime-backdrop.tsx`, original SVG, petals hidden under reduced motion), solid
-  `.anime-panel`s with a sakura band, `.btn-3d` buttons, `.badge`, `.callout`, `.plaque` hanging
-  tabs, `.title-card` outlined headings (all in `@layer components` so utilities still win). Dark
-  only; print resets to black on white. Fonts: Dela Gothic One (display), DotGothic16 (labels,
-  `font-mono`), Geist (body). `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
+  `src/app/globals.css`. Theme (owner's choice, 2026-12-12): an original pirate-adventure look in
+  the spirit of One Piece (no characters, logos or art from the series), with the game-UI build of
+  a Minecraft-themed event site — bright sky-and-sea backdrop (`components/anime-backdrop.tsx`,
+  original SVG: sun, drifting clouds, island, bobbing ship, rolling waves; motion off under reduced
+  motion), solid parchment `.anime-panel`s with a wooden plank on top, `.btn-3d` buttons, `.badge`,
+  `.callout`, `.plaque` tabs hanging from a rope, `.title-card` cream outlined headings (all in
+  `@layer components` so utilities still win). Light parchment palette; text always sits on a
+  solid surface; the e2e axe scan enforces AA contrast. Fonts: Luckiest Guy (display), Special Elite
+  (labels, `font-mono`), Geist (body). `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
 
 ## 1. Shape of the system
 
