@@ -6,7 +6,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-ANALYTICS_VERSION = "analytics_v1"
+# v2 (Phase 5): a message counts as a question when any sentence in it ends with "?".
+ANALYTICS_VERSION = "analytics_v2"
 
 
 class AnalyticsMessage(BaseModel):

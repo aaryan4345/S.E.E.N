@@ -1,6 +1,6 @@
 # API Specification
 
-Status: system, chat, statistics, stage-1 and job endpoints **implemented (Phases 1–4)**; the rest are planned. Endpoints are marked with the phase that implements them; update
+Status: system, chat, statistics, stage-1, job and people/profile endpoints **implemented (Phases 1–5)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
@@ -20,9 +20,10 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `GET /api/chats/{chat_id}/intelligence` | **Implemented.** `{status: not_started/queued/running/failed/ready, ai_available, ai_consent_at, job, result}`; `result.evidence` maps every cited ID to the message re-read from the DB. | 4 |
 | `POST /api/chats/{chat_id}/intelligence` | **Implemented.** Body `{consent: bool}`. 503 `ai_unavailable` without a key; 400 `consent_required` unless consent is given now or was stored. 202 when a job was queued, 200 when a result or active job already exists (no duplicate calls). | 4 |
 | `GET /api/jobs/{job_id}` | **Implemented.** `{id, kind, status, progress_done, progress_total, step_label, error_category, error_message, timestamps}`; 404 unless the job's chat belongs to the caller. | 4 |
-| `POST /api/chats/{chat_id}/participants/{pid}/profile` | Behaviour + personality (config body) | 5 |
-| `POST /api/chats/{chat_id}/participants/{pid}/roasts` | (Re)generate roasts only | 5 |
-| `POST /api/chats/{chat_id}/participants/{pid}/character-matches` | Character matching | 5 |
+| `GET /api/chats/{chat_id}/people` | **Implemented.** `{map_ready, ai_available, ai_consent_at, min_text_messages, people[{id, display_name, message_count, text_messages, eligible, status, job}]}`; status refers to the default config. | 5 |
+| `GET /api/chats/{chat_id}/people/{pid}?tone&depth&roast&character_matching` | **Implemented.** `ProfileState`: eligibility (`unavailable_reason`), status/job, `measured` stats, verified `observations` (with verdict), `observations_dropped`, `frequency_adjustments`, `profile`, `matches` (with catalogue character), `roasts {items, variant, dropped}` (latest variant at that config), `evidence` (every cited message re-read from the DB). 404 for unknown person. | 5 |
+| `POST /api/chats/{chat_id}/people/{pid}/profile` | **Implemented.** Body `{config}`. Runs observations → QA → profile → matches → roasts, reusing every cached step. 503 `ai_unavailable`, 400 `consent_required`, 422 `insufficient_data`, 409 `map_required`; 202 when queued, 200 when ready or already running. | 5 |
+| `POST /api/chats/{chat_id}/people/{pid}/roasts` | **Implemented.** Body `{config}`. A new roast variant only (409 `map_required`/no profile yet). | 5 |
 | `POST /api/chats/{chat_id}/group` | Group profile + awards | 6 |
 | `POST /api/chats/{chat_id}/pairs` | Pair analysis for requested pairs | 6 |
 | `POST /api/chats/{chat_id}/universes` | Cast for `{universe, tone, custom_prompt?}` | 7 |

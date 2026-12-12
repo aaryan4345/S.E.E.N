@@ -9,6 +9,9 @@ Others are design. Implemented columns differ slightly from the draft: `chats` h
 has an integer surrogate `id` (for a future FTS5 external-content table), `ordinal` unique per chat,
 `sent_at` (naive exporter-local time); no `ts_confidence` column (ambiguity is a chat-level warning).
 `messages_fts` is deferred to Phase 10. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
+Phase 5 adds no tables: profiles are `artifacts` with kinds `behaviour_part`, `observations`,
+`personality_profile`, `character_matches`, `roasts` (subject = participant id, e.g. `p3`), and
+jobs `participant_profile` / `participant_roasts` with params `{participant_id, config[, variant]}`.
 SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except the FTS5 table.
 
 | Table | Key columns | Notes |

@@ -90,7 +90,7 @@ frontend); Phase 11 polishes and completes it.
   not obeyed, second request served from cache. Gemini rejected length limits in the response
   schema ("too many states") → limits are enforced server-side only (`app/ai/schema.py`).
 
-## Phase 5 — Individual personality analysis — NOT STARTED
+## Phase 5 — Individual personality analysis — COMPLETED (roasts live in UI pending quota)
 - **Tasks:** stage 2 behavioural extraction, stage 3 synthesis, stage 6 QA for profiles, analysis
   config + hashing, roasts (independent regen), character matching with curated catalogue;
   frontend profile report with evidence drawer and Observed/Interpretation/Fiction labels.

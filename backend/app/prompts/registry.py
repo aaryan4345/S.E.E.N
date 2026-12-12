@@ -25,6 +25,12 @@ ACTIVE: dict[str, int] = {
     "smoke_summary": 1,
     "conversation_intelligence": 1,
     "conversation_merge": 1,
+    "behaviour": 1,
+    "behaviour_merge": 1,
+    "claim_qa": 1,
+    "personality": 1,
+    "character_match": 1,
+    "roasts": 1,
 }
 
 _FRONT_MATTER = re.compile(r"\A---\n(?P<head>.*?)\n---\n", re.DOTALL)

@@ -175,3 +175,13 @@ def test_large_chat_is_fast() -> None:
     a = compute_analytics(rows, [f"p{i}" for i in range(1, 9)])
     assert a.totals.participant_messages == 100_000
     assert time.perf_counter() - began < 10
+
+
+def test_question_means_a_sentence_ending_in_a_question_mark() -> None:
+    from app.analytics.compute import is_question
+
+    assert is_question("Friday chai at the usual stall? 5 pm")
+    assert is_question("kal ka match dekha?? kya game tha")
+    assert is_question("ready?")
+    assert not is_question("see https://x.co/search?q=chai")
+    assert not is_question("no questions here")

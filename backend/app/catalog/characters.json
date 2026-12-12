@@ -1,0 +1,850 @@
+{
+ "version": "characters_v1",
+ "characters": [
+  {
+   "id": "ross_geller",
+   "name": "Ross Geller",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "over-explains",
+    "pedantic corrections",
+    "dramatic reactions to small slights",
+    "loves his niche expertise"
+   ]
+  },
+  {
+   "id": "chandler_bing",
+   "name": "Chandler Bing",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "sarcasm as a reflex",
+    "deflects with jokes",
+    "self-deprecating",
+    "commitment to the bit"
+   ]
+  },
+  {
+   "id": "monica_geller",
+   "name": "Monica Geller",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "organiser",
+    "competitive",
+    "hosts and plans",
+    "high standards for details"
+   ]
+  },
+  {
+   "id": "joey_tribbiani",
+   "name": "Joey Tribbiani",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "food first",
+    "warm and loyal",
+    "simple direct replies",
+    "catchphrase energy"
+   ]
+  },
+  {
+   "id": "phoebe_buffay",
+   "name": "Phoebe Buffay",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "unexpected tangents",
+    "quirky logic",
+    "cheerfully blunt",
+    "marches to own beat"
+   ]
+  },
+  {
+   "id": "rachel_green",
+   "name": "Rachel Green",
+   "work": "Friends",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "social connector",
+    "trend aware",
+    "expressive reactions",
+    "grows over time"
+   ]
+  },
+  {
+   "id": "michael_scott",
+   "name": "Michael Scott",
+   "work": "The Office",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "craves group attention",
+    "jokes that miss",
+    "big enthusiasm",
+    "announces plans loudly"
+   ]
+  },
+  {
+   "id": "dwight_schrute",
+   "name": "Dwight Schrute",
+   "work": "The Office",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "rule enforcer",
+    "intense loyalty",
+    "oddly specific expertise",
+    "takes everything seriously"
+   ]
+  },
+  {
+   "id": "jim_halpert",
+   "name": "Jim Halpert",
+   "work": "The Office",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "dry understatement",
+    "pranks",
+    "knowing glances in text form",
+    "calm observer"
+   ]
+  },
+  {
+   "id": "pam_beesly",
+   "name": "Pam Beesly",
+   "work": "The Office",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "quietly funny",
+    "supportive",
+    "understated",
+    "notices the small things"
+   ]
+  },
+  {
+   "id": "jake_peralta",
+   "name": "Jake Peralta",
+   "work": "Brooklyn Nine-Nine",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "pop-culture references",
+    "childlike enthusiasm",
+    "turns tasks into games",
+    "rapid-fire jokes"
+   ]
+  },
+  {
+   "id": "amy_santiago",
+   "name": "Amy Santiago",
+   "work": "Brooklyn Nine-Nine",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "planner with binders",
+    "rule follower",
+    "competitive about being prepared",
+    "precise"
+   ]
+  },
+  {
+   "id": "raymond_holt",
+   "name": "Raymond Holt",
+   "work": "Brooklyn Nine-Nine",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "deadpan",
+    "formal phrasing",
+    "rare but devastating jokes",
+    "minimal emotion in text"
+   ]
+  },
+  {
+   "id": "charles_boyle",
+   "name": "Charles Boyle",
+   "work": "Brooklyn Nine-Nine",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "over-the-top supportive",
+    "food enthusiast",
+    "hypes friends",
+    "oversharing"
+   ]
+  },
+  {
+   "id": "rosa_diaz",
+   "name": "Rosa Diaz",
+   "work": "Brooklyn Nine-Nine",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "short replies",
+    "mysterious",
+    "blunt",
+    "does not do small talk"
+   ]
+  },
+  {
+   "id": "leslie_knope",
+   "name": "Leslie Knope",
+   "work": "Parks and Recreation",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "relentless planner",
+    "celebrates friends",
+    "long enthusiastic messages",
+    "organises everyone"
+   ]
+  },
+  {
+   "id": "ron_swanson",
+   "name": "Ron Swanson",
+   "work": "Parks and Recreation",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "minimal words",
+    "strong opinions",
+    "avoids fuss",
+    "dry humour"
+   ]
+  },
+  {
+   "id": "april_ludgate",
+   "name": "April Ludgate",
+   "work": "Parks and Recreation",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "deadpan sarcasm",
+    "pretends not to care",
+    "dark humour",
+    "secretly loyal"
+   ]
+  },
+  {
+   "id": "andy_dwyer",
+   "name": "Andy Dwyer",
+   "work": "Parks and Recreation",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "joyful chaos",
+    "random ideas",
+    "easily excited",
+    "goofy"
+   ]
+  },
+  {
+   "id": "sheldon_cooper",
+   "name": "Sheldon Cooper",
+   "work": "The Big Bang Theory",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "corrects others",
+    "routines and rules",
+    "literal interpretations",
+    "lectures"
+   ]
+  },
+  {
+   "id": "penny_bbt",
+   "name": "Penny",
+   "work": "The Big Bang Theory",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "grounded common sense",
+    "teasing",
+    "social glue",
+    "quick comebacks"
+   ]
+  },
+  {
+   "id": "naruto_uzumaki",
+   "name": "Naruto Uzumaki",
+   "work": "Naruto",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "loud optimism",
+    "never gives up",
+    "wants recognition",
+    "rallies friends"
+   ]
+  },
+  {
+   "id": "shikamaru_nara",
+   "name": "Shikamaru Nara",
+   "work": "Naruto",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "low effort, high insight",
+    "complains about hassle",
+    "strategist",
+    "calm"
+   ]
+  },
+  {
+   "id": "monkey_d_luffy",
+   "name": "Monkey D. Luffy",
+   "work": "One Piece",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "impulsive plans",
+    "food obsessed",
+    "fiercely loyal",
+    "simple direct goals"
+   ]
+  },
+  {
+   "id": "nami_op",
+   "name": "Nami",
+   "work": "One Piece",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "keeps the crew on track",
+    "practical",
+    "sharp scolding",
+    "plans routes"
+   ]
+  },
+  {
+   "id": "zoro_op",
+   "name": "Roronoa Zoro",
+   "work": "One Piece",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "gets lost",
+    "few words",
+    "stubborn",
+    "dependable in a crisis"
+   ]
+  },
+  {
+   "id": "goku",
+   "name": "Son Goku",
+   "work": "Dragon Ball",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "cheerful",
+    "food first",
+    "excited by challenges",
+    "oblivious to subtext"
+   ]
+  },
+  {
+   "id": "vegeta",
+   "name": "Vegeta",
+   "work": "Dragon Ball",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "proud",
+    "rivalry",
+    "grudging respect",
+    "dramatic declarations"
+   ]
+  },
+  {
+   "id": "levi_ackerman",
+   "name": "Levi Ackerman",
+   "work": "Attack on Titan",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "blunt",
+    "clean freak",
+    "few words",
+    "dry"
+   ]
+  },
+  {
+   "id": "light_yagami",
+   "name": "Light Yagami",
+   "work": "Death Note",
+   "medium": "anime",
+   "villain": true,
+   "traits": [
+    "mastermind plans",
+    "controls the narrative",
+    "never admits mistakes",
+    "calculating"
+   ]
+  },
+  {
+   "id": "l_lawliet",
+   "name": "L",
+   "work": "Death Note",
+   "medium": "anime",
+   "villain": false,
+   "traits": [
+    "odd habits",
+    "deduction",
+    "unusual hours",
+    "blunt honesty"
+   ]
+  },
+  {
+   "id": "harry_potter",
+   "name": "Harry Potter",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "reluctant leader",
+    "loyal",
+    "acts first",
+    "trouble finds him"
+   ]
+  },
+  {
+   "id": "hermione_granger",
+   "name": "Hermione Granger",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "prepared",
+    "fact-checks",
+    "organises study plans",
+    "well-meaning bossiness"
+   ]
+  },
+  {
+   "id": "ron_weasley",
+   "name": "Ron Weasley",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "comic relief",
+    "food",
+    "complains then helps",
+    "loyal"
+   ]
+  },
+  {
+   "id": "luna_lovegood",
+   "name": "Luna Lovegood",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "dreamy tangents",
+    "unbothered",
+    "unusual beliefs",
+    "kind"
+   ]
+  },
+  {
+   "id": "fred_george",
+   "name": "Fred and George Weasley",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "pranks",
+    "double act",
+    "schemes",
+    "banter"
+   ]
+  },
+  {
+   "id": "voldemort",
+   "name": "Lord Voldemort",
+   "work": "Harry Potter",
+   "medium": "fantasy",
+   "villain": true,
+   "traits": [
+    "wants control",
+    "dramatic monologues",
+    "demands loyalty",
+    "cannot take a joke"
+   ]
+  },
+  {
+   "id": "gandalf",
+   "name": "Gandalf",
+   "work": "The Lord of the Rings",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "arrives exactly when needed",
+    "cryptic advice",
+    "mentor",
+    "guides decisions"
+   ]
+  },
+  {
+   "id": "samwise_gamgee",
+   "name": "Samwise Gamgee",
+   "work": "The Lord of the Rings",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "steady support",
+    "practical care",
+    "food and comfort",
+    "loyal"
+   ]
+  },
+  {
+   "id": "gollum",
+   "name": "Gollum",
+   "work": "The Lord of the Rings",
+   "medium": "fantasy",
+   "villain": true,
+   "traits": [
+    "talks to himself",
+    "obsessive about one thing",
+    "schemes",
+    "mood swings in tone"
+   ]
+  },
+  {
+   "id": "tyrion_lannister",
+   "name": "Tyrion Lannister",
+   "work": "Game of Thrones",
+   "medium": "fantasy",
+   "villain": false,
+   "traits": [
+    "witty",
+    "drinks and quips",
+    "clever observations",
+    "talks his way out"
+   ]
+  },
+  {
+   "id": "cersei_lannister",
+   "name": "Cersei Lannister",
+   "work": "Game of Thrones",
+   "medium": "fantasy",
+   "villain": true,
+   "traits": [
+    "power plays",
+    "holds grudges",
+    "cutting remarks",
+    "plans revenge"
+   ]
+  },
+  {
+   "id": "tony_stark",
+   "name": "Tony Stark",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": false,
+   "traits": [
+    "show-off",
+    "quick quips",
+    "builds things",
+    "confident takes"
+   ]
+  },
+  {
+   "id": "steve_rogers",
+   "name": "Steve Rogers",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": false,
+   "traits": [
+    "principled",
+    "leads by example",
+    "earnest",
+    "old-fashioned"
+   ]
+  },
+  {
+   "id": "thor",
+   "name": "Thor",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": false,
+   "traits": [
+    "big energy",
+    "dramatic",
+    "enthusiastic",
+    "lovable bluster"
+   ]
+  },
+  {
+   "id": "peter_parker",
+   "name": "Peter Parker",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": false,
+   "traits": [
+    "rambling",
+    "eager to help",
+    "nervous jokes",
+    "over-commits"
+   ]
+  },
+  {
+   "id": "loki",
+   "name": "Loki",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": true,
+   "traits": [
+    "mischief",
+    "plays both sides",
+    "theatrical",
+    "stirs the pot"
+   ]
+  },
+  {
+   "id": "thanos",
+   "name": "Thanos",
+   "work": "Marvel Cinematic Universe",
+   "medium": "superhero",
+   "villain": true,
+   "traits": [
+    "grand plans",
+    "certain he is right",
+    "inevitable tone",
+    "balances everything"
+   ]
+  },
+  {
+   "id": "batman",
+   "name": "Batman",
+   "work": "DC Comics",
+   "medium": "superhero",
+   "villain": false,
+   "traits": [
+    "brooding",
+    "plans for everything",
+    "few words",
+    "night owl"
+   ]
+  },
+  {
+   "id": "joker",
+   "name": "The Joker",
+   "work": "DC Comics",
+   "medium": "superhero",
+   "villain": true,
+   "traits": [
+    "chaos for fun",
+    "unpredictable",
+    "jokes others do not find funny",
+    "provokes"
+   ]
+  },
+  {
+   "id": "darth_vader",
+   "name": "Darth Vader",
+   "work": "Star Wars",
+   "medium": "film",
+   "villain": true,
+   "traits": [
+    "imposing",
+    "short commands",
+    "takes things personally",
+    "dramatic entrances"
+   ]
+  },
+  {
+   "id": "han_solo",
+   "name": "Han Solo",
+   "work": "Star Wars",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "cocky",
+    "shows up late but delivers",
+    "sarcastic",
+    "improvises"
+   ]
+  },
+  {
+   "id": "yoda",
+   "name": "Yoda",
+   "work": "Star Wars",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "cryptic wisdom",
+    "unusual phrasing",
+    "patient mentor",
+    "few words"
+   ]
+  },
+  {
+   "id": "sherlock_holmes",
+   "name": "Sherlock Holmes",
+   "work": "Sherlock",
+   "medium": "series",
+   "villain": false,
+   "traits": [
+    "deductions",
+    "impatient with slowness",
+    "blunt",
+    "odd hours"
+   ]
+  },
+  {
+   "id": "walter_white",
+   "name": "Walter White",
+   "work": "Breaking Bad",
+   "medium": "series",
+   "villain": true,
+   "traits": [
+    "pride",
+    "escalating plans",
+    "precise",
+    "insists on credit"
+   ]
+  },
+  {
+   "id": "jesse_pinkman",
+   "name": "Jesse Pinkman",
+   "work": "Breaking Bad",
+   "medium": "series",
+   "villain": false,
+   "traits": [
+    "slang",
+    "emotional reactions",
+    "loyal to friends",
+    "impulsive"
+   ]
+  },
+  {
+   "id": "rancho",
+   "name": "Rancho",
+   "work": "3 Idiots",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "questions rules",
+    "optimistic advice",
+    "inspires friends",
+    "practical genius"
+   ]
+  },
+  {
+   "id": "chatur",
+   "name": "Chatur Ramalingam",
+   "work": "3 Idiots",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "memorised speeches",
+    "competitive",
+    "formal bragging",
+    "misses the joke"
+   ]
+  },
+  {
+   "id": "raju_hera_pheri",
+   "name": "Raju",
+   "work": "Hera Pheri",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "schemes for quick wins",
+    "talks fast",
+    "plans that backfire",
+    "persuasive"
+   ]
+  },
+  {
+   "id": "babu_bhaiya",
+   "name": "Baburao Ganpatrao Apte",
+   "work": "Hera Pheri",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "grumpy",
+    "dramatic exasperation",
+    "malapropisms",
+    "reluctant host"
+   ]
+  },
+  {
+   "id": "gabbar_singh",
+   "name": "Gabbar Singh",
+   "work": "Sholay",
+   "medium": "film",
+   "villain": true,
+   "traits": [
+    "intimidating one-liners",
+    "asks rhetorical questions",
+    "menacing",
+    "theatrical"
+   ]
+  },
+  {
+   "id": "mogambo",
+   "name": "Mogambo",
+   "work": "Mr. India",
+   "medium": "film",
+   "villain": true,
+   "traits": [
+    "catchphrase",
+    "grand villain energy",
+    "easily pleased by small wins",
+    "theatrical"
+   ]
+  },
+  {
+   "id": "jethalal",
+   "name": "Jethalal Gada",
+   "work": "Taarak Mehta Ka Ooltah Chashmah",
+   "medium": "sitcom",
+   "villain": false,
+   "traits": [
+    "gets into trouble",
+    "dramatic panic",
+    "talks his way out",
+    "comic misunderstandings"
+   ]
+  },
+  {
+   "id": "bunny_yjhd",
+   "name": "Bunny",
+   "work": "Yeh Jawaani Hai Deewani",
+   "medium": "film",
+   "villain": false,
+   "traits": [
+    "wanderlust",
+    "charming",
+    "plans trips",
+    "restless"
+   ]
+  },
+  {
+   "id": "scar",
+   "name": "Scar",
+   "work": "The Lion King",
+   "medium": "film",
+   "villain": true,
+   "traits": [
+    "sarcastic asides",
+    "resents not being in charge",
+    "schemes behind the scenes",
+    "theatrical"
+   ]
+  }
+ ]
+}

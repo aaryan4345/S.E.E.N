@@ -1,6 +1,35 @@
 # AI Pipeline
 
-Status: **provider layer (Phase 3) and stage 1 (Phase 4) implemented and verified live.**
+Status: **provider layer (Phase 3), stage 1 (Phase 4) and per-person stages 2, 3, 5-matches,
+5-roasts and 6 (Phase 5) implemented and verified live.**
+
+### Implemented (Phase 5)
+- `app/pipeline/profile.py` `ProfileStage`, job `participant_profile` (6 steps) and
+  `participant_roasts` (roasts only). Needs the conversation map (`map_required`), stored AI
+  consent and ≥ 15 text messages from the person (`insufficient_data`).
+- Stage 2 `behaviour_v1` on the person's messages plus 3 before / 1 after each (context rows),
+  chunked like stage 1, merged by `behaviour_merge_v1` when 2+ parts; the stage-1 map (without
+  message IDs) is background only. Python checks: cited IDs visible, ≥ 1 cited message by the
+  subject and ≥ 50 % unless the category is about interaction; "recurring/constant" claims whose
+  evidence is the subject's messages from one day are downgraded (`adjust_frequency`).
+- Stage 6 `claim_qa_v1` (temperature 0) judges every observation against its re-read messages:
+  UNSUPPORTED / CONTRADICTED / DUPLICATE / INAPPROPRIATE are dropped, WEAK_EVIDENCE kept and
+  labelled. Must return exactly one verdict per item. Verified observations are their own artifact
+  (no config hash) and are reused by every later step and config.
+- Stage 3 `personality_v1`: claims cite observation IDs; **digits are forbidden in prose** —
+  numbers appear only as `{{key}}` placeholders (`app/pipeline/stat_text.py`), filled by Python
+  from `analytics_v1`. Unknown keys or bare digits → repair turn → `invalid_output`.
+- Character matches `character_match_v1`: exactly 5 slots (best, second, funniest, villain,
+  contrast) from the curated catalogue `app/catalog/characters.json` (`characters_v1`, 65
+  characters, 12 flagged villains); IDs, slot uniqueness and villain flag checked in Python.
+- Roasts `roasts_v1` (temperature 0.9, `variant` seed for "new roasts") → deterministic blocklist
+  (`app/pipeline/safety.py`) as a repair check → QA again, which here drops WEAK_EVIDENCE too.
+  Dropped roasts are removed and counted, not regenerated (a new variant can be requested).
+- Cache keys: observations `chunk..-ov..`; profile `tone=..;depth=..`; matches `match=..;tone=..`
+  (prompt version includes the catalogue version); roasts `tone=..;roast=..;v<variant>`. So a
+  different roast level or a new variant reruns only the roast step (tested).
+- Live cost (fictional chat, ~37 text messages for one person, 1 part): ~46k tokens incl.
+  ~16k thinking, 8 calls, ~100 s. Character matching needed a repair turn in that run.
 
 ### Implemented (Phase 4)
 - Stage 1 `app/pipeline/intelligence.py`: chunk → per-part extraction (`conversation_intelligence_v1`)
@@ -95,7 +124,7 @@ the roast module; changing universe reruns only universe modules.
 Fictional universe assignment is done **in one comparative call over the whole cast** (with
 per-participant summaries), so roles like "main character" are decided relative to the group.
 
-Character matching uses a curated catalogue (`backend/app/catalog/characters/*.yaml`) of existing
+Character matching uses a curated catalogue (`backend/app/catalog/characters.json`) of existing
 fictional characters with short trait descriptors; the model may only pick catalogue IDs, which are
 validated in Python. Original-universe characters are free-form fiction.
 
@@ -108,8 +137,8 @@ validated in Python. Original-universe characters are free-form fiction.
   inputs and are instructed to reference them by key; mismatches are rejected.
 - English-only check: generated fields (excluding verbatim quotes/names) containing Devanagari or
   flagged by the QA stage as Hinglish trigger a regeneration.
-- Roast/story safety: QA `INAPPROPRIATE` items are removed and regenerated; a deterministic filter
-  also blocks categories listed in `SECURITY_AND_PRIVACY.md`.
+- Roast/story safety: QA `INAPPROPRIATE` items are removed (the user can ask for a new set); a
+  deterministic filter also blocks categories listed in `SECURITY_AND_PRIVACY.md`.
 - Unsupported/contradicted items are dropped; weak-evidence items are kept but labelled.
 
 ## 6. Analysis configuration
@@ -117,8 +146,9 @@ validated in Python. Original-universe characters are free-form fiction.
 ```json
 {"tone": "unfiltered", "depth": "deep", "roast": "high", "character_matching": "balanced"}
 ```
-Pydantic enum-validated; `config_hash` = SHA-256 of the canonical JSON of the fields relevant to
-the given module (so roast intensity doesn't change the personality cache key).
+Pydantic enum-validated; `config_hash` is a readable string of only the fields relevant to the
+given module (e.g. `tone=unfiltered;depth=deep`), so roast intensity doesn't change the
+personality cache key.
 
 ## 7. Ask AI (retrieval)
 

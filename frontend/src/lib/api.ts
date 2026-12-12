@@ -37,7 +37,8 @@ async function parseError(response: Response): Promise<ApiError> {
   const error = envelope.error;
   return new ApiError(
     error?.message ?? "The server could not be reached.",
-    error?.category ?? (response.status >= 500 ? "service_unavailable" : "http_error"),
+    error?.category ??
+      (response.status >= 500 ? "service_unavailable" : "http_error"),
     response.status,
     error?.request_id,
   );
@@ -59,12 +60,15 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Health is meaningful even when degraded (HTTP 503), so read the body in both cases. */
-export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
+export async function fetchHealth(
+  signal?: AbortSignal,
+): Promise<HealthResponse> {
   let response: Response;
   try {
     response = await fetch("/api/health", { signal, cache: "no-store" });
   } catch (cause) {
-    if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+    if (cause instanceof DOMException && cause.name === "AbortError")
+      throw cause;
     throw new ApiError("The server could not be reached.", "network_error", 0);
   }
   if (response.status === 503) {
@@ -113,7 +117,11 @@ export type ChatSummary = {
   expires_at: string;
 };
 
-export type Participant = { id: string; display_name: string; message_count: number };
+export type Participant = {
+  id: string;
+  display_name: string;
+  message_count: number;
+};
 export type ParseWarning = { code: string; message: string; count: number };
 
 export type ChatDetail = ChatSummary & {
@@ -135,7 +143,8 @@ export type MessagePage = { items: ChatMessage[]; next_after: number | null };
 
 export const getConfig = () => apiGet<PublicConfig>("/config");
 export const listChats = () => apiGet<{ items: ChatSummary[] }>("/chats");
-export const getChat = (chatId: string) => apiGet<ChatDetail>(`/chats/${encodeURIComponent(chatId)}`);
+export const getChat = (chatId: string) =>
+  apiGet<ChatDetail>(`/chats/${encodeURIComponent(chatId)}`);
 
 export function getMessages(
   chatId: string,
@@ -145,20 +154,26 @@ export function getMessages(
   if (options.after !== undefined) query.set("after", String(options.after));
   if (options.limit !== undefined) query.set("limit", String(options.limit));
   if (options.participant) query.set("participant", options.participant);
-  return apiGet<MessagePage>(`/chats/${encodeURIComponent(chatId)}/messages?${query}`);
+  return apiGet<MessagePage>(
+    `/chats/${encodeURIComponent(chatId)}/messages?${query}`,
+  );
 }
 
 export async function apiDelete(path: string): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, { method: "DELETE", credentials: "same-origin" });
+    response = await fetch(`/api${path}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    });
   } catch {
     throw new ApiError("The server could not be reached.", "network_error", 0);
   }
   if (!response.ok) throw await parseError(response);
 }
 
-export const deleteChat = (chatId: string) => apiDelete(`/chats/${encodeURIComponent(chatId)}`);
+export const deleteChat = (chatId: string) =>
+  apiDelete(`/chats/${encodeURIComponent(chatId)}`);
 export const deleteAllMyData = () => apiDelete("/me");
 
 export type UploadHandle = { promise: Promise<ChatDetail>; abort: () => void };
@@ -167,7 +182,10 @@ export type UploadHandle = { promise: Promise<ChatDetail>; abort: () => void };
  * Upload a raw .txt export. Uses XMLHttpRequest because fetch() cannot report upload progress;
  * `onProgress` receives the real fraction of bytes sent (0–1).
  */
-export function uploadChat(file: File, onProgress: (fraction: number) => void): UploadHandle {
+export function uploadChat(
+  file: File,
+  onProgress: (fraction: number) => void,
+): UploadHandle {
   const xhr = new XMLHttpRequest();
   const promise = new Promise<ChatDetail>((resolve, reject) => {
     xhr.open("POST", "/api/chats?consent=true");
@@ -196,7 +214,10 @@ export function uploadChat(file: File, onProgress: (fraction: number) => void): 
         ),
       );
     };
-    xhr.onerror = () => reject(new ApiError("The server could not be reached.", "network_error", 0));
+    xhr.onerror = () =>
+      reject(
+        new ApiError("The server could not be reached.", "network_error", 0),
+      );
     xhr.onabort = () => reject(new ApiError("Upload cancelled.", "aborted", 0));
     xhr.send(file);
   });
@@ -209,7 +230,10 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     response = await fetch(`/api${path}`, {
       method: "POST",
       credentials: "same-origin",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(body),
     });
   } catch {
@@ -269,7 +293,11 @@ export type ChatAnalytics = {
     conversations: number;
   };
   participants: ParticipantStats[];
-  by_month: { month: string; total: number; by_participant: Record<string, number> }[];
+  by_month: {
+    month: string;
+    total: number;
+    by_participant: Record<string, number>;
+  }[];
   by_day: DayCount[];
   by_hour: number[];
   by_hour_participant: Record<string, number[]>;
@@ -283,7 +311,13 @@ export type ChatAnalytics = {
     participants: number;
     duration_minutes: number;
   } | null;
-  longest_silences: { before_id: string; after_id: string; start_at: string; end_at: string; days: number }[];
+  longest_silences: {
+    before_id: string;
+    after_id: string;
+    start_at: string;
+    end_at: string;
+    days: number;
+  }[];
   reply_pairs: { replier: string; replied_to: string; count: number }[];
   top_emoji: EmojiCount[];
   emoji_by_participant: Record<string, EmojiCount[]>;
@@ -315,12 +349,28 @@ export type ConversationIntelligence = {
   overview: string;
   topics: (Cited & { label: string; description: string })[];
   incidents: (Cited & { title: string; description: string })[];
-  running_jokes: (Cited & { title: string; description: string; origin_message_id: string })[];
+  running_jokes: (Cited & {
+    title: string;
+    description: string;
+    origin_message_id: string;
+  })[];
   references: (Cited & { name: string; description: string })[];
-  nicknames: (Cited & { nickname: string; participant_id: string | null; description: string })[];
+  nicknames: (Cited & {
+    nickname: string;
+    participant_id: string | null;
+    description: string;
+  })[];
   traditions: (Cited & { title: string; description: string })[];
-  interaction_patterns: (Cited & { description: string; participant_ids: string[] })[];
-  periods: { label: string; description: string; start_message_id: string; end_message_id: string }[];
+  interaction_patterns: (Cited & {
+    description: string;
+    participant_ids: string[];
+  })[];
+  periods: {
+    label: string;
+    description: string;
+    start_message_id: string;
+    end_message_id: string;
+  }[];
   uncertainties: string[];
 };
 export type EvidenceMessage = {
@@ -347,6 +397,168 @@ export type IntelligenceState = {
 };
 
 export const getIntelligence = (chatId: string) =>
-  apiGet<IntelligenceState>(`/chats/${encodeURIComponent(chatId)}/intelligence`);
+  apiGet<IntelligenceState>(
+    `/chats/${encodeURIComponent(chatId)}/intelligence`,
+  );
 export const startIntelligence = (chatId: string, consent: boolean) =>
-  apiPost<IntelligenceState>(`/chats/${encodeURIComponent(chatId)}/intelligence`, { consent });
+  apiPost<IntelligenceState>(
+    `/chats/${encodeURIComponent(chatId)}/intelligence`,
+    { consent },
+  );
+
+// --- Phase 5: people and personality profiles -------------------------------------------
+
+export type AnalysisStatus =
+  "not_started" | "queued" | "running" | "failed" | "ready";
+export type RoastLevel = "light" | "medium" | "high";
+export type AnalysisConfig = {
+  tone: "analytical" | "comedic" | "balanced" | "unfiltered";
+  depth: "quick" | "deep" | "extreme";
+  roast: RoastLevel;
+  character_matching: "accurate" | "balanced" | "comedic";
+};
+
+export type PersonSummary = {
+  id: string;
+  display_name: string;
+  message_count: number;
+  text_messages: number;
+  eligible: boolean;
+  status: AnalysisStatus;
+  job: Job | null;
+};
+export type PeopleState = {
+  map_ready: boolean;
+  ai_available: boolean;
+  ai_consent_at: string | null;
+  min_text_messages: number;
+  people: PersonSummary[];
+};
+
+export type ObservationCategory =
+  | "communication_fingerprint"
+  | "humour_mechanics"
+  | "conversation_habits"
+  | "topic_behaviour"
+  | "argument_patterns"
+  | "interaction_patterns"
+  | "contradictions"
+  | "signature_behaviours"
+  | "group_contribution"
+  | "temporal_changes";
+export type Observation = {
+  id: string;
+  category: ObservationCategory;
+  title: string;
+  observation: string;
+  explanation: string;
+  context: string;
+  frequency: "one_off" | "occasional" | "recurring" | "constant";
+  message_ids: string[];
+  evidence_strength: "strong" | "moderate" | "weak";
+  confidence: "high" | "medium" | "low";
+  alternative_interpretation: string;
+  verdict: "VALID" | "WEAK_EVIDENCE";
+  qa_reason: string;
+};
+export type Claim = { text: string; observation_ids: string[] };
+export type PersonalityProfile = {
+  archetype: string;
+  title: string;
+  signature_sentence: string;
+  narrative: string[];
+  narrative_observation_ids: string[];
+  signature_traits: {
+    name: string;
+    explanation: string;
+    observation_ids: string[];
+  }[];
+  communication_fingerprint: Claim;
+  humour_profile: Claim;
+  conversation_habits: Claim[];
+  distinctive_behaviours: Claim[];
+  contradictions: Claim[];
+  topic_behaviour: Claim[];
+  group_role: Claim;
+  strengths: Claim[];
+  blind_spots: Claim[];
+  changes_over_time: Claim | null;
+};
+export type CharacterMatch = {
+  slot: "best" | "second" | "funniest" | "villain" | "contrast";
+  character_id: string;
+  fit: "uncanny" | "strong" | "partial" | "opposite";
+  headline: string;
+  similarities: Claim[];
+  differences: Claim[];
+  character: {
+    id: string;
+    name: string;
+    work: string;
+    medium: string;
+    villain: boolean;
+    traits: string[];
+  };
+};
+export type RoastItem = {
+  id: string;
+  category: string;
+  text: string;
+  observation_ids: string[];
+};
+export type ProfileState = {
+  participant_id: string;
+  display_name: string;
+  eligible: boolean;
+  unavailable_reason: string | null;
+  status: AnalysisStatus;
+  job: Job | null;
+  config: AnalysisConfig;
+  measured: ParticipantStats | null;
+  observations: Observation[] | null;
+  observations_dropped: Record<string, number>;
+  frequency_adjustments: number;
+  profile: PersonalityProfile | null;
+  matches: CharacterMatch[] | null;
+  roasts: {
+    items: RoastItem[];
+    variant: number;
+    dropped: Record<string, number>;
+  } | null;
+  evidence: Record<string, EvidenceMessage>;
+};
+
+const chatPath = (chatId: string) => `/chats/${encodeURIComponent(chatId)}`;
+
+export const getPeople = (chatId: string) =>
+  apiGet<PeopleState>(`${chatPath(chatId)}/people`);
+export const getProfile = (
+  chatId: string,
+  participantId: string,
+  roast: RoastLevel,
+) =>
+  apiGet<ProfileState>(
+    `${chatPath(chatId)}/people/${encodeURIComponent(participantId)}?roast=${encodeURIComponent(roast)}`,
+  );
+export const startProfile = (
+  chatId: string,
+  participantId: string,
+  roast: RoastLevel,
+) =>
+  apiPost<ProfileState>(
+    `${chatPath(chatId)}/people/${encodeURIComponent(participantId)}/profile`,
+    {
+      config: { roast },
+    },
+  );
+export const regenerateRoasts = (
+  chatId: string,
+  participantId: string,
+  roast: RoastLevel,
+) =>
+  apiPost<ProfileState>(
+    `${chatPath(chatId)}/people/${encodeURIComponent(participantId)}/roasts`,
+    {
+      config: { roast },
+    },
+  );

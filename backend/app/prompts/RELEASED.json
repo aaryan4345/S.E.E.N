@@ -1,6 +1,12 @@
 {
   "_preamble_v1.md": "0e2e6817f3daa922d5d8c12e8fb9e5453a2cf92c08a5382a8a0dafcb957f7f7c",
+  "behaviour_merge_v1.md": "35806c229e6871809c214a91e64fe757d45f6b99c639d777b59e879f92fc1ec2",
+  "behaviour_v1.md": "e6b95e20a461bba30997d4977f76cfb8024287ef59e29af866090ccd16dba16e",
+  "character_match_v1.md": "3db0ed98762db97b1724e4ba23aeddee26851cb6ee95af271da1ca042561585f",
+  "claim_qa_v1.md": "b2ab5e0503487fd646d3bb015b6cb7e7c6410338b5a5000c689bfa65bac5dc98",
   "conversation_intelligence_v1.md": "4cf1fef9c09488959952c49761c29949c9916f497ee3520a9e0465dced0a5713",
   "conversation_merge_v1.md": "97c56b4ec8d26dba78f93b5f68c8b678baceb7dd0ffb58e19c33140b358a137f",
+  "personality_v1.md": "114a2e2a6f6049c963a760b3e87b4d9064dd77ad54e17cb6b3c671bfe24e0c73",
+  "roasts_v1.md": "d141fba405e280e94d3995a2f83686dc4599871fd4243a19ecbfe318b699acf9",
   "smoke_summary_v1.md": "bb0124f91793d65d35fd46fd1b977e6d476368717dacade8944e618ff9dec764"
 }

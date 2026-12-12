@@ -1,12 +1,20 @@
 import type { Job } from "@/lib/api";
 
-export function AnalysisProgress({ job }: { job: Job }) {
+export function AnalysisProgress({
+  job,
+  title = "Building the conversation map",
+  note = "This usually takes under a minute for small chats and a few minutes for long ones.",
+}: {
+  job: Job;
+  title?: string;
+  note?: string;
+}) {
   const total = Math.max(job.progress_total, 1);
   const fraction = job.status === "queued" ? 0 : Math.min(job.progress_done / total, 1);
   return (
     <section aria-labelledby="progress-heading" className="max-w-2xl py-6">
       <h2 id="progress-heading" className="font-display text-headline font-medium">
-        Building the conversation map
+        {title}
       </h2>
       <p className="mt-3 text-ink-muted" aria-live="polite">
         {job.status === "queued" ? "Waiting for the analysis to start" : job.step_label}
@@ -27,8 +35,7 @@ export function AnalysisProgress({ job }: { job: Job }) {
           : `Step ${Math.min(job.progress_done + 1, total)} of ${total}`}
       </p>
       <p className="mt-6 text-sm text-ink-muted">
-        This usually takes under a minute for small chats and a few minutes for long ones. You can leave this
-        page: the analysis keeps running and the result is saved.
+        {note} You can leave this page: the analysis keeps running and the result is saved.
       </p>
     </section>
   );

@@ -13,6 +13,11 @@ Phase 4 results: backend 128 passed offline (analytics 7 incl. 100k-message perf
 5, analysis API 9 with a labelled fake provider, schema-limit tests 2); live: 6 passed (adds the
 end-to-end conversation map on a fictional multi-part chat). Frontend 18 passed (chart scale, map
 consent/progress/failure/results).
+Phase 5 results: backend 146 passed offline (profile checks 11: observation/QA/frequency/match/
+roast/safety/placeholder/config-hash rules; people API 7 with a labelled task-dispatching fake
+provider: eligibility, map required, full run with QA drops and Python-filled numbers, roast-level
+and regeneration rerun only roasts, invented numbers fail and resume, forbidden-topic roasts fail,
+privacy); live: 7 passed (adds the full profile on the fictional chat). Frontend 22 passed.
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).
 

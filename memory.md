@@ -1,10 +1,9 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, end of Phase 4._
+_Last updated: 2026-12-12, end of Phase 5._
 
 ## Current state
-- **Phases 0–4 COMPLETED.** Next: **Phase 5 — Individual personality analysis** (awaiting
-  owner's `continue`).
+- **Phases 0–5 COMPLETED.** Next: **Phase 6 — Group analysis** (awaiting owner's `continue`).
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -152,3 +151,12 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
 4. Frontend: profile report with evidence drawer and Observed / Interpretation / Fiction labels.
 5. Free-tier budget: per-participant calls multiply fast (24 people in the owner's sample) — use
    the fast model for extraction where quality holds; measure tokens per participant first.
+
+## Phase 5 facts / open items (2026-12-12)
+- Free-tier daily quota ran out during the browser run (roasts step → `quota_exhausted`, shown
+  honestly with retry). Retry Asha's roasts in the UI once quota resets to finish UI verification.
+- Generated prose infers gender pronouns from names ("her" for Asha). Fix in Phase 6: add
+  `*_v2` prompts requiring the person's name or they/them; never edit pinned v1 files.
+- `behaviour_merge_v1` not yet exercised live (fictional chat fits one part).
+- Dev console shows Next 16 "instant navigation" warnings for stats/map routes (pre-existing).
+- Live cost per person ~46k tokens, 8 calls, ~100 s; owner's sample has 24 people → budget.

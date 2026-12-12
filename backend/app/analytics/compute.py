@@ -12,6 +12,7 @@ Definitions (shown to users next to the numbers):
 
 from __future__ import annotations
 
+import re
 import statistics
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
@@ -47,6 +48,16 @@ TOP_SILENCES = 5
 TOP_REPLY_PAIRS = 20
 
 _LINK_MARKERS = ("http://", "https://", "www.")
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+_QUESTION = re.compile(r"\?+(?=\s|$)")
+
+
+def is_question(text: str) -> bool:
+    """A sentence in the message ends with "?" (anywhere, not only at the end; URLs ignored).
+
+    "Friday chai at the usual stall? 5 pm" is a question; "https://x.co/?q=1" is not.
+    """
+    return _QUESTION.search(_URL.sub(" ", text)) is not None
 
 
 def _mid(ordinal: int) -> str:
@@ -124,7 +135,7 @@ def compute_analytics(
         elif m.kind == "text":
             text_msgs[p] += 1
             words[p] += word_count(m.text)
-            if m.text.rstrip().endswith("?"):
+            if is_question(m.text):
                 questions[p] += 1
             if any(marker in m.text.lower() for marker in _LINK_MARKERS):
                 links[p] += 1

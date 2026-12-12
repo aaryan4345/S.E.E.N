@@ -38,6 +38,15 @@ class JobGone(Exception):
     """The job row no longer exists (its chat was deleted); stop quietly."""
 
 
+class JobError(Exception):
+    """An expected, explainable failure (e.g. not enough evidence). ``message`` is user-safe."""
+
+    def __init__(self, category: str, message: str) -> None:
+        super().__init__(category)
+        self.category = category
+        self.message = message
+
+
 @dataclass(frozen=True)
 class JobInfo:
     id: str
@@ -168,6 +177,12 @@ class JobRunner:
         except JobGone:
             logger.info("job dropped (chat deleted)", extra=log_fields(job_id=job.id))
             return
+        except JobError as exc:
+            outcome = {
+                "status": FAILED,
+                "error_category": exc.category,
+                "error_message": exc.message,
+            }
         except AIError as exc:
             outcome = {
                 "status": FAILED,

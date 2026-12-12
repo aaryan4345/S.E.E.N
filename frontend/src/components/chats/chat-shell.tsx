@@ -25,6 +25,7 @@ const TABS = [
   { href: "", label: "Overview" },
   { href: "/stats", label: "Statistics" },
   { href: "/map", label: "Conversation map" },
+  { href: "/people", label: "People" },
 ] as const;
 
 export function ChatShell({
@@ -157,7 +158,8 @@ function ChatTabs({ chatId }: { chatId: string }) {
       <ul className="-mb-px flex gap-6 overflow-x-auto">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;
-          const active = pathname === href;
+          // Sub-pages (e.g. one person's profile) keep their section's tab active.
+          const active = tab.href === "" ? pathname === href : pathname.startsWith(href);
           return (
             <li key={tab.label}>
               <Link

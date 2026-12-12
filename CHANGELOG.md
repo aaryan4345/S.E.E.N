@@ -2,6 +2,15 @@
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
+## 2026-12-12 — Phase 5: Individual personality analysis
+- People tab and per-person profiles: behaviour observations with evidence, QA pass (unsupported
+  claims dropped, weak ones labelled), personality profile with Python-filled numbers, 5 fictional
+  character matches from a curated catalogue, roasts with a safety blocklist + QA, roast level and
+  "new roasts" rerun only the roast step. Endpoints under `/api/chats/{id}/people`.
+- Prompts behaviour/behaviour_merge/claim_qa/personality/character_match/roasts v1 (pinned).
+- Statistics `analytics_v2`: a message is a question when any sentence ends in "?" (was: only the
+  last character). Profiles are stored with placeholders and filled on read.
+
 ## 2026-12-12 — Phase 4: Conversation intelligence and statistics
 - Measured statistics (`app/analytics/`, version `analytics_v1`): totals, active days, streaks,
   conversations (60-min gap), per-person counts/words/media/emoji/questions/reply times, monthly,

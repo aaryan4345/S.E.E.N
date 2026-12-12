@@ -15,7 +15,7 @@ from app import __version__
 from app.ai.errors import AIError
 from app.ai.gemini import GeminiProvider
 from app.ai.provider import LLMProvider
-from app.api.routes import analysis, chats, system
+from app.api.routes import analysis, chats, people, system
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, log_fields
@@ -24,6 +24,7 @@ from app.db.migrate import upgrade_to_head
 from app.db.session import Database
 from app.jobs.runner import JobRunner
 from app.pipeline.intelligence import JOB_KIND, IntelligenceConfig, IntelligenceStage
+from app.pipeline.profile import PROFILE_JOB, ROASTS_JOB, ProfileSettings, ProfileStage
 from app.services.ai_telemetry import make_db_recorder
 from app.services.retention import run_retention_sweeper
 
@@ -83,7 +84,17 @@ def create_app(
     stage = IntelligenceStage(
         app.state.db, app.state.ai_provider, IntelligenceConfig.from_settings(settings)
     )
-    app.state.job_runner = JobRunner(app.state.db, {JOB_KIND: stage.run})
+    profiles = ProfileStage(
+        app.state.db, app.state.ai_provider, ProfileSettings.from_settings(settings)
+    )
+    app.state.job_runner = JobRunner(
+        app.state.db,
+        {
+            JOB_KIND: stage.run,
+            PROFILE_JOB: profiles.run_profile,
+            ROASTS_JOB: profiles.run_roasts,
+        },
+    )
 
     register_error_handlers(app)
     app.add_middleware(
@@ -97,4 +108,5 @@ def create_app(
     app.include_router(system.router, prefix="/api")
     app.include_router(chats.router, prefix="/api")
     app.include_router(analysis.router, prefix="/api")
+    app.include_router(people.router, prefix="/api")
     return app

@@ -20,6 +20,8 @@ class ErrorCategory(StrEnum):
     CONSENT_REQUIRED = "consent_required"
     RATE_LIMITED = "rate_limited"
     AI_UNAVAILABLE = "ai_unavailable"
+    MAP_REQUIRED = "map_required"
+    INSUFFICIENT_DATA = "insufficient_data"
     SERVICE_UNAVAILABLE = "service_unavailable"
     HTTP = "http_error"
     INTERNAL = "internal_error"
