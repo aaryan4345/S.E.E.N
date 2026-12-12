@@ -75,7 +75,9 @@ def pair_key(model: str, a: str, b: str) -> ArtifactKey:
 _FORBIDDEN = re.compile(
     r"\b(popular|popularity|hierarchy|rank(?:ed|ing)?|leader(?:ship)?|boss|"
     r"social status|(?:high|low|higher|lower)[- ]status|status symbol|"
-    r"romance|romantic|in love|dating|crush|couple)\b",
+    r"romance|romantic|in love|dating|"
+    r"(?:a|has|had|have|having|secret|their|his|her) crush|crush(?:es|ing)? on|"
+    r"(?:a|the|as a|power) couple(?! (?:of|more)\b| \w+s\b)|couples)\b",
     re.I,
 )
 

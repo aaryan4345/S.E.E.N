@@ -40,3 +40,6 @@ def test_status_is_only_blocked_in_its_social_sense() -> None:
     assert _FORBIDDEN.search("They post a status update before every trip.") is None
     assert _FORBIDDEN.search("Social status matters to them.")
     assert _FORBIDDEN.search("the low-status member")
+    assert _FORBIDDEN.search("They regroup after a couple of days.") is None
+    assert _FORBIDDEN.search("They crush every deadline.") is None
+    assert _FORBIDDEN.search("They have a crush on each other.")

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Universe creation fails less often
+- On a real chat, "Create universe" failed with "The AI returned a result that failed our checks".
+  The banned-words safety check matched everyday phrases ("a couple of days", "crush the plan",
+  "status update") and its repair note didn't say which word to change. It now matches only the
+  romantic, social or sensitive senses (in universes and group analysis) and names the words to
+  rewrite.
+- If the evidence review rejects a character, the cast is generated once more before the job
+  fails; only reviewed claims are ever saved.
+
 ## 2026-12-12 — Social-app theme
 - At the owner's request ("like WhatsApp, Instagram and other social media platforms") the pirate
   look became a clean social-app style: soft background with colour glows, a faint chat-icon

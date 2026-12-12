@@ -297,3 +297,95 @@ def test_thin_stories_are_sent_back_for_more_detail() -> None:
     assert validate_draft(thin, people, cited) == [
         "- main_conflict: too short; write at least 300 characters"
     ]
+
+
+def test_forbidden_words_only_match_their_social_or_romantic_sense() -> None:
+    from app.pipeline.universe import _UNSAFE
+
+    everyday = [
+        "She posts a status update before every trip.",
+        "They crush the planning spreadsheet.",
+        "It took a couple of days.",
+        "A couple more polls settled it.",
+        "Wait a couple minutes.",
+    ]
+    for text in everyday:
+        assert _UNSAFE.search(text) is None, text
+    for text in [
+        "He has a crush on the captain.",
+        "They are secretly a couple.",
+        "Her social status rises.",
+        "The most popular one.",
+    ]:
+        assert _UNSAFE.search(text), text
+
+
+def test_the_language_check_names_the_words_to_rewrite() -> None:
+    from types import SimpleNamespace
+
+    from app.pipeline.universe import validate_draft
+
+    draft = provider_answer(SimpleNamespace(task="universe_creation"))  # type: ignore[arg-type]
+    assert isinstance(draft, UniverseDraft)
+    cast = [c.model_copy() for c in draft.cast]
+    cast[1] = cast[1].model_copy(
+        update={"explanation": "The most popular one, in love with plans."}
+    )
+    issues = validate_draft(
+        draft.model_copy(update={"cast": cast}), {"p1", "p2", "p3"}, {"m3", "m4", "m7"}
+    )
+    assert issues == [
+        "- draft.cast.1.explanation: contains language forbidden for these shareable fictional "
+        "outputs (in love, popular); rephrase without these words"
+    ]
+
+
+def test_a_character_rejected_by_review_gets_one_recast(make_settings) -> None:  # type: ignore[no-untyped-def]
+    reviews = {"count": 0}
+
+    def reject_first_review(request: StructuredRequest[Any]) -> Any:
+        answer = provider_answer(request)
+        if request.task == "universe_claim_qa":
+            reviews["count"] += 1
+            if reviews["count"] == 1:
+                answer.verdicts[0].verdict = "UNSUPPORTED"
+                answer.verdicts[0].reason = "The cited messages don't show this."
+        return answer
+
+    provider = FakeProvider(reject_first_review)
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        chat_id = upload(client).json()["id"]
+        map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True})
+        assert wait_for_job(client, map_job.json()["job"]["id"])["status"] == "succeeded"
+        group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+        assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+        config = {"kind": "anime", "tone": "balanced", "custom_name": ""}
+        started = client.post(f"/api/chats/{chat_id}/universe", json={"config": config})
+        assert wait_for_job(client, started.json()["job"]["id"])["status"] == "succeeded"
+        assert provider.tasks().count("universe_creation") == 2
+        assert provider.tasks().count("universe_claim_qa") == 2
+        data = client.get(f"/api/chats/{chat_id}/universe", params={"kind": "anime"}).json()
+        # Only the cast that passed review is saved.
+        assert all(c["qa_verdict"] == "VALID" for c in data["result"]["data"]["cast"])
+
+
+def test_a_character_rejected_twice_fails_honestly(make_settings) -> None:  # type: ignore[no-untyped-def]
+    def always_reject(request: StructuredRequest[Any]) -> Any:
+        answer = provider_answer(request)
+        if request.task == "universe_claim_qa":
+            answer.verdicts[0].verdict = "UNSUPPORTED"
+            answer.verdicts[0].reason = "The cited messages don't show this."
+        return answer
+
+    provider = FakeProvider(always_reject)
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        chat_id = upload(client).json()["id"]
+        map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True})
+        assert wait_for_job(client, map_job.json()["job"]["id"])["status"] == "succeeded"
+        group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+        assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+        config = {"kind": "anime", "tone": "balanced", "custom_name": ""}
+        started = client.post(f"/api/chats/{chat_id}/universe", json={"config": config})
+        job = wait_for_job(client, started.json()["job"]["id"])
+        assert job["status"] == "failed" and job["error_category"] == "insufficient_evidence"
+        assert provider.tasks().count("universe_creation") == 2
