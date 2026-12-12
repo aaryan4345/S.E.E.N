@@ -1,6 +1,7 @@
 # Database Schema
 
-Status: **draft design (Phase 0).** Implemented with SQLAlchemy 2 + Alembic starting Phase 1/2.
+Status: `sessions` **implemented** (migration `0001`, Phase 1). Other tables are the draft design,
+implemented from Phase 2. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
 SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except the FTS5 table.
 
 | Table | Key columns | Notes |

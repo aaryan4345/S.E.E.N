@@ -1,7 +1,9 @@
 # Testing Strategy
 
-Status: **strategy (Phase 0).** Tooling installed in Phase 1. Record real commands and results in
-each phase report and `memory.md`.
+Status: tooling **installed and running (Phase 1)**: pytest 9.2 + httpx TestClient, Ruff 0.17,
+mypy 2.4 (strict), Vitest 5.1 + Testing Library + jsdom, ESLint 10 (next config), tsc.
+Backend tests use an isolated temp SQLite DB per test and never read `backend/.env`.
+Phase 1 results: backend 15 passed; frontend 3 passed.
 
 ## Layers
 

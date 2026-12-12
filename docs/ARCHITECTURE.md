@@ -1,7 +1,22 @@
 # Architecture
 
-Status: **designed in Phase 0, not yet implemented.** Update this file whenever the real
-implementation diverges.
+Status: foundation **implemented in Phase 1** (config, logging, errors, DB + migrations, sessions,
+health, frontend shell + proxy). Everything else is design. Update when implementation diverges.
+
+### Implemented foundation notes (Phase 1)
+- `app/main.py:create_app(settings)` factory; run with `uvicorn app.main:create_app --factory`.
+- Settings: `app/core/config.py` (pydantic-settings, `backend/.env`). Production refuses to start
+  without `GEMINI_API_KEY` or with insecure cookies; errors name variables, never values.
+- Logging: JSON lines to stdout; request ID captured when each record is created. Pure-ASGI
+  `RequestContextMiddleware` sets `X-Request-ID`, logs method/path/status/duration only, and turns
+  unexpected exceptions into a safe 500 JSON body that keeps the request ID.
+- Errors: `{"error": {category, message, request_id, details?}}`; validation errors never echo
+  input values.
+- DB: SQLAlchemy 2 sync sessions (FastAPI threadpool), SQLite pragmas WAL/foreign_keys/busy_timeout,
+  data dir created with 0700. Alembic runs on startup when `AUTO_MIGRATE=true`.
+- Frontend: Next.js 16.5 (App Router, `cacheComponents`), Tailwind v4 tokens in
+  `src/app/globals.css` (paper/ink palette, one signal accent, light + dark), fonts Fraunces
+  (display) + Geist + Geist Mono. `next.config.ts` rewrites `/api/*` → `BACKEND_URL`.
 
 ## 1. Shape of the system
 

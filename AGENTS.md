@@ -54,13 +54,24 @@ affected `docs/*`, and record unresolved issues.
   `app/db/`. No business logic in route handlers.
 - Prompts: `backend/app/prompts/<name>_v<N>.md`; never edit a released version — add `v<N+1>` and
   bump the registry. Prompt + schema versions are part of cache keys.
+- `frontend/AGENTS.md` is generated and re-added by `next dev` (Next.js 16 agent notes: check
+  `frontend/node_modules/next/dist/docs/` for current APIs). Keep it committed; don't hand-edit.
 - TypeScript: strict mode, ESLint, functional components, shared UI primitives in
   `src/components/ui/`, feature components per module. No giant components.
 - Design: follow `goal.md` §10 — restrained, typographic, consistent palette; no gradient/glass
   overload.
 
-## Commands
-Filled in as they become real (Phase 1+). See `memory.md` → "Commands" for current status.
+## Commands (verified Phase 1)
+- Backend setup: `cd backend && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
+- Backend dev: `cd backend && .venv/bin/uvicorn app.main:create_app --factory --reload --port 8000`
+- Backend checks: `.venv/bin/pytest`, `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .`,
+  `.venv/bin/mypy` (all from `backend/`)
+- New migration: `cd backend && .venv/bin/alembic revision --autogenerate -m "..."` then review
+  and rename to the next `000N_` revision id. Migrations run on startup when `AUTO_MIGRATE=true`.
+- Frontend: `cd frontend && npm install`, `npm run dev`, `npm test`, `npm run lint`,
+  `npm run typecheck` (runs `next typegen` first), `npm run build`
+- In the Claude desktop app's preview pane, the backend config in `.claude/launch.json` cannot start
+  until macOS grants Python access to the Documents folder (see memory.md); start it from a shell.
 
 ## Testing
 See `docs/TESTING.md`. Run backend tests, Ruff, mypy, frontend lint/typecheck/build before

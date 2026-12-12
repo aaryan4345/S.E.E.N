@@ -4,8 +4,8 @@ Upload an exported WhatsApp conversation and discover the personalities behind t
 see your whole friend group reimagined as an anime, sitcom, fantasy kingdom, superhero universe or
 horror movie.
 
-> **Development status:** planning complete (Phase 0 of 12). **No features are usable yet.**
-> Progress is tracked in [`plan.md`](plan.md).
+> **Development status:** project foundation complete (Phase 1 of 12). The app runs, but **no
+> analysis features are usable yet** — chat upload arrives in Phase 2. Progress: [`plan.md`](plan.md).
 
 ## Planned features
 - **People** — evidence-backed personality profiles, behavioural patterns, fictional character
@@ -23,15 +23,56 @@ Works with English, Hindi and Hinglish chats; all results are written in English
 Next.js · React · TypeScript · Tailwind CSS · Python · FastAPI · Pydantic · SQLite · Google Gemini API
 
 ## Prerequisites
-Python 3.15+, Node.js 26+, and a Google Gemini API key (from Phase 3 onward).
+- Python 3.12+ (developed on 3.15)
+- Node.js 24+ and npm (developed on Node 26)
+- A Google Gemini API key — needed from Phase 3 onward
 
-## Installation, configuration and commands
-Added in Phase 1 once the project foundation exists.
+## Installation
+```bash
+cd backend && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+```
+```bash
+cd frontend && npm install
+```
+
+## Configuration
+```bash
+cp backend/.env.example backend/.env
+```
+```bash
+cp frontend/.env.example frontend/.env.local
+```
+Put your Gemini key in `backend/.env` as `GEMINI_API_KEY=...`. It is only ever read by the backend.
+The SQLite database is created automatically in `data/` (gitignored) on first start.
+
+## Running in development
+Backend (http://127.0.0.1:8000, API docs at `/api/docs`):
+```bash
+cd backend && .venv/bin/uvicorn app.main:create_app --factory --reload --port 8000
+```
+Frontend (http://localhost:3000, proxies `/api/*` to the backend):
+```bash
+cd frontend && npm run dev
+```
+
+## Testing and checks
+```bash
+cd backend && .venv/bin/pytest && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy
+```
+```bash
+cd frontend && npm test && npm run lint && npm run typecheck && npm run build
+```
+
+## Using the app
+Uploading and analysing a WhatsApp export is not available yet (Phase 2+). To export a chat later:
+WhatsApp → open the chat → ⋮ / contact name → **Export chat** → **Without media**.
 
 ## Privacy
-Chats are private data about several people. The app requires you to confirm you have permission
-to analyse a conversation, does not keep the uploaded file, never logs message contents, lets you
-delete everything at any time, and sends messages to Google Gemini only for analysis. Details:
+Chats are private data about several people. As features land, the app is designed to require
+your confirmation that you have permission to analyse a conversation, not keep the uploaded file,
+never log message contents, let you delete everything at any time, and send messages to Google
+Gemini only for analysis. Already in place: no message contents in logs, secrets kept server-side,
+and an anonymous per-browser session (only a hash of its token is stored). Details:
 [`docs/SECURITY_AND_PRIVACY.md`](docs/SECURITY_AND_PRIVACY.md).
 
 ## Documentation

@@ -1,12 +1,13 @@
 # API Specification
 
-Status: **planned (Phase 0).** Endpoints are marked with the phase that implements them; update
+Status: `/api/health` and `/api/session` **implemented (Phase 1)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
 | Method & path | Purpose | Phase |
 |---|---|---|
-| `GET /api/health` | Liveness + DB check (+ `ai_configured: bool`, never the key) | 1 |
+| `GET /api/health` | **Implemented.** `{status, version, environment, database, ai_configured}`; 200, or 503 with `status: "degraded"` when the DB is unreachable. Never includes the key. | 1 |
+| `GET /api/session` | **Implemented.** Creates the anonymous session cookie (`cu_session`, HttpOnly, SameSite=Lax, Secure in prod) if missing/unknown; returns `{active, created_at}`. | 1 |
 | `POST /api/chats` | Multipart upload (`file`, `consent=true`) → parse → chat summary | 2 |
 | `GET /api/chats` | List my chats | 2 |
 | `GET /api/chats/{chat_id}` | Summary: type, participants, date range, counts, parse warnings | 2 |

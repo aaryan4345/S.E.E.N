@@ -15,7 +15,7 @@ frontend); Phase 11 polishes and completes it.
   `README.md`, `docs/{ARCHITECTURE,AI_PIPELINE,SECURITY_AND_PRIVACY,DATABASE_SCHEMA,API_SPECIFICATION,TESTING,EXTERNAL_DEPENDENCIES}.md`.
 - **Acceptance:** docs accurate and consistent; no application code; environment facts verified.
 
-## Phase 1 — Project foundation — NOT STARTED
+## Phase 1 — Project foundation — COMPLETED (2026-12-12)
 - **Objective:** runnable, testable skeleton of both apps.
 - **Tasks:**
   1. `backend/`: `pyproject.toml` (pinned deps), venv, `app/main.py`, settings via
@@ -34,6 +34,8 @@ frontend); Phase 11 polishes and completes it.
 - **Acceptance:** `pytest` green (health, settings validation, session cookie); Ruff + mypy clean;
   `npm run lint`, `tsc --noEmit`, `npm run build` succeed; frontend displays real health status
   from backend in the browser; README commands verified.
+- **Result:** all met. Backend 15 tests, frontend 3 tests; browser-verified (light/dark/mobile,
+  backend-down → Retry → recovered). Deviation: no Makefile (per-app commands documented instead).
 
 ## Phase 2 — WhatsApp parser + upload — NOT STARTED
 - **Tasks:** format detection (Android `dd/mm/yy, hh:mm - Name: msg`, iOS `[dd/mm/yy, hh:mm:ss] Name: msg`,

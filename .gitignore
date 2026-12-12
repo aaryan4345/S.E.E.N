@@ -134,3 +134,35 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# ---- Your Chat Universe ----
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data (databases, generated images) — never commit
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Real chat exports for manual testing — never commit
+private_samples/
+WhatsApp Chat*.txt
+WhatsApp Chat*.zip
+
+# Secrets
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local machine config (contains absolute paths)
+.claude/launch.json

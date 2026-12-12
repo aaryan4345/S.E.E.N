@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Your Chat Universe
+ * Warm "paper and ink" editorial palette with a single signal accent.
+ * Rules: one accent only; semantic colours only for status; no decorative gradients.
+ * Contrast: ink/ink-muted pass WCAG AA on paper and paper-raised in both themes.
+ * ink-faint is for large text, borders and decoration only.
+ */
+:root {
+  --paper: #f6f3ec;
+  --paper-raised: #fffdf8;
+  --ink: #17150f;
+  --ink-muted: #5e584d;
+  --ink-faint: #8c8577;
+  --line: #e3ddd0;
+  --signal: #c2391f;
+  --signal-ink: #ffffff;
+  --ok: #2f7a4a;
+  --warn: #8a5a00;
+  --error: #b3261e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12110e;
+    --paper-raised: #1b1915;
+    --ink: #f2eee6;
+    --ink-muted: #aba496;
+    --ink-faint: #7a7468;
+    --line: #2c2924;
+    --signal: #f0623f;
+    --signal-ink: #12110e;
+    --ok: #6cc48a;
+    --warn: #e0b04a;
+    --error: #f2847b;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-error: var(--error);
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type scale (1.25 ratio, display sizes fluid) */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-headline: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.015em;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
