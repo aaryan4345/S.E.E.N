@@ -10,7 +10,10 @@ Others are design. Implemented columns differ slightly from the draft: `chats` h
 has an integer surrogate `id` (used by the FTS5 external-content table), `ordinal` unique per chat,
 `sent_at` (naive exporter-local time); no `ts_confidence` column (ambiguity is a chat-level warning).
 `messages_fts` is implemented in migration `0006` as an external-content FTS5 index with
-insert/update/delete synchronization triggers. Migrations live in `backend/alembic/versions/`
+insert/update/delete synchronization triggers. Migration `0007` drops the insert trigger: uploads
+index all of a chat's messages in one statement after the bulk insert (update/delete triggers
+remain). Migration `0008` rebuilds the index once so text of previously deleted messages is
+purged; later deletes run the FTS `optimize` command. Migrations live in `backend/alembic/versions/`
 with `000N_` revision ids.
 Phases 5–7 add no tables: profiles, group/pair results and universe drafts are `artifacts` with
 their respective kinds. Phase 8 adds only image metadata; the generated image bytes live outside the

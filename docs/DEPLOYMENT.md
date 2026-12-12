@@ -1,0 +1,121 @@
+# Deployment
+
+Status: **not deployed.** The production build and a production-mode run (Next.js `next start`
+in front of the backend) were verified locally in Phase 12. Choosing a hosting target is an
+owner decision, tracked in `docs/EXTERNAL_DEPENDENCIES.md`. This guide covers what any target
+must provide.
+
+## Shape of a deployment
+
+```
+browser ──HTTPS──▶ edge (TLS, HSTS) ──▶ Next.js server (frontend/, `next start`)
+                                           │  /api/* rewritten to BACKEND_URL
+                                           ▼
+                                        FastAPI backend (backend/, one uvicorn process)
+                                           │
+                                           ▼
+                                        DATA_DIR on a persistent volume (SQLite + WAL)
+```
+
+- The browser only talks to the Next.js origin. The backend should not be reachable from the
+  internet; bind it to a private interface or localhost.
+- **Run exactly one backend process** (`uvicorn ... --workers 1`, no gunicorn worker pool).
+  The job runner, the analytics locks and the rate limiter all live in memory in that process.
+  Several processes would run jobs twice and multiply the rate limits.
+- SQLite needs a local disk. Network filesystems (NFS, SMB) break its locking; use a block
+  volume.
+
+## Requirements
+
+| Resource | Guidance |
+|---|---|
+| Python | 3.15 (the version the backend is tested on) |
+| Node.js | 26 for building and running the frontend |
+| Memory | 1.5 GB or more for the backend. A 48 MB export (613k messages) peaked near 1 GB while statistics were computed |
+| Disk | Persistent volume for `DATA_DIR`; allow about 5 times the largest upload for the database plus WAL |
+| Outbound network | HTTPS to `generativelanguage.googleapis.com` (Gemini) |
+
+## Backend configuration
+
+Copy `backend/.env.example` and set at least:
+
+| Variable | Production value |
+|---|---|
+| `APP_ENV` | `production`. Startup fails if the Gemini key is missing or cookies are not secure, and the API docs routes are turned off |
+| `GEMINI_API_KEY` | From the platform's secret store, never committed |
+| `GEMINI_TIER` | `free` or `paid`. On the free tier Google may use submitted content; the upload page says so |
+| `DATA_DIR` | A path on the persistent volume |
+| `SESSION_COOKIE_SECURE` | Leave unset (defaults to `true` in production) |
+| `TRUSTED_PROXY_HOPS` | The number of proxies **you** run that append the client IP to `X-Forwarded-For` (usually `1` for one load balancer or nginx/Caddy). Next.js does not count. With `0`, every request appears to come from the Next.js server, so per-IP limits act as one global limit |
+| `RATE_LIMIT_*` | Defaults: 20 uploads and 60 AI requests per session per hour, 600 requests per IP per minute, IP limits 5 times the session limits |
+| `MAX_UPLOAD_MB` | Default 50; uploads over it get a 413 |
+| `DATA_RETENTION_DAYS` | Default 7; expired chats are purged at startup and then every `RETENTION_SWEEP_MINUTES` |
+| `AUTO_MIGRATE` | `true` runs Alembic migrations at startup. Alternatively run `alembic upgrade head` as a release step and set it to `false` |
+
+Start command (from `backend/`):
+
+```bash
+.venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Health check: `GET /api/health` returns 200 with `database: "ok"` and `ai_configured: true`.
+
+## Frontend configuration
+
+`BACKEND_URL` tells the Next.js server where the backend is (default `http://127.0.0.1:8000`).
+Set it for both the build and the start command, because rewrites are resolved at build time.
+
+```bash
+cd frontend && npm ci && BACKEND_URL=http://127.0.0.1:8000 npx next build --webpack
+BACKEND_URL=http://127.0.0.1:8000 npx next start -H 0.0.0.0 -p 3000
+```
+
+`--webpack` is used because Turbopack's CSS worker could not run in the development
+environment; Tailwind is wired for webpack through `postcss.config.mjs`.
+
+The Next.js server already sends a Content-Security-Policy (`frame-ancestors 'none'`,
+`object-src 'none'`, same-origin connections only), `X-Frame-Options: DENY`,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a restrictive
+`Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`. API responses add
+`Cache-Control: no-store`.
+
+## Edge
+
+- Terminate TLS at the edge and redirect HTTP to HTTPS. The session cookie is `Secure` in
+  production, so the app will not work over plain HTTP.
+- Add `Strict-Transport-Security` at the edge (the app does not send it, so local HTTP
+  development keeps working).
+- Allow request bodies of at least `MAX_UPLOAD_MB` and a timeout of at least 60 s for
+  `POST /api/chats`. A 48 MB export took about 17 s to upload and parse.
+- Do not cache `/api/*`.
+- Append the client IP to `X-Forwarded-For` and set `TRUSTED_PROXY_HOPS` to match.
+
+## Data, backups and deletion
+
+- Deleting a chat (or `DELETE /api/me`, or expiry) removes its rows, purges the search
+  index, and truncates the WAL. SQLite `secure_delete` zeroes the freed pages. The database
+  file does not shrink. To return space to the OS, run `VACUUM` during a quiet period; it
+  needs free disk equal to the database size and blocks writes while it runs.
+- Backups: use `sqlite3 chat_universe.db ".backup '/path/backup.db'"` (safe while running),
+  not a plain file copy. **A backup keeps deleted chats until the backup itself expires.**
+  Keep backup retention no longer than `DATA_RETENTION_DAYS`, or skip backups: the data is
+  user-uploaded and can be uploaded again.
+- Logs contain IDs, counts, timings and error categories, never message text or names.
+
+## Release checklist
+
+1. Backend checks: `pytest`, `ruff check .`, `ruff format --check .`, `mypy`.
+2. Frontend checks: `npm run lint`, `npm run typecheck`, `npm test`, `npx next build --webpack`,
+   `npm run test:e2e`.
+3. Deploy the backend and run migrations (or rely on `AUTO_MIGRATE`).
+4. Deploy the frontend with `BACKEND_URL` set.
+5. Check `https://<host>/api/health` through the edge, and check the response headers with
+   `curl -I https://<host>/`.
+6. Upload a synthetic export, open Statistics, then delete it.
+
+## Not covered yet
+
+- Horizontal scaling. It would need a shared rate limiter and job queue, and a server database
+  instead of SQLite.
+- Image generation (Phase 8) is blocked on the owner's Gemini billing decision. The UI marks
+  artwork as possibly unavailable.

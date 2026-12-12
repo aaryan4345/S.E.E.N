@@ -12,7 +12,7 @@ from app.core.config import Settings
 from app.core.errors import AppError, ErrorCategory
 from app.db.models import Chat, ImageAsset, Job
 from app.pipeline.universe import universe_key
-from app.pipeline.universe_schema import UniverseConfig, UniverseDraft
+from app.pipeline.universe_schema import UniverseConfig, UniverseStored
 from app.pipeline.visuals import VISUAL_JOB, make_visual_spec
 from app.schemas.analysis import JobOut
 from app.schemas.visuals import VisualAssetOut, VisualSpec, VisualState
@@ -30,10 +30,10 @@ def visual_state(
     ai_available: bool,
 ) -> VisualState:
     universe = find_artifact(session, chat.id, universe_key(settings.gemini_text_model, config))
-    draft: UniverseDraft | None = None
+    draft: UniverseStored | None = None
     if universe is not None:
         values = cast(dict[str, Any], universe.data)
-        draft = UniverseDraft.model_validate(values["result"])
+        draft = UniverseStored.model_validate(values["result"])
         if subject != "poster" and subject not in {c.participant_id for c in draft.cast}:
             raise AppError(ErrorCategory.NOT_FOUND, "Character not found.", 404)
     asset = (

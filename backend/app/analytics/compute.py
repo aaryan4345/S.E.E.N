@@ -345,15 +345,17 @@ def _recurring_phrases(texts: Sequence[AnalyticsMessage]) -> list[Phrase]:
     kept = [g for g in candidates if len(days[g]) >= 2]
     # Drop a phrase when a longer phrase containing it occurs just as often ("see you" inside
     # "see you tomorrow" with the same count adds nothing).
+    # Enumerating each longer phrase's own sub-phrases keeps this linear in the number of phrases
+    # (comparing every pair was quadratic and took minutes on large chats).
     kept_set = set(kept)
-    final = [
-        g
-        for g in kept
-        if not any(
-            len(longer) > len(g) and _contains(longer, g) and counts[longer] == counts[g]
-            for longer in kept_set
-        )
-    ]
+    dominated: set[tuple[str, ...]] = set()
+    for longer in kept:
+        for size in range(1, len(longer)):
+            for start in range(len(longer) - size + 1):
+                shorter = longer[start : start + size]
+                if shorter in kept_set and counts[shorter] == counts[longer]:
+                    dominated.add(shorter)
+    final = [g for g in kept if g not in dominated]
     final.sort(key=lambda g: (-counts[g], -len(g), " ".join(g)))
     result: list[Phrase] = []
     for g in final:
@@ -369,11 +371,6 @@ def _recurring_phrases(texts: Sequence[AnalyticsMessage]) -> list[Phrase]:
             )
         )
     return result
-
-
-def _contains(longer: tuple[str, ...], shorter: tuple[str, ...]) -> bool:
-    n = len(shorter)
-    return any(longer[i : i + n] == shorter for i in range(len(longer) - n + 1))
 
 
 def _signature_phrases(phrases: list[Phrase], pids: list[str]) -> dict[str, list[Phrase]]:

@@ -101,6 +101,24 @@ class Settings(BaseSettings):
     data_retention_days: int = Field(default=7, ge=1, le=365)
     retention_sweep_minutes: int = Field(default=60, ge=1, le=1440)
 
+    # Abuse/cost controls (in-memory, per process). See app/core/rate_limit.py.
+    rate_limit_enabled: bool = True
+    rate_limit_uploads_per_hour: int = Field(default=20, ge=1, le=10_000)
+    rate_limit_ai_per_hour: int = Field(default=60, ge=1, le=10_000)
+    rate_limit_requests_per_minute: int = Field(default=600, ge=10, le=100_000)
+    rate_limit_ip_multiplier: int = Field(
+        default=5, ge=1, le=100, description="Per-IP limit = per-session limit x this (shared NAT)."
+    )
+    trusted_proxy_hops: int = Field(
+        default=0,
+        ge=0,
+        le=5,
+        description=(
+            "How many proxies you run in front of the app that append the client IP to "
+            "X-Forwarded-For. 0 ignores the header (it is client-controlled otherwise)."
+        ),
+    )
+
     @model_validator(mode="after")
     def _apply_environment_rules(self) -> Settings:
         if self.session_cookie_secure is None:

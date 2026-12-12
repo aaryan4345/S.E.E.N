@@ -1,4 +1,9 @@
-"""Engine and session factory. SQLite runs in WAL mode with foreign keys enforced."""
+"""Engine and session factory. SQLite runs in WAL mode with foreign keys enforced.
+
+Deleted chats must not linger on disk: ``secure_delete`` zeroes freed pages, and
+``scrub_after_delete`` drops deleted entries from the search index and truncates the WAL, which
+otherwise keeps old copies of the deleted pages.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ def _sqlite_pragmas(dbapi_connection: Any, _: Any) -> None:
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA busy_timeout=5000")
+    cursor.execute("PRAGMA secure_delete=ON")
     cursor.close()
 
 
@@ -36,6 +42,21 @@ def create_db_engine(settings: Settings) -> Engine:
         event.listen(engine, "connect", _sqlite_pragmas)
         return engine
     return create_engine(url, pool_pre_ping=True)
+
+
+def scrub_after_delete(session: Session) -> None:
+    """Remove traces of just-deleted rows that SQLite would otherwise keep on disk.
+
+    1. ``optimize`` rewrites the FTS index without the deleted messages' words (a plain FTS delete
+       only adds a tombstone). Cost grows with the whole index: ~0.4 s at 460k messages.
+    2. ``wal_checkpoint(TRUNCATE)`` empties the WAL, which holds copies of the deleted pages. If
+       another connection is reading, it can't complete now; later checkpoints overwrite the WAL.
+    """
+    if session.get_bind().dialect.name != "sqlite":
+        return
+    session.execute(text("INSERT INTO messages_fts(messages_fts) VALUES ('optimize')"))
+    session.commit()
+    session.execute(text("PRAGMA wal_checkpoint(TRUNCATE)"))
 
 
 class Database:

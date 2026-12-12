@@ -13,7 +13,7 @@ import time
 from typing import Annotated
 from urllib.parse import unquote
 
-from fastapi import APIRouter, Header, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Header, Query, Request, Response, status
 from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import CurrentSession, DbDep, SettingsDep
@@ -23,6 +23,7 @@ from app.parsing.models import ParseError
 from app.parsing.parser import parse_export_bytes
 from app.schemas.chats import ChatDetail, ChatList, MessagePage
 from app.services import chats as chat_service
+from app.services.analytics import precompute_analytics
 
 router = APIRouter(prefix="/chats", tags=["chats"])
 logger = logging.getLogger("app.chats")
@@ -55,6 +56,7 @@ def _too_large(max_bytes: int) -> AppError:
 @router.post("", response_model=ChatDetail, status_code=status.HTTP_201_CREATED)
 async def upload_chat(
     request: Request,
+    background: BackgroundTasks,
     current: CurrentSession,
     db: DbDep,
     settings: SettingsDep,
@@ -99,7 +101,10 @@ async def upload_chat(
         )
         return chat_service.chat_detail(db, chat)
 
-    return await run_in_threadpool(parse_and_store)
+    detail = await run_in_threadpool(parse_and_store)
+    # Statistics for large chats take a while; start them now so the Statistics tab is ready.
+    background.add_task(precompute_analytics, request.app.state.db, detail.id)
+    return detail
 
 
 @router.get("", response_model=ChatList)

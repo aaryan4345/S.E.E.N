@@ -105,6 +105,13 @@ class UniverseDraft(_Model):
     compatibility: Annotated[list[Compatibility], Field(min_length=5, max_length=7)]
 
 
+class UniverseStored(UniverseDraft):
+    """A universe after evidence review: pairings the chat cannot support are left out, so a
+    chat with no evidence of, say, a rivalry has no rival duo. Generation still asks for all."""
+
+    compatibility: Annotated[list[Compatibility], Field(max_length=7)]
+
+
 class UniverseClaimVerdict(_Model):
     id: Annotated[str, Field(pattern=r"^[uc]\d+$")]
     verdict: Literal[

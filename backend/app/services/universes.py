@@ -13,7 +13,7 @@ from app.db.models import Chat, Job, Participant
 from app.jobs.runner import QUEUED
 from app.pipeline import intelligence
 from app.pipeline.universe import UNIVERSE_JOB, universe_key
-from app.pipeline.universe_schema import UniverseConfig, UniverseDraft
+from app.pipeline.universe_schema import UniverseConfig, UniverseStored
 from app.schemas.analysis import EvidenceMessage
 from app.schemas.universe import UniverseResult, UniverseState
 from app.services.analysis import AI_CONSENT_REQUIRED, job_out
@@ -91,7 +91,7 @@ def universe_state(
             artifact_id=artifact.id,
             created_at=artifact.created_at,
             config=UniverseConfig.model_validate(artifact.data["config"]),
-            data=UniverseDraft.model_validate(artifact.data["result"]),
+            data=UniverseStored.model_validate(artifact.data["result"]),
             evidence=_evidence(session, chat.id, ids),
         )
     group_ready = chat.chat_type == "group" and artifact_ready_group(session, chat, settings)

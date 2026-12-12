@@ -171,11 +171,9 @@ def _filter(draft: UniverseDraft, verdicts: dict[str, Any]) -> UniverseDraft:
         raise JobError(
             "insufficient_evidence", "Some character assignments did not pass evidence review."
         )
-    required = {"best_duo", "funniest_duo", "rival_duo", "best_team", "unlikely_alliance"}
-    if len(compat_items) < 5 or not required.issubset({item.kind for item in compat_items}):
-        raise JobError(
-            "insufficient_evidence", "Too few compatibility ideas passed evidence review."
-        )
+    # Compatibility kinds whose evidence fails review are left out rather than failing the whole
+    # universe: insights are never forced (a chat with no rivalry has no rival duo). The UI names
+    # the kinds the chat did not support.
     return draft.model_copy(update={"cast": cast_items, "compatibility": compat_items})
 
 

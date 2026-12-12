@@ -8,11 +8,12 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import cast
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorCategory
 from app.db.models import BrowserSession, Chat, Message, Participant, utcnow
+from app.db.session import scrub_after_delete
 from app.parsing import patterns
 from app.parsing.models import PARSER_VERSION, ChatType, ParsedChat
 from app.schemas.chats import (
@@ -120,6 +121,14 @@ def create_chat(
     ]
     for start in range(0, len(rows), 5000):
         db.execute(insert(Message), rows[start : start + 5000])
+    # Search index (migration 0007): one bulk statement in the same transaction as the rows.
+    db.execute(
+        text(
+            "INSERT INTO messages_fts(rowid, text) SELECT id, text FROM messages "
+            "WHERE chat_id = :chat_id"
+        ),
+        {"chat_id": chat.id},
+    )
     db.commit()
     return chat
 
@@ -222,6 +231,7 @@ def message_page(
 def delete_chat(db: Session, chat: Chat, data_dir: Path | None = None) -> None:
     db.execute(delete(Chat).where(Chat.id == chat.id))
     db.commit()
+    scrub_after_delete(db)
     if data_dir is not None:
         delete_chat_images(data_dir, chat.id)
 
@@ -231,6 +241,7 @@ def delete_session_data(db: Session, owner: BrowserSession, data_dir: Path | Non
     chat_ids = list(db.scalars(select(Chat.id).where(Chat.owner_session_id == owner.id)))
     db.execute(delete(BrowserSession).where(BrowserSession.id == owner.id))
     db.commit()
+    scrub_after_delete(db)
     if data_dir is not None:
         for chat_id in chat_ids:
             delete_chat_images(data_dir, chat_id)
@@ -242,6 +253,8 @@ def purge_expired_chats(
     expired_ids = list(db.scalars(select(Chat.id).where(Chat.expires_at <= (now or utcnow()))))
     result = db.execute(delete(Chat).where(Chat.expires_at <= (now or utcnow())))
     db.commit()
+    if expired_ids:
+        scrub_after_delete(db)
     if data_dir is not None:
         for chat_id in expired_ids:
             delete_chat_images(data_dir, chat_id)

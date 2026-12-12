@@ -56,6 +56,16 @@ All 173 offline backend tests pass; Ruff, formatting and strict mypy pass. The l
 test passed with `gemini-3.1-flash-lite` (one request; 753 input and 40 output tokens) with valid
 citations. Frontend lint, typecheck and 22 Vitest tests pass.
 
+Phase 12 verification: backend 202 passed / 12 live deselected (rate limits, security headers,
+failure injection for every AI error category, on-disk deletion scans, background statistics,
+FTS index tracking, universe pairing omission); Ruff, format and strict mypy pass. Frontend lint,
+typecheck, 28 Vitest tests (including stale-reply and Wrapped year regressions), Webpack build and
+the Playwright E2E (now also asserting no CSP violations or page errors and that Tailwind styles
+apply) pass. Manual live journey on the production build with real Gemini and a fictional chat:
+map, group, profile, universe, Wrapped and its rewrite, Lore, Ask, Statistics, delete. Large-export
+load test with a 48 MB synthetic export through the production proxy. Gap: the E2E runs on
+`next dev`, so it does not cover the webpack production CSS pipeline.
+
 ## Layers
 
 | Layer | Tooling | Scope |

@@ -52,7 +52,20 @@ upload logs containing counts only (test asserts no names or message text appear
   schema-validated and IDs verified, so injected text cannot change application behaviour beyond
   the content of a generated field. (Phase 3+)
 - **Safe errors:** API errors return a category + request ID; stack traces only in dev logs.
-- **Rate limiting:** per-session limits on uploads and AI jobs to contain cost abuse. (Phase 12)
+- **Rate limiting:** in-memory sliding windows. Uploads (20/h) and AI requests (60/h) are
+  limited per session and per IP (IP limit = 5 times the session limit, so clearing cookies does
+  not reset it); every `/api` request is also limited per IP (600/min); `/api/health` is exempt.
+  Over the limit returns 429 with `Retry-After`. Limits live in one process; see
+  `docs/DEPLOYMENT.md` for `TRUSTED_PROXY_HOPS`. (Phase 12)
+- **Headers:** the Next.js server sends a CSP (`default-src 'self'`, `object-src 'none'`,
+  `frame-ancestors 'none'`, same-origin connections; `'unsafe-inline'` scripts because Next.js
+  inlines hydration data and nonces would force dynamic rendering), `X-Frame-Options: DENY`,
+  `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` and COOP. API responses add
+  `Cache-Control: no-store` and `nosniff`. HSTS belongs at the TLS edge. (Phase 12)
+- **Deletion on disk:** SQLite `secure_delete=ON` zeroes freed pages; after a delete the FTS
+  index is optimized and the WAL truncated. Tested by scanning every file in the data directory
+  for a marker word after deleting one chat, all data, or by expiry. Backups are outside this
+  guarantee. (Phase 12)
 - **CORS/CSRF:** same-origin via Next.js proxy; state-changing endpoints require JSON or multipart
   plus SameSite cookie; CORS allow-list from config.
 

@@ -325,8 +325,12 @@ export type ChatAnalytics = {
   signature_phrases: Record<string, Phrase[]>;
 };
 
+/** Large chats are measured in the background: the API answers 202 "computing" until ready. */
+export type StatsPending = { status: "computing"; message_count: number };
+export const isStatsPending = (value: ChatAnalytics | StatsPending): value is StatsPending =>
+  "status" in value && value.status === "computing";
 export const getStats = (chatId: string) =>
-  apiGet<ChatAnalytics>(`/chats/${encodeURIComponent(chatId)}/stats`);
+  apiGet<ChatAnalytics | StatsPending>(`/chats/${encodeURIComponent(chatId)}/stats`);
 
 // --- Stage 1: conversation map (AI interpretation with evidence) ------------------------
 

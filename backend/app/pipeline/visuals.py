@@ -17,7 +17,7 @@ from app.core.logging import log_fields
 from app.db.models import Artifact, Chat, ImageAsset
 from app.jobs.runner import JobContext, JobError
 from app.pipeline.universe import universe_key
-from app.pipeline.universe_schema import UniverseConfig, UniverseDraft
+from app.pipeline.universe_schema import UniverseConfig, UniverseStored
 from app.schemas.visuals import VisualSpec
 from app.services.artifacts import find_artifact
 from app.services.image_storage import save_image
@@ -78,7 +78,7 @@ class VisualStage:
 
     def _load_universe(
         self, chat_id: str, artifact_id: str
-    ) -> tuple[Artifact, UniverseConfig, UniverseDraft]:
+    ) -> tuple[Artifact, UniverseConfig, UniverseStored]:
         with self.db.session_factory() as session:
             chat = session.get(Chat, chat_id)
             artifact = session.get(Artifact, artifact_id)
@@ -89,7 +89,7 @@ class VisualStage:
             expected = universe_key(self.settings.gemini_text_model, config)
             if find_artifact(session, chat_id, expected) is None:
                 raise JobError("universe_required", "Create this fictional universe first.")
-            draft = UniverseDraft.model_validate(data["result"])
+            draft = UniverseStored.model_validate(data["result"])
             if chat.chat_type != "group":
                 raise JobError("group_required", "Universe artwork is available for group chats.")
             return artifact, config, draft
@@ -142,7 +142,7 @@ class VisualStage:
 
 
 def make_visual_spec(
-    config: UniverseConfig, draft: UniverseDraft, subject: str
+    config: UniverseConfig, draft: UniverseStored, subject: str
 ) -> tuple[VisualSpec, str]:
     if subject == "poster":
         designs = [

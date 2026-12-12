@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@/components/chats/chat-context";
 import { AnalysisProgress } from "@/components/map/analysis-progress";
 import { ShareSafePrint } from "@/components/ui/share-safe-print";
@@ -30,10 +30,21 @@ export function UniverseStudio() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const readyToLoad = config.kind !== "custom" || Boolean(config.custom_name.trim());
+  // Changing the selection quickly sends overlapping requests; a reply for a selection that is
+  // no longer current is dropped so it can't overwrite the newer one.
+  const latestConfig = useRef(config);
+  useEffect(() => { latestConfig.current = config; }, [config]);
   const refresh = useCallback(async () => {
     if (!readyToLoad) return;
-    try { setState(await getUniverse(chatId, config)); setError(""); }
-    catch (e) { setError(e instanceof ApiError ? e.message : "The universe could not be loaded."); }
+    try {
+      const next = await getUniverse(chatId, config);
+      if (latestConfig.current !== config) return;
+      setState(next); setError("");
+    }
+    catch (e) {
+      if (latestConfig.current !== config) return;
+      setError(e instanceof ApiError ? e.message : "The universe could not be loaded.");
+    }
   }, [chatId, config, readyToLoad]);
 
   useEffect(() => {
@@ -126,7 +137,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
       <div><SectionTitle>Episodes</SectionTitle><ol className="mt-4 divide-y divide-line border-y border-line">{data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="py-4"><p className="font-mono text-xs text-ink-muted">EPISODE {String(i + 1).padStart(2, "0")}</p><h4 className="mt-1 font-medium">{episode.title}</h4><p className="mt-2 text-sm leading-relaxed text-ink-muted">{episode.description}</p></li>)}</ol></div>
     </section>
     <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-2"><div><SectionTitle>Finale</SectionTitle><p className="mt-3 leading-relaxed">{data.finale}</p></div><div><SectionTitle>Post-credit scene</SectionTitle><p className="mt-3 leading-relaxed">{data.post_credit_scene}</p></div></section>
-    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p><Evidence ids={pair.message_ids} evidence={evidence} nameOf={nameOf} verdict={pair.qa_verdict} /></article>)}</div></section>
+    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p><Evidence ids={pair.message_ids} evidence={evidence} nameOf={nameOf} verdict={pair.qa_verdict} /></article>)}</div></section>
   </article>;
 }
 
@@ -172,3 +183,11 @@ function VisualPanel({ chatId, config, subject, title }: { chatId: string; confi
 function Entry({ label, value }: { label: string; value: string }) { return <div><dt className="text-xs uppercase tracking-wide text-ink-muted">{label}</dt><dd className="mt-1">{value}</dd></div>; }
 function SectionTitle({ children }: { children: React.ReactNode }) { return <h3 className="font-display text-2xl font-medium">{children}</h3>; }
 function Notice({ children }: { children: React.ReactNode }) { return <p className="rounded-lg border border-line bg-paper-raised p-4 text-sm">{children}</p>; }
+
+const PAIRING_KINDS = ["best_duo", "funniest_duo", "rival_duo", "best_team", "unlikely_alliance"];
+
+/** Pairing kinds the evidence review removed, named so an omission is never silent. */
+export function missingPairings(items: { kind: string }[]): string[] {
+  const present = new Set(items.map((item) => item.kind));
+  return PAIRING_KINDS.filter((kind) => !present.has(kind)).map((kind) => kind.replaceAll("_", " "));
+}

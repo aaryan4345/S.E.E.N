@@ -113,13 +113,22 @@ def test_fts_query_quotes_operators_and_unicode_terms() -> None:
     assert not re.search(r"\bOR\b", query.replace('"OR"', ""))
 
 
-def test_fts_triggers_track_message_insert_update_and_delete(client: TestClient) -> None:
+def test_fts_index_tracks_upload_update_and_delete(client: TestClient) -> None:
     chat_id = upload(client, data=EXPORT.encode(), filename="synthetic.txt").json()["id"]
     with client.app.state.db.session_factory() as session:  # type: ignore[attr-defined]
         chat = session.get(Chat, chat_id)
         assert chat is not None
         matches = retrieve_messages(session, chat, "chai")
         assert "m0" in matches.matched_ids
+        indexed = session.execute(
+            text(
+                "SELECT count(*) FROM messages_fts"
+                " JOIN messages ON messages.id = messages_fts.rowid"
+                " WHERE messages.chat_id = :c"
+            ),
+            {"c": chat_id},
+        ).scalar_one()
+        assert indexed == chat.message_count  # bulk-indexed once per message at upload
         message = session.scalar(
             select(Message).where(Message.chat_id == chat_id, Message.ordinal == 1)
         )

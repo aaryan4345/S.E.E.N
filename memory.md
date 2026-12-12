@@ -1,9 +1,9 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 11 completion checkpoint._
+_Last updated: 2026-12-12, Phase 12 completion checkpoint._
 
 ## Current state
-- **Phases 0–7 and 9–11 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
+- **Phases 0–7 and 9–12 COMPLETED (Phase 12: not deployed; hosting target awaits the owner). Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
   implemented; live image creation is unavailable to the current free-tier Gemini key. The text
   universe remains usable. Do not make paid image requests or enable billing. Phase 9 proceeded
   independently after the owner typed `continue`; the image-tier decision remains open. Phases 10
@@ -99,7 +99,7 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Open decisions / owner input pending
 - Whether the owner wants their real export run through Gemini (free tier ⇒ Google may use it).
   Not done without an explicit yes; the UI consent step is the normal way.
-- Deployment target (Phase 12).
+- Deployment target: requirements in docs/DEPLOYMENT.md; owner to choose a host.
 
 ## Parser facts (Phase 2)
 - `app/parsing/` pure; version `whatsapp_txt_v1` stored per chat. Message IDs `m<ordinal>` count
@@ -125,7 +125,7 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
   above `MAX_UPLOAD_MB`). Experimental flag — re-check on Next upgrades.
 - Upload runs synchronously within the request (~12 s for 50 MB). Fine now; Phase 4 job runner
   could move it to background if needed.
-- No rate limiting yet (Phase 12).
+- Rate limits are in memory, per process: run one backend process (see docs/DEPLOYMENT.md).
 - `next build` prerenders `/` statically; fine now, revisit when pages need per-session data.
 
 ## Commands
@@ -272,3 +272,32 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
 - **Exact next step:** owner review; after `continue`, Phase 12 (full journey with real Gemini,
   large export, failure injection, privacy/deletion verification, rate limiting, security review,
   deployment target chosen with owner). Phase 8 stays blocked on the image billing decision.
+
+## Phase 12 checkpoint (2026-12-12)
+- Rate limiting: `app/core/rate_limit.py` (pure ASGI, in memory). Inside `RequestContextMiddleware`
+  so 429s carry request IDs. A cookie-less first request counts only toward IP limits.
+  `TRUSTED_PROXY_HOPS` reads `X-Forwarded-For` from the right; Next.js passes a client's XFF
+  through unchanged (`req.headers['x-forwarded-for'] ??= remoteAddress`), so never trust the
+  left-most entry.
+- Security headers in `frontend/next.config.ts` (CSP without nonces, so pages stay static);
+  `nosniff` and `no-store` on every API response (`core/middleware.py`).
+- Deletion: `PRAGMA secure_delete=ON`; `scrub_after_delete()` runs FTS `optimize` and
+  `wal_checkpoint(TRUNCATE)` after deletes. FTS5 `secure-delete` was rejected (deleting a 150k-message
+  chat went from 0.7 s to 13 s). The DB file does not shrink (VACUUM is an operator task).
+- Large exports: 48 MB / 613k messages → upload 16–17 s, statistics about 60 s in the background
+  (`precompute_analytics` after upload; GET returns 202 above 20k messages until ready), delete 4 s,
+  about 1 GB backend RAM. Per-chat analytics lock in `services/analytics.py`.
+- **Tailwind in production builds needs `frontend/postcss.config.mjs`** (`@tailwindcss/postcss`).
+  Turbopack dev uses `@tailwindcss/turbopack`. The E2E runs on `next dev`, so it cannot catch a
+  broken webpack build: after `next build --webpack`, check the CSS is about 38 KB (not about
+  27 KB) or look at the page.
+- Universe compatibility: pairings rejected by evidence review are omitted (`UniverseStored`
+  allows 0–7; generation still asks for 5+). The UI lists missing kinds.
+- Live journey (synthetic `friday_crew` chat, flash-lite): everything passed after the fixes. AI
+  text sometimes uses "his" for fictional characters in the universe output, while profiles use
+  they/them. Wrapped narration validation flakes about 1 in 5 (retry works). Back-to-back
+  `pytest -m live` runs hit free-tier per-minute limits; run live tests one file at a time.
+- **Exact next step:** owner review of the Phase 12 report. Open owner decisions: hosting target,
+  image billing (Phase 8), and whether to run the real export through Gemini. No further plan
+  phases are defined after 12.
+

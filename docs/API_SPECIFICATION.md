@@ -4,6 +4,10 @@ Status: system, chat, statistics, stage-1, job, people/profile, group, pair, fic
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
+Rate limits (Phase 12): `429` with category `rate_limited`, a `Retry-After` header and
+`details: {retry_after_s, limit}`. Limited: uploads (`POST /api/chats`), AI starts (map, profile,
+roasts, group, pair, universe, visuals, Wrapped, Ask) and a per-IP request flood limit.
+
 | Method & path | Purpose | Phase |
 |---|---|---|
 | `GET /api/health` | **Implemented.** `{status, version, environment, database, ai_configured}`; 200, or 503 with `status: "degraded"` when the DB is unreachable. Never includes the key. | 1 |
@@ -16,7 +20,7 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `GET /api/chats/{chat_id}/messages/{local_id}` | One message + context window | 4 |
 | `DELETE /api/chats/{chat_id}` | **Implemented.** 204; cascades participants/messages (and future artifacts). | 2 |
 | `DELETE /api/me` | **Implemented.** 204; deletes session + all chats; clears cookie. | 2 |
-| `GET /api/chats/{chat_id}/stats` | **Implemented.** `ChatAnalytics` (measured, no AI; cached per `analytics_v1`). See `app/analytics/models.py`. | 4 |
+| `GET /api/chats/{chat_id}/stats` | **Implemented.** `ChatAnalytics` (measured, no AI; cached per `analytics_v1`). See `app/analytics/models.py`. Statistics are precomputed after upload; for chats over 20,000 messages that are not ready yet the response is `202 {"status":"computing","message_count":n}` and the client polls. | 4, 12 |
 | `GET /api/chats/{chat_id}/intelligence` | **Implemented.** `{status: not_started/queued/running/failed/ready, ai_available, ai_consent_at, job, result}`; `result.evidence` maps every cited ID to the message re-read from the DB. | 4 |
 | `POST /api/chats/{chat_id}/intelligence` | **Implemented.** Body `{consent: bool}`. 503 `ai_unavailable` without a key; 400 `consent_required` unless consent is given now or was stored. 202 when a job was queued, 200 when a result or active job already exists (no duplicate calls). | 4 |
 | `GET /api/jobs/{job_id}` | **Implemented.** `{id, kind, status, progress_done, progress_total, step_label, error_category, error_message, timestamps}`; 404 unless the job's chat belongs to the caller. | 4 |
@@ -28,7 +32,7 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `POST /api/chats/{chat_id}/group` | **Implemented.** Queue group profile, roles, collective humour, dynamics and evidence-backed awards. Requires consent and stage-1 map. | 6 |
 | `GET /api/chats/{chat_id}/pairs?participant_a=p1&participant_b=p2` | **Implemented.** Pair job status and cached result with re-read evidence. | 6 |
 | `POST /api/chats/{chat_id}/pairs` | **Implemented.** Body `{participant_a,participant_b}`; queue on-demand pair analysis. Requires consent and stage-1 map. | 6 |
-| `GET /api/chats/{chat_id}/universe?kind&tone&custom_name` | **Implemented.** Returns the selected configuration's job state or cached validated result, including cast, fictional season, compatibility and re-read message evidence. | 7 |
+| `GET /api/chats/{chat_id}/universe?kind&tone&custom_name` | **Implemented.** Returns the selected configuration's job state or cached validated result, including cast, fictional season, compatibility and re-read message evidence. Compatibility pairings that fail evidence review are left out (0–7 kept); the UI names the missing kinds. | 7 |
 | `POST /api/chats/{chat_id}/universe` | **Implemented.** Body `{config:{kind,tone,custom_name}}`; one comparative job creates cast, story and compatibility together. Requires consent, the conversation map and group portrait. Supports preset genres (`anime`, `superhero`, `sitcom`, `fantasy_kingdom`, `horror_movie`, `school_drama`) or a named custom setting. Each configuration is cached separately; every assignment is complete and every citation is checked before save. | 7 |
 | `GET /api/chats/{chat_id}/visuals?subject=poster&kind&tone&custom_name` | **Implemented.** Returns image job state, visual specification and an authenticated image URL when ready. Subject is `poster` or a participant id such as `p2`. | 8 |
 | `POST /api/chats/{chat_id}/visuals` | **Implemented.** Body `{config:{kind,tone,custom_name},subject}`; queues one requested poster or character portrait. Requires consent and an existing universe. A separate job failure leaves the text universe intact. | 8 |

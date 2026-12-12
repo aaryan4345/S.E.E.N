@@ -7,10 +7,16 @@ import { StatTile } from "@/components/charts/stat-tile";
 import { useChat } from "@/components/chats/chat-context";
 import { HabitsTable } from "@/components/stats/habits-table";
 import { PhraseSection } from "@/components/stats/phrase-section";
-import { ApiError, getStats, type ChatAnalytics } from "@/lib/api";
+import { ApiError, getStats, isStatsPending, type ChatAnalytics } from "@/lib/api";
 import { formatDay, formatNumber, parseNaive, pluralise } from "@/lib/format";
 
-type State = { kind: "loading" } | { kind: "ready"; stats: ChatAnalytics } | { kind: "error"; message: string };
+type State =
+  | { kind: "loading" }
+  | { kind: "computing"; messageCount: number }
+  | { kind: "ready"; stats: ChatAnalytics }
+  | { kind: "error"; message: string };
+
+const POLL_MS = 2000;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -21,20 +27,47 @@ export function StatsView() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    getStats(chatId).then(
-      (stats) => setState({ kind: "ready", stats }),
-      (error: unknown) =>
-        setState({
-          kind: "error",
-          message: error instanceof ApiError ? error.message : "The statistics couldn't be loaded.",
-        }),
-    );
+    let cancelled = false;
+    let timer: number | undefined;
+    const load = () => {
+      getStats(chatId).then(
+        (result) => {
+          if (cancelled) return;
+          if (isStatsPending(result)) {
+            setState({ kind: "computing", messageCount: result.message_count });
+            timer = window.setTimeout(load, POLL_MS);
+          } else {
+            setState({ kind: "ready", stats: result });
+          }
+        },
+        (error: unknown) => {
+          if (cancelled) return;
+          setState({
+            kind: "error",
+            message: error instanceof ApiError ? error.message : "The statistics couldn't be loaded.",
+          });
+        },
+      );
+    };
+    load();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [chatId, attempt]);
 
   if (state.kind === "loading" || (state.kind === "ready" && !chat)) {
     return (
       <p className="py-16 text-center text-ink-muted" aria-busy="true">
         Counting messages, hours and emoji…
+      </p>
+    );
+  }
+  if (state.kind === "computing") {
+    return (
+      <p role="status" className="py-16 text-center text-ink-muted" aria-busy="true">
+        Measuring {formatNumber(state.messageCount)} messages. Large chats take up to a minute; this
+        page updates by itself.
       </p>
     );
   }

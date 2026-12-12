@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-12 — Phase 12: Integration, security and production readiness
+- Rate limiting: in-memory sliding windows per session and per IP for uploads (20/h) and AI
+  requests (60/h), plus a per-IP request flood limit. Over the limit returns 429 with
+  `Retry-After`. `TRUSTED_PROXY_HOPS` controls whether `X-Forwarded-For` is trusted (counted from
+  the right).
+- Security headers: CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`
+  and COOP from Next.js; API responses are `Cache-Control: no-store`.
+- Deletion: `secure_delete` pragma, FTS index optimize and WAL truncation after deletes;
+  migration `0008` rebuilds the search index to purge older deleted text. A test scans every
+  file in the data directory for leftover text after one, all, or expired deletion.
+- Large exports: recurring-phrase detection is now linear (30k adversarial messages went from
+  over 5 min to 2.7 s); bulk FTS indexing on upload (migration `0007` drops the per-row insert
+  trigger); statistics are precomputed in the background after upload. Large chats get
+  `202 {status: "computing"}` and the Statistics page polls.
+- Fixes found in the live Gemini journey: the production webpack build had no Tailwind styles
+  (added `postcss.config.mjs`); a universe failed entirely when one compatibility pairing lacked
+  evidence (unsupported pairings are now left out and named in the UI); fast universe/tone
+  changes could leave the page stuck on a stale reply; Wrapped labelled its chart with the
+  current year instead of the recap's.
+- Failure-injection tests for every AI error category; `docs/DEPLOYMENT.md` and
+  `docs/COMPLETION_CRITERIA.md`.
+- Verification: backend 202 passed / 12 live deselected, Ruff, format, strict mypy; frontend
+  lint, typecheck, 28 unit tests, Webpack build, Playwright E2E. Live browser journey on real
+  Gemini with fictional data only.
+
 ## 2026-12-12 — Phase 11: Frontend and UX completion
 - Added a Playwright end-to-end journey against the real backend (upload, every chat tab, mobile
   layout, delete) with axe-core accessibility scans in light and dark mode and a keyboard check.

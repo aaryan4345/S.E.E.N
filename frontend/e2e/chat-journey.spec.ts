@@ -15,8 +15,18 @@ async function scanAccessibility(page: Page) {
 }
 
 test("uploads a chat, explores each section, works on mobile, and deletes it", async ({ page }) => {
-  await page.goto("/");
+  const pageProblems: string[] = [];
+  page.on("pageerror", (error) => pageProblems.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /content security policy/i.test(message.text())) {
+      pageProblems.push(`csp: ${message.text()}`);
+    }
+  });
+  const response = await page.goto("/");
+  expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   await expect(page.getByRole("heading", { name: /your group chat/i })).toBeVisible();
+  // Tailwind utilities are present (a build without them falls back to the browser's serif font).
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).not.toMatch(/^"?Times/);
   await expect(page.getByRole("heading", { name: "Explore your chat" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
@@ -72,4 +82,5 @@ test("uploads a chat, explores each section, works on mobile, and deletes it", a
   await dialog.getByRole("button", { name: "Delete chat" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Upload a chat" })).toBeVisible();
+  expect(pageProblems).toEqual([]);
 });

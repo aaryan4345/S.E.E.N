@@ -190,9 +190,15 @@ frontend); Phase 11 polishes and completes it.
   screenshot reviewed. E2E runs with AI disabled; AI flows in the browser with live Gemini are
   Phase 12 work. Phase 8 remains blocked.
 
-## Phase 12 — Integration, security, production readiness — NOT STARTED
+## Phase 12 — Integration, security, production readiness — COMPLETED (deploy target awaiting owner)
 - **Tasks:** full journey with real Gemini; large export test; malformed files; API failure
   injection; privacy/deletion verification; rate limiting; security review; performance; all
   tests/lint/types/builds; deployment docs (target chosen with owner).
 - **Acceptance:** all 20 completion criteria in `goal.md` §12 verified or explicitly marked
   unverifiable with reason.
+- **Done:** rate limiting, security headers, on-disk deletion guarantees, large-export performance
+  (linear phrases, bulk FTS, background statistics), failure-injection and privacy tests, live
+  browser journey on real Gemini (synthetic data) with four bugs found and fixed,
+  `docs/DEPLOYMENT.md`, `docs/COMPLETION_CRITERIA.md` (all 20 verified; not deployed).
+- **Verification:** backend 202 passed / 12 live deselected; Ruff, format, strict mypy pass.
+  Frontend lint, typecheck, 28 unit tests, Webpack build and Playwright E2E pass.

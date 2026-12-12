@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.pipeline.universe_schema import UniverseConfig, UniverseDraft
+from app.pipeline.universe_schema import UniverseConfig, UniverseStored
 from app.schemas.analysis import EvidenceMessage, JobOut
 
 
@@ -20,7 +20,7 @@ class UniverseResult(BaseModel):
     artifact_id: str
     created_at: datetime
     config: UniverseConfig
-    data: UniverseDraft
+    data: UniverseStored
     evidence: dict[str, EvidenceMessage]
 
 

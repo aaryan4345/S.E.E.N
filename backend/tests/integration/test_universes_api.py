@@ -203,3 +203,39 @@ def test_visual_assets_are_generated_on_demand_private_and_deleted_with_chat(
         assert image_path.is_file()
     assert client.delete(f"/api/chats/{chat_id}").status_code == 204
     assert not image_path.exists()
+
+
+def test_unsupported_compatibility_is_omitted_not_fatal(make_settings) -> None:  # type: ignore[no-untyped-def]
+    """A chat with no evidence of a rivalry gets no rival duo; the rest of the universe stays."""
+
+    def rejecting_rival(request: StructuredRequest[Any]) -> Any:
+        answer = provider_answer(request)
+        if request.task != "universe_claim_qa":
+            return answer
+        items = json.loads(request.user.split("Claims: ", 1)[1].splitlines()[0])
+        rival = {item["id"] for item in items if "rival" in json.dumps(item).lower()}
+        assert rival, "the QA request should include the rival duo claim"
+        for verdict in answer.verdicts:
+            if verdict.id in rival:
+                verdict.verdict = "UNSUPPORTED"
+                verdict.reason = "No cited message shows any rivalry."
+        return answer
+
+    with TestClient(
+        create_app(make_settings(), ai_provider=FakeProvider(rejecting_rival))
+    ) as client:
+        chat_id = upload(client).json()["id"]
+        map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True})
+        assert wait_for_job(client, map_job.json()["job"]["id"])["status"] == "succeeded"
+        group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+        assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+        started = client.post(
+            f"/api/chats/{chat_id}/universe",
+            json={"config": {"kind": "anime", "tone": "balanced", "custom_name": ""}},
+        )
+        assert wait_for_job(client, started.json()["job"]["id"])["status"] == "succeeded"
+        data = client.get(f"/api/chats/{chat_id}/universe", params={"kind": "anime"}).json()
+        kinds = [item["kind"] for item in data["result"]["data"]["compatibility"]]
+        assert "rival_duo" not in kinds
+        assert len(kinds) == 4
+        assert len(data["result"]["data"]["cast"]) == 3

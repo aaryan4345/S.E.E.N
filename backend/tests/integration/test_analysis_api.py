@@ -12,7 +12,9 @@ from sqlalchemy import func, select
 
 from app.ai.errors import AIError, AIErrorCategory
 from app.ai.types import StructuredRequest
-from app.db.models import Artifact, Job
+from app.api.routes import analysis as analysis_routes
+from app.api.routes import chats as chats_routes
+from app.db.models import Artifact, ChatAnalyticsRow, Job
 from app.jobs.runner import JobRunner
 from app.main import create_app
 from app.pipeline.intelligence_schema import ConversationIntelligence
@@ -112,6 +114,27 @@ def test_stats_are_computed_and_cached(client: TestClient) -> None:
     assert {p["id"] for p in body["participants"]} == {p["id"] for p in detail["participants"]}
     assert sum(body["by_hour"]) == body["totals"]["participant_messages"]
     assert client.get(f"/api/chats/{chat_id}/stats").json() == body  # served from cache
+
+
+def test_upload_precomputes_stats(client: TestClient) -> None:
+    chat_id = upload(client, "android_24h_dmy_group.txt").json()["id"]
+    with client.app.state.db.session_factory() as session:  # type: ignore[attr-defined]
+        assert session.get(ChatAnalyticsRow, chat_id) is not None
+
+
+def test_large_chat_stats_are_computed_in_the_background(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(analysis_routes, "INLINE_STATS_MAX_MESSAGES", 0)
+    monkeypatch.setattr(chats_routes, "precompute_analytics", lambda *_: None)  # skip upload's
+    chat_id = upload(client, "android_24h_dmy_group.txt").json()["id"]
+    pending = client.get(f"/api/chats/{chat_id}/stats")
+    assert pending.status_code == 202
+    assert pending.json()["status"] == "computing"
+    # The background task runs once the 202 is sent; the next poll gets the result.
+    ready = client.get(f"/api/chats/{chat_id}/stats")
+    assert ready.status_code == 200
+    assert ready.json()["totals"]["participant_messages"] > 0
 
 
 # --- stage 1 ------------------------------------------------------------------------------

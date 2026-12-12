@@ -25,6 +25,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, log_fields
 from app.core.middleware import RequestContextMiddleware
+from app.core.rate_limit import RateLimitConfig, RateLimitMiddleware
 from app.db.migrate import upgrade_to_head
 from app.db.session import Database
 from app.jobs.runner import JobRunner
@@ -122,6 +123,19 @@ def create_app(
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type", "X-Request-ID", "X-File-Name"],
     )
+    if settings.rate_limit_enabled:
+        # Added before RequestContextMiddleware so it runs inside it (429s carry a request ID).
+        app.add_middleware(
+            RateLimitMiddleware,
+            config=RateLimitConfig(
+                uploads_per_hour=settings.rate_limit_uploads_per_hour,
+                ai_requests_per_hour=settings.rate_limit_ai_per_hour,
+                requests_per_minute=settings.rate_limit_requests_per_minute,
+                ip_multiplier=settings.rate_limit_ip_multiplier,
+                trusted_proxy_hops=settings.trusted_proxy_hops,
+                cookie_name=settings.session_cookie_name,
+            ),
+        )
     app.add_middleware(RequestContextMiddleware)
     app.include_router(system.router, prefix="/api")
     app.include_router(chats.router, prefix="/api")

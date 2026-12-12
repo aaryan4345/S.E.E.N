@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, Request, Response, status
+from fastapi.responses import JSONResponse
 
 from app.analytics.models import ChatAnalytics
 from app.api.deps import CurrentSession, DbDep
@@ -16,7 +17,12 @@ from app.services.analysis import (
     job_out,
     start_intelligence,
 )
-from app.services.analytics import get_or_compute_analytics
+from app.services.analytics import (
+    cached_analytics,
+    get_or_compute_analytics,
+    is_computing,
+    precompute_analytics,
+)
 from app.services.chats import get_owned_chat
 
 router = APIRouter(tags=["analysis"])
@@ -30,9 +36,34 @@ def _ai_available(request: Request) -> bool:
     return request.app.state.ai_provider is not None
 
 
-@router.get("/chats/{chat_id}/stats", response_model=ChatAnalytics)
-def chat_stats(chat_id: str, current: CurrentSession, db: DbDep) -> ChatAnalytics:
-    return get_or_compute_analytics(db, get_owned_chat(db, current, chat_id))
+# Chats up to this size are measured inline (well under a second); larger ones in the background.
+INLINE_STATS_MAX_MESSAGES = 20_000
+
+
+@router.get(
+    "/chats/{chat_id}/stats",
+    response_model=ChatAnalytics,
+    responses={202: {"description": "Statistics are still being computed; poll again."}},
+)
+def chat_stats(
+    chat_id: str,
+    request: Request,
+    background: BackgroundTasks,
+    current: CurrentSession,
+    db: DbDep,
+) -> ChatAnalytics | JSONResponse:
+    chat = get_owned_chat(db, current, chat_id)
+    cached = cached_analytics(db, chat)
+    if cached is not None:
+        return cached
+    if chat.message_count <= INLINE_STATS_MAX_MESSAGES and not is_computing(chat.id):
+        return get_or_compute_analytics(db, chat)
+    if not is_computing(chat.id):
+        background.add_task(precompute_analytics, request.app.state.db, chat.id)
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content={"status": "computing", "message_count": chat.message_count},
+    )
 
 
 @router.get("/chats/{chat_id}/intelligence", response_model=IntelligenceState)
