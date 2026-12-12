@@ -1,6 +1,18 @@
 # AI Pipeline
 
-Status: **design (Phase 0).** Implementation begins in Phase 3 (provider) and Phase 4+ (stages).
+Status: **provider layer implemented and verified live (Phase 3)**; stages begin in Phase 4.
+
+### Implemented (Phase 3)
+- `app/ai/gemini.py` `GeminiProvider.generate_structured(StructuredRequest) -> StructuredResult`
+  (embeddings/images are added in the phases that need them). Error categories:
+  `not_configured, auth, rate_limited, quota_exhausted, timeout, network, server, safety_blocked,
+  invalid_output, model_unavailable, bad_request`; retryable = rate_limited/timeout/network/server.
+- Validation order per reply: blocked/truncated check → Pydantic → English check (skips
+  `Verbatim` fields) → `extra_checks` (e.g. citations). Any problem → one repair turn → else
+  `invalid_output`.
+- Defaults (free tier, verified live): text `gemini-3.5-flash`, fast `gemini-3.5-flash-lite`,
+  image `gemini-3.1-flash-image` (Phase 8 to verify generation), embed `gemini-embedding-001`,
+  API version `v1beta`. Pro models have no free-tier quota.
 
 ## 1. Provider layer
 

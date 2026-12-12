@@ -58,13 +58,18 @@ frontend); Phase 11 polishes and completes it.
   direction marks; captioned media). Deviations: raw-body upload instead of multipart (no temp files);
   FTS5 table deferred to Phase 10 (tokenizer choice depends on Hindi/Hinglish retrieval testing).
 
-## Phase 3 — Gemini integration — NOT STARTED (needs Gemini API key: USER)
+## Phase 3 — Gemini integration — COMPLETED (2026-12-12)
 - **Tasks:** `LLMProvider` protocol; `GeminiProvider` (async, structured output, Pydantic
   re-validation, repair retry, timeouts, backoff on 429/5xx, error categories); `ai_calls`
   telemetry + cost table; prompt registry with shared safety/English/untrusted-data preamble;
   model discovery via `models.list` to confirm model IDs; English-only checker.
 - **Acceptance:** unit tests with test-only fake provider; **live** structured test against real
   Gemini passes; health shows `ai_configured: true`; no key in logs/responses (grep check).
+- **Result:** `app/ai/` (provider, errors, retries, English check, citation checks, serialiser,
+  pricing, `check` CLI), `app/prompts/` (registry, preamble v1, `smoke_summary_v1`, release lock),
+  `ai_calls` (migration `0003`). 105 offline tests + 5 live tests pass (text + fast models,
+  injection reported not obeyed, telemetry persisted, bad key → auth). Key absent from logs, DB,
+  responses, repo and frontend build. Model IDs chosen from live probes (see memory.md).
 
 ## Phase 4 — Conversation intelligence + analytics — NOT STARTED
 - **Tasks:** deterministic analytics (per-participant counts, daily/monthly, hour-of-day, response

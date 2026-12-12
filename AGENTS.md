@@ -66,6 +66,11 @@ affected `docs/*`, and record unresolved issues.
 - Backend dev: `cd backend && .venv/bin/uvicorn app.main:create_app --factory --reload --port 8000`
 - Backend checks: `.venv/bin/pytest`, `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .`,
   `.venv/bin/mypy` (all from `backend/`)
+- Live Gemini tests (uses free-tier quota): `cd backend && .venv/bin/pytest -m live -s`
+- Check key + configured models without printing the key: `.venv/bin/python -m app.ai.check
+  [--smoke]`
+- Prompts: never edit a pinned file; add `<name>_v<N+1>.md`, add its hash to
+  `app/prompts/RELEASED.json`, bump `ACTIVE` in `app/prompts/registry.py`.
 - New migration: `cd backend && .venv/bin/alembic revision --autogenerate -m "..."` then review
   and rename to the next `000N_` revision id. Migrations run on startup when `AUTO_MIGRATE=true`.
 - Frontend: `cd frontend && npm install`, `npm run dev`, `npm test`, `npm run lint`,

@@ -9,7 +9,7 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import BaseModel, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -21,6 +21,16 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
     PRODUCTION = "production"
+
+
+class GeminiTier(StrEnum):
+    FREE = "free"
+    PAID = "paid"
+
+
+class ModelPrice(BaseModel):
+    input_per_million: float = Field(ge=0)
+    output_per_million: float = Field(ge=0)
 
 
 class ConfigurationError(RuntimeError):
@@ -48,6 +58,30 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr | None = None
+    gemini_tier: GeminiTier = Field(
+        default=GeminiTier.FREE,
+        description="Billing tier of the key. On the free tier Google may use content to improve "
+        "its products, and calls cost nothing (cost estimates are recorded as 0).",
+    )
+    # Model IDs were confirmed against the live models.list + a test call on 2026-12-12
+    # (free tier: Pro models have no quota; 2.5 models are closed to new keys).
+    gemini_api_version: str = "v1beta"
+    gemini_text_model: str = "gemini-3.5-flash"
+    gemini_fast_model: str = "gemini-3.5-flash-lite"
+    gemini_image_model: str = "gemini-3.1-flash-image"
+    gemini_embed_model: str = "gemini-embedding-001"
+    gemini_pricing_json: dict[str, ModelPrice] = Field(
+        default_factory=dict,
+        description="Paid-tier USD prices per 1M tokens by model ID. Without an entry the cost "
+        "estimate is left empty rather than guessed.",
+    )
+    ai_request_timeout_s: float = Field(default=180.0, gt=0, le=900)
+    ai_max_attempts: int = Field(default=4, ge=1, le=8)
+    ai_max_retry_wait_s: float = Field(
+        default=90.0,
+        ge=1,
+        description="Longest server-suggested wait we honour; longer ones fail as quota exhausted.",
+    )
 
     session_cookie_name: str = "cu_session"
     session_cookie_secure: bool | None = Field(

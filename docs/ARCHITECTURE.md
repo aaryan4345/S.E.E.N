@@ -3,6 +3,13 @@
 Status: foundation **implemented in Phase 1** (config, logging, errors, DB + migrations, sessions,
 health, frontend shell + proxy). Everything else is design. Update when implementation diverges.
 
+### Implemented AI provider notes (Phase 3)
+- `app/ai/` is the only code that talks to Gemini. Pipeline code depends on the `LLMProvider`
+  protocol (`app/ai/provider.py`); tests inject a labelled fake client (`tests/doubles/`).
+- `app/prompts/` holds versioned prompt files + registry; `app/services/ai_telemetry.py` writes
+  `ai_calls` rows from the provider's recorder callback (via `asyncio.to_thread`).
+- The provider is not yet wired into request handling; Phase 4's job runner will own it.
+
 ### Implemented parsing + upload notes (Phase 2)
 - `app/parsing/` is pure (no I/O): `decoding` → `parser` (uses `patterns`, `dates`) → `ParsedChat`
   dataclasses. Persistence in `app/services/chats.py`; routes in `app/api/routes/chats.py`.

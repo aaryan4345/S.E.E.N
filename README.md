@@ -4,9 +4,9 @@ Upload an exported WhatsApp conversation and discover the personalities behind t
 see your whole friend group reimagined as an anime, sitcom, fantasy kingdom, superhero universe or
 horror movie.
 
-> **Development status:** Phase 2 of 12 complete. You can upload a WhatsApp export and inspect the
-> participants and messages read from it. **No AI analysis exists yet** (from Phase 3). Progress:
-> [`plan.md`](plan.md).
+> **Development status:** Phase 3 of 12 complete. You can upload a WhatsApp export and inspect the
+> participants and messages read from it. The Gemini integration is built and verified, but **no
+> AI analysis of your chats exists yet** (from Phase 4). Progress: [`plan.md`](plan.md).
 
 ## Planned features
 - **People** — evidence-backed personality profiles, behavioural patterns, fictional character
@@ -44,6 +44,9 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
 Put your Gemini key in `backend/.env` as `GEMINI_API_KEY=...`. It is only ever read by the backend.
+Check it (the key is never printed) with `cd backend && .venv/bin/python -m app.ai.check --smoke`.
+On Google's free tier, Pro models have no quota and Google may use submitted content to improve its
+products; set `GEMINI_TIER` accordingly.
 The SQLite database is created automatically in `data/` (gitignored) on first start.
 
 ## Running in development

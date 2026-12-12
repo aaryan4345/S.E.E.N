@@ -9,6 +9,7 @@ from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -93,3 +94,28 @@ class Message(Base):
     kind: Mapped[str] = mapped_column(String(16))
     text: Mapped[str] = mapped_column(Text)
     is_edited: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class AICall(Base):
+    """Telemetry for one provider call. Deliberately has no prompt or response text columns."""
+
+    __tablename__ = "ai_calls"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # FK to jobs is added with the jobs table (Phase 4).
+    job_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    task: Mapped[str] = mapped_column(String(60))
+    model_id: Mapped[str] = mapped_column(String(80))
+    prompt_name: Mapped[str] = mapped_column(String(60))
+    prompt_version: Mapped[int] = mapped_column(Integer)
+    attempt: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16))
+    error_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    thinking_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    cost_estimate_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )

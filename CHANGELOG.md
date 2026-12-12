@@ -2,6 +2,20 @@
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
+## 2026-12-12 — Phase 3: Gemini integration
+- `app/ai/`: `LLMProvider` protocol and `GeminiProvider` (official `google-genai` 3.9.0, async,
+  JSON-schema structured output, Pydantic re-validation, one repair turn, English-only check,
+  citation checks hook, retries with backoff + jitter honouring Google's retry delay, error
+  categories incl. free-tier quota detection, timeouts). Chat data serialised as escaped JSON lines
+  inside `<chat_data>`.
+- Prompt registry (`app/prompts/`): shared preamble v1 (untrusted data, English, evidence, content
+  rules) and `smoke_summary_v1`; released files pinned by SHA-256 and enforced by a test.
+- `ai_calls` telemetry table (migration `0003`): counts, latency, status, category, cost (0 on free
+  tier; unknown paid prices stay empty). No prompt or response text stored or logged.
+- Settings for tier, API version, model IDs (chosen from live probes), timeouts, retries, prices.
+- `python -m app.ai.check [--smoke]` verifies the key and configured models without printing it.
+- Tests: 39 new offline tests with a labelled fake client; 5 live tests (`pytest -m live`).
+
 ## 2026-12-12 — Phase 2: WhatsApp parser and upload
 - Parser (`backend/app/parsing/`, version `whatsapp_txt_v1`): Android and iOS headers; 12h/24h with
   `am`/`a.m.`/U+202F variants; `/ . -` separators; 2/4-digit years; ISO dates; whole-file DMY/MDY

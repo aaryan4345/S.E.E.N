@@ -1,10 +1,14 @@
 # Testing Strategy
 
-Status: tooling **installed and running (Phase 1)**: pytest 9.2 + httpx TestClient, Ruff 0.17,
+Status: tooling **installed and running (Phases 1–3)**: pytest 9.2 + httpx TestClient, Ruff 0.17,
 mypy 2.4 (strict), Vitest 5.1 + Testing Library + jsdom, ESLint 10 (next config), tsc.
 Backend tests use an isolated temp SQLite DB per test and never read `backend/.env`.
 Phase 1 results: backend 15 passed; frontend 3 passed.
 Phase 2 results: backend 66 passed (36 parser, 14 chat API, 16 system/config); frontend 11 passed.
+Phase 3 results: backend 105 passed offline (20 provider with a labelled fake client, 19 support:
+language, serialiser, registry lock, pricing, telemetry); live `pytest -m live`: 5 passed against
+real Gemini (free tier). Live tests are deselected by default (`addopts -m 'not live'`) to save
+quota; if no key is configured they skip and must be reported as NOT RUN.
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).
 

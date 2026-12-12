@@ -18,7 +18,7 @@ SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except th
 | `analytics` | `chat_id` PK, `version`, `data` JSON | Deterministic statistics snapshot. |
 | `artifacts` | `id` UUID PK, `chat_id` FK, `kind`, `subject` (`chat`, `p3`, `p1:p4`, universe key), `prompt_version`, `schema_version`, `model_id`, `config_hash`, `data` JSON, `qa` JSON, `status`, `created_at` | Unique cache key over (`chat_id`,`kind`,`subject`,`prompt_version`,`schema_version`,`model_id`,`config_hash`) for the current artifact; regenerations keep history via `superseded_by`. |
 | `jobs` | `id` UUID PK, `chat_id` FK, `kind`, `params` JSON, `status` (`queued`/`running`/`succeeded`/`failed`/`cancelled`), `progress_done`, `progress_total`, `step_label`, `error_category`, `error_message_safe`, timestamps | Progress is written by real pipeline steps. |
-| `ai_calls` | `id`, `job_id` FK nullable, `task`, `model_id`, `prompt_version`, `input_tokens`, `output_tokens`, `latency_ms`, `status`, `error_category`, `cost_estimate_usd`, `created_at` | No prompt/response content. |
+| `ai_calls` | **Implemented (`0003`).** `id`, `job_id` (nullable; FK added with `jobs` in Phase 4), `task`, `model_id`, `prompt_name`, `prompt_version`, `attempt`, `status` (ok/error/invalid), `error_category`, `input_tokens`, `output_tokens`, `thinking_tokens`, `latency_ms`, `cost_estimate_usd` (0 on free tier, NULL if price unknown), `created_at` | One row per HTTP attempt. No prompt/response content. |
 | `images` | `id` UUID PK, `chat_id` FK, `artifact_id` FK, `kind`, `storage_key`, `spec_hash`, `status`, `created_at` | File lives under `data/images/`. |
 
 All child tables `ON DELETE CASCADE` from `chats`; deleting a session cascades to its chats.

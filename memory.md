@@ -1,14 +1,14 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, end of Phase 2._
+_Last updated: 2026-12-12, end of Phase 3._
 
 ## Current state
-- **Phases 0–2 COMPLETED.** Next: **Phase 3 — Gemini integration** (awaiting owner's `continue`;
-  live verification needs the owner's `GEMINI_API_KEY` in `backend/.env`).
+- **Phases 0–3 COMPLETED.** Next: **Phase 4 — Conversation intelligence + analytics** (awaiting
+  owner's `continue`).
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with participants, parse report, message browser, delete / delete-all; retention
-  sweeper. **No AI analysis yet.**
+  sweeper. AI provider layer works live (Phase 3) but **no AI analysis of user chats yet**.
 - Gemini key in `backend/.env` (2026-12-12): accepted by `models.list` (70 models, incl.
   gemini-2.5-*, gemini-3.x flash/pro previews, gemini-*-latest aliases, image models
   gemini-2.5-flash-image / gemini-3.x-*-image, gemini-embedding-001/2). Key is 53 chars, not `AIza…`
@@ -38,6 +38,24 @@ _Last updated: 2026-12-12, end of Phase 2._
   (`PermissionError`). The frontend config works. Workaround: run uvicorn from the agent's Bash
   tool (background). Optional owner fix in `docs/EXTERNAL_DEPENDENCIES.md`.
 - `GEMINI_API_KEY` not configured yet.
+
+## Gemini facts (verified live 2026-12-12, free tier)
+- SDK `google-genai==3.9.0` (uses the `httpx2` fork internally). SDK default API version is `v1`,
+  where preview/alias models 404 → we set `GEMINI_API_VERSION=v1beta`.
+- Probed with tiny calls: `gemini-3.5-flash` OK ~2 s (served as `gemini-3.6-flash`; default TEXT),
+  `gemini-3.5-flash-lite` OK ~1.5 s (default FAST), `gemini-3.8-flash` OK but ~30 s per call,
+  `gemini-flash-latest` → 3.8-flash. **Pro models (`gemini-pro-latest`, `gemini-3.1-pro-preview`):
+  429 with limit 0 on free tier.** `gemini-2.5-*`: 404 "no longer available to new users".
+- Smoke call cost: ~1000 input tokens; text model ~1000 thinking tokens and ~12 s; lite 0 thinking.
+- 429 body: `QuotaFailure.violations[].quotaId` (…PerMinute… / …PerDay…) + `RetryInfo.retryDelay`
+  ("7s"). Daily or > `AI_MAX_RETRY_WAIT_S` → `quota_exhausted` (no retry). Bad key → 400
+  INVALID_ARGUMENT reason `API_KEY_INVALID` → `auth`.
+- `response_json_schema` accepts Pydantic `model_json_schema()` incl. `additionalProperties:false`.
+- Provider owns retries (SDK default never retries API errors). Repair = one extra turn with field
+  paths + messages only (`include_input=False`). `StructuredRequest.extra_checks` feeds the same
+  repair (used for citation validation). `Verbatim` (Annotated marker) exempts quote/name fields
+  from the English check.
+- Live tests: `pytest -m live` (deselected by default to save free quota).
 
 ## Pinned versions (Phase 1)
 Backend: fastapi 0.168.0, starlette 1.10.0, uvicorn 0.56.0, pydantic 2.14.4, pydantic-settings
@@ -99,15 +117,17 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Commands
 See `AGENTS.md` → Commands (all verified in Phase 1).
 
-## Exact next steps (Phase 3)
-0. If the owner has added a real export to `private_samples/`, parse it first (script or UI) and
-   fix any parser gaps — never commit it or print its contents in logs/reports.
-1. Check `backend/.env` for `GEMINI_API_KEY` presence (never print it). If absent → follow the
-   "Action Required" protocol; build + unit-test the provider anyway, mark live tests NOT RUN.
-2. Add `google-genai` (pin; cp315 wheel was OK in Phase 0), `app/ai/` provider protocol +
-   `GeminiProvider` (async, structured JSON via response_schema, Pydantic re-validation, one repair
-   retry, timeouts, backoff on 429/5xx, error categories), `ai_calls` table (migration `0003`),
-   cost table, prompt registry `app/prompts/` with shared safety/English/untrusted-data preamble,
-   model discovery via `models.list` → set `GEMINI_*_MODEL` defaults from what's actually listed.
-3. English-only checker (Devanagari detection + QA hook). Test-only fake provider in `tests/`.
-4. Live test (`-m live`) for a small structured call on a synthetic fixture.
+## Exact next steps (Phase 4)
+1. Deterministic analytics module (pure functions over stored messages): per-participant counts,
+   daily/monthly, hour-of-day, response gaps, emoji, recurring phrases, sessions/periods. Exact tests.
+2. Jobs table + in-process persistent job runner (resume/mark-failed on restart), real progress,
+   rate-limited state; add `ai_calls.job_id` FK.
+3. Chunker (token-estimated, overlap, prefer silence boundaries) + stage-1 prompt v1 + Pydantic
+   schema with message IDs; merge step; citation validation via `extra_checks`; artifact cache keyed
+   by (chat, stage, prompt version, schema version, model, config hash).
+4. **Before the first AI call on user data:** add an explicit "Analyse with AI" consent step whose
+   copy says messages are sent to Google Gemini and, on the free tier, may be used by Google to
+   improve its products. (Upload consent alone is not enough.)
+5. Free-tier budget: estimate calls per chat; prefer the fast model for extraction where quality
+   holds; measure on the owner's real sample (aggregate output only).
+6. Frontend: stats view + analysis progress (real job states, including rate-limited/retrying).
