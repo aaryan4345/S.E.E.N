@@ -323,3 +323,18 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   creates an account and domain, saves the token file, then `stop`/`start` (the script switches to
   named mode).
 
+## Speed checkpoint (2026-12-12)
+- Page loads are fine (server under 13 ms; through Cloudflare 0.15–0.9 s). The browser pane, when
+  hidden, throttles timers, so a page there can look stuck for about 10 s: measure with headless
+  Playwright instead. Locally over HTTP/1.1, pages that prefetch many tabs wait about 0.3 s
+  (connection limit); visitors get HTTP/2 via Cloudflare.
+- The real slowness was Gemini: production used the default `gemini-3.5-flash`, which on the
+  free tier ran into 180 s timeouts, 5xx errors and `quota_exhausted`. The deploy script now
+  defaults to `gemini-3.1-flash-lite` (unless `.env` sets models). Cache keys include the model,
+  so profiles made with 3.5-flash are hidden after the switch.
+- The profile job runs `_matches` and `_roasts` concurrently via `_together()` (TaskGroup, unwraps
+  the ExceptionGroup so the JobError/AIError category survives).
+- Possible next speed-ups, not done: edge caching of `/_next/static` (needs a named tunnel and
+  domain; quick tunnels return `cf-cache-status: DYNAMIC`); fewer invalid first answers from
+  flash-lite (prompt or schema tuning, as new prompt versions).
+

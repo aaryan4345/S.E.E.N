@@ -28,7 +28,12 @@ visitor ──HTTPS──▶ Cloudflare edge ──tunnel──▶ cloudflared �
 Everything runs from `deploy/mac/chat-universe.sh` (`build`, `start`, `stop`, `status`):
 
 - Production settings: `APP_ENV=production` (secure cookies, API docs off, key required), one
-  backend worker, `TRUSTED_PROXY_HOPS=1`. The Gemini key still comes from `backend/.env`.
+  backend worker, `TRUSTED_PROXY_HOPS=1`, and `gemini-3.1-flash-lite` for text unless
+  `backend/.env` sets `GEMINI_TEXT_MODEL` / `GEMINI_FAST_MODEL` (on the free tier
+  `gemini-3.5-flash` took 10–180 s per call and ran out of daily quota). The Gemini key still
+  comes from `backend/.env`.
+- `restart` restarts backend and frontend but keeps the tunnel, so a quick tunnel's address
+  stays the same; `stop` + `start` gives a quick tunnel a new address.
 - Data, logs, pid files, the tunnel token and the `cloudflared` binary live in
   `~/.chat-universe/` (mode 700), separate from the development database in `data/`.
 - Both servers listen on 127.0.0.1 only. `caffeinate -i` prevents idle sleep while the backend

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-12 — Speed
+- Production on this Mac now defaults to `gemini-3.1-flash-lite` (unless a model is set in
+  `backend/.env`). On the free tier `gemini-3.5-flash` took 10–180 s per call, with timeouts,
+  server errors and an exhausted daily quota; flash-lite answers in 1–9 s. Conversation map
+  63 s → 9–13 s; a profile went from minutes to about 28 s. Trade-off: flash-lite more often
+  fails validation on the first try (an automatic retry adds about 7 s), and analyses cached
+  under the old model aren't shown after the switch (cache keys include the model).
+- A profile's character matches and roasts now run concurrently (about 3–6 s saved). If one
+  fails, the other is cancelled and the job reports the original error category.
+- `deploy/mac/chat-universe.sh restart` restarts the app without restarting the tunnel, so a
+  quick tunnel keeps its address.
+- Measured page loads through Cloudflare: first visit 0.5–0.9 s, repeat visits 0.15–0.23 s;
+  the server renders chat pages in under 13 ms.
+
 ## 2026-12-12 — Phase 12: Integration, security and production readiness
 - Rate limiting: in-memory sliding windows per session and per IP for uploads (20/h) and AI
   requests (60/h), plus a per-IP request flood limit. Over the limit returns 429 with

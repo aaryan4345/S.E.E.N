@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from collections.abc import Callable, Iterator
@@ -13,6 +14,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from app.ai.errors import AIError, AIErrorCategory
 from app.ai.types import StructuredRequest
 from app.db.models import Artifact
 from app.main import create_app
@@ -252,14 +254,12 @@ def test_full_profile_with_evidence_qa_and_python_numbers(setup) -> None:  # typ
     build_map(client, chat_id)
     job = run_profile(client, chat_id)
     assert job["status"] == "succeeded", job
-    assert provider.tasks()[1:] == [
-        "behaviour_part",
-        "qa_observations",
-        "personality",
-        "character_match",
-        "roasts",
-        "qa_roasts",
-    ]
+    tasks = provider.tasks()[1:]
+    # Observations, their check and the profile run in order; matches and roasts then run
+    # concurrently, so only the roasts' own check is ordered after them.
+    assert tasks[:3] == ["behaviour_part", "qa_observations", "personality"]
+    assert sorted(tasks[3:]) == ["character_match", "qa_roasts", "roasts"]
+    assert tasks.index("qa_roasts") > tasks.index("roasts")
     state = client.get(f"/api/chats/{chat_id}/people/p1").json()
     assert state["status"] == "ready"
     # QA dropped the unsupported observation; evidence is the real stored messages.
@@ -353,3 +353,48 @@ def test_profiles_are_private_to_the_owner(setup, make_settings) -> None:  # typ
     other = TestClient(client.app)
     assert other.get(f"/api/chats/{chat_id}/people").status_code == 404
     assert other.post(f"/api/chats/{chat_id}/people/p1/profile", json={}).status_code == 404
+
+
+class _SlowProvider(FakeProvider):
+    """TEST DOUBLE: delays the matches and roasts calls and records how many overlap."""
+
+    def __init__(self, responder: Any) -> None:
+        super().__init__(responder)
+        self.in_flight = 0
+        self.max_in_flight = 0
+
+    async def generate_structured(self, request: StructuredRequest[Any]) -> Any:  # type: ignore[override]
+        if request.task not in ("character_match", "roasts"):
+            return await super().generate_structured(request)
+        self.in_flight += 1
+        self.max_in_flight = max(self.max_in_flight, self.in_flight)
+        try:
+            await asyncio.sleep(0.2)
+            return await super().generate_structured(request)
+        finally:
+            self.in_flight -= 1
+
+
+def test_matches_and_roasts_run_concurrently(make_settings, script) -> None:  # type: ignore[no-untyped-def]
+    provider = _SlowProvider(lambda r: script.roasts_step(r) if r.task == "roasts" else script(r))
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        chat_id = upload(client, data=group_chat(), filename="group.txt").json()["id"]
+        build_map(client, chat_id)
+        assert run_profile(client, chat_id)["status"] == "succeeded"
+        state = client.get(f"/api/chats/{chat_id}/people/p1").json()
+    assert provider.max_in_flight == 2
+    assert state["matches"] and state["roasts"]["items"]
+
+
+def test_a_failing_parallel_step_fails_the_job_with_its_own_category(make_settings, script) -> None:  # type: ignore[no-untyped-def]
+    def answer(request: StructuredRequest[Any]) -> Any:
+        if request.task == "character_match":
+            return AIError(AIErrorCategory.QUOTA_EXHAUSTED)
+        return script.roasts_step(request) if request.task == "roasts" else script(request)
+
+    with TestClient(create_app(make_settings(), ai_provider=FakeProvider(answer))) as client:
+        chat_id = upload(client, data=group_chat(), filename="group.txt").json()["id"]
+        build_map(client, chat_id)
+        job = run_profile(client, chat_id)
+    assert job["status"] == "failed"
+    assert job["error_category"] == "quota_exhausted"

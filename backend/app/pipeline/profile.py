@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass
 from typing import Any
 
@@ -196,10 +196,12 @@ class ProfileStage:
         observations = await self._observations(ctx, inputs, pid, on_retry)
         await ctx.progress(3, 6, "Writing the personality profile")
         profile = await self._profile(ctx, inputs, pid, config, observations, on_retry)
-        await ctx.progress(4, 6, "Finding fictional matches")
-        await self._matches(ctx, inputs, pid, config, observations, profile, on_retry)
-        await ctx.progress(5, 6, "Writing the roasts")
-        roasts_id = await self._roasts(ctx, inputs, pid, config, observations, profile, 0, on_retry)
+        # Matches and roasts both build on the profile, not on each other: run them together.
+        await ctx.progress(4, 6, "Finding fictional matches and writing the roasts")
+        _, roasts_id = await _together(
+            self._matches(ctx, inputs, pid, config, observations, profile, on_retry),
+            self._roasts(ctx, inputs, pid, config, observations, profile, 0, on_retry),
+        )
         await ctx.progress(6, 6, "Done")
         return roasts_id
 
@@ -657,6 +659,23 @@ def insufficient_message(name: str) -> str:
         f"{name} has fewer than {MIN_TEXT_MESSAGES} text messages in this chat, which isn't "
         "enough to describe their behaviour honestly."
     )
+
+
+async def _together[A, B](
+    first: Coroutine[Any, Any, A], second: Coroutine[Any, Any, B]
+) -> tuple[A, B]:
+    """Run two steps concurrently. If one fails the other is cancelled, and the original error
+    (not an ``ExceptionGroup``) reaches the job runner so its category and message survive."""
+    try:
+        async with asyncio.TaskGroup() as group:
+            a = group.create_task(first)
+            b = group.create_task(second)
+    except BaseExceptionGroup as errors:
+        leaf: BaseException = errors
+        while isinstance(leaf, BaseExceptionGroup):
+            leaf = leaf.exceptions[0]
+        raise leaf from None
+    return a.result(), b.result()
 
 
 def _retry_labeller(ctx: JobContext) -> OnRetry:

@@ -4,6 +4,7 @@
 #   deploy/mac/chat-universe.sh build    # build the frontend for production
 #   deploy/mac/chat-universe.sh start    # start backend, frontend and tunnel
 #   deploy/mac/chat-universe.sh stop     # stop all three
+#   deploy/mac/chat-universe.sh restart  # restart backend and frontend, keep the tunnel
 #   deploy/mac/chat-universe.sh status   # show what is running and the health check
 #
 # Everything listens on 127.0.0.1 only; the tunnel is the only way in. The Gemini key stays in
@@ -74,6 +75,14 @@ start_backend() {
     # cloudflared -> Next.js -> backend: Cloudflare's edge appends the visitor's IP to
     # X-Forwarded-For, which is the right-most entry when it reaches the backend.
     export TRUSTED_PROXY_HOPS="${TRUSTED_PROXY_HOPS:-1}"
+    # Speed: on the free tier gemini-3.5-flash took 10-180 s per call (timeouts, server errors,
+    # daily quota exhausted); gemini-3.1-flash-lite answered in 1-9 s and passed the full live
+    # journey. A model set in backend/.env (or the environment) still wins.
+    for var in GEMINI_TEXT_MODEL GEMINI_FAST_MODEL; do
+      if [[ -z "${!var:-}" ]] && ! grep -qE "^${var}=" "$REPO/backend/.env" 2>/dev/null; then
+        export "$var=gemini-3.1-flash-lite"
+      fi
+    done
     nohup "$py" -m uvicorn app.main:create_app --factory --host 127.0.0.1 \
       --port "$BACKEND_PORT" --workers 1 --no-server-header >>"$LOG_DIR/backend.log" 2>&1 &
     echo $! >"$RUN_DIR/backend.pid"
@@ -152,6 +161,8 @@ case "${1:-}" in
   build) build ;;
   start) start_backend; start_frontend; start_tunnel; keep_awake ;;
   stop) stop_one tunnel; stop_one frontend; stop_one caffeinate; stop_one backend ;;
+  # Restart the app but keep the tunnel (a quick tunnel gets a new address when it restarts).
+  restart) stop_one frontend; stop_one caffeinate; stop_one backend; start_backend; start_frontend; start_tunnel; keep_awake ;;
   status) status ;;
-  *) echo "usage: $0 build|start|stop|status" >&2; exit 2 ;;
+  *) echo "usage: $0 build|start|stop|restart|status" >&2; exit 2 ;;
 esac
