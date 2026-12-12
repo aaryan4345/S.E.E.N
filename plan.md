@@ -97,7 +97,7 @@ frontend); Phase 11 polishes and completes it.
 - **Acceptance:** live run produces validated profile with every claim traceable to real message
   IDs; changing roast level reruns only roasts; safety filter tests.
 
-## Phase 6 — Group analysis — IN PROGRESS
+## Phase 6 — Group analysis — COMPLETED (2026-12-12)
 - **Tasks:** group profile, roles, collective humour, interaction stats (reply adjacency), awards
   with evidence, pair analysis on request; frontend group dashboard.
 - **Acceptance:** live run validated; awards cite evidence; no hierarchy/romance language (QA +
@@ -110,16 +110,25 @@ frontend); Phase 11 polishes and completes it.
 - **Live result:** the synthetic-chat group/pair test passed with
   `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` (1 passed in 15.48s); group and pair citations were
   validated. An earlier attempt using Gemini 3.6 Flash hit HTTP 429 at pair analysis.
-- **Remaining to complete:** owner review of the Phase 6 report. Keep Phase 7 unstarted until the
-  owner reviews and types `continue`.
+- **Result:** offline checks and the live synthetic group/pair test passed; owner directed the start
+  of Phase 7.
 
-## Phase 7 — Fictional Universe Engine — NOT STARTED
+## Phase 7 — Fictional Universe Engine — COMPLETED (2026-12-12)
 - **Tasks:** universe/tone selection incl. custom; comparative cast assignment in one call;
   character profiles (role, archetype, power, weakness, arc, move, catchphrase, explanation,
   evidence); series title/tagline/genre; storyline + episodes + finale + post-credits;
   compatibility; frontend universe picker, cast view, story view.
 - **Acceptance:** live run for ≥ 2 universes on the same chat reuses stages 1–4 (verified via
   `ai_calls`); fiction never claims real events; assignments consistent.
+- **Implemented:** genre and tone selection (including named custom settings), comparative cast,
+  series setup, fictional season arc, episodes, finale, post-credit scene and five required
+  compatibility groupings. Generation requires the existing map and group report, reuses cached
+  verified observations when available, validates assignments and evidence IDs, performs separate
+  evidence QA, caches by configuration, and returns DB-re-read citations. Added background job/API
+  plus the Universe dashboard with progress, retry and evidence display.
+- **Verification:** backend 163 passed / 9 live deselected; Ruff, format and strict mypy pass.
+  Gemini live test passed for Anime and Sitcom on one synthetic group; `ai_calls` confirmed no
+  stage 1 or group work reran. Frontend lint, typecheck, 22 tests and Webpack build pass.
 
 ## Phase 8 — Character visuals — NOT STARTED
 - **Tasks:** per-character visual spec; Gemini image generation via provider; storage +

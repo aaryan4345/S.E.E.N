@@ -27,6 +27,7 @@ const TABS = [
   { href: "/map", label: "Conversation map" },
   { href: "/people", label: "People" },
   { href: "/group", label: "Group" },
+  { href: "/universe", label: "Universe" },
 ] as const;
 
 export function ChatShell({

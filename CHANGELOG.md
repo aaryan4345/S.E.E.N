@@ -1,6 +1,18 @@
 # Changelog
 
-## 2026-12-12 — Phase 6 group analysis (live check verified; owner review pending)
+## 2026-12-12 — Phase 7: Fictional Universe Engine
+- Added a selectable universe/tone flow with named custom universes; one comparative, background
+  job creates the full cast, original season outline, episodes and compatibility set.
+- Generation reuses the conversation map and group portrait, includes cached verified observations
+  when available, validates complete cast assignments and citations, then runs a separate evidence
+  QA pass. Results are cached per configuration and evidence is re-read for display.
+- Added the Universe tab with progress/retry, evidence drawers, cast cards, season and compatibility.
+- Verification: backend 163 passed offline, 9 live tests deselected; Ruff, format and strict mypy
+  pass. Live synthetic chat: 1 passed using Gemini 3.1 Flash Lite; Anime and Sitcom outputs
+  completed without rerunning map/group stages. Frontend lint, typecheck, 22 tests and Webpack
+  production build pass. Turbopack's CSS worker cannot bind in this environment.
+
+## 2026-12-12 — Phase 6 group analysis (verified)
 - Added evidence-cited group portraits, computed reply adjacency, evidence-backed awards, and
   on-demand pair analysis behind consent and conversation-map prerequisites.
 - Added a Group dashboard with group patterns, message evidence, reply connections, pair selection,
@@ -9,8 +21,8 @@
 - Optimized repeated analytics text processing with bounded per-calculation caches; the existing
   100k-message performance check passes without changing its threshold.
 - Verification: backend 157 passed / 8 live tests deselected; Ruff, format and strict mypy pass.
-  Frontend 22 tests, lint, typecheck and Webpack production build pass. Live Gemini group/pair
-  Live Gemini group/pair test passed with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` (1 passed in
+  Frontend 22 tests, lint, typecheck and Webpack production build pass. Live Gemini group/pair test
+  passed with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` (1 passed in
   15.48s); stage 1, group analysis, claim QA and pair analysis all succeeded on the synthetic chat.
   Earlier attempt using Gemini 3.6 Flash hit its daily quota at the pair request.
 

@@ -1,7 +1,23 @@
 # AI Pipeline
 
 Status: **provider layer (Phase 3), stage 1 (Phase 4), per-person stages 2, 3, 5-matches,
-5-roasts and 6 (Phase 5), and group/pair analysis (Phase 6) implemented.**
+5-roasts and 6 (Phase 5), group/pair analysis (Phase 6), and fictional universe generation
+(Phase 7) implemented.**
+
+### Implemented (Phase 7)
+- `app/pipeline/universe.py` creates one comparative cast, original series outline, episodes and
+  compatibility set in a single configuration-keyed job. It requires the existing conversation map
+  and group analysis; available verified participant observations are reused without rerunning
+  stages 1–4. No migration or new table was needed.
+- Universe/tone choices include Anime, Superhero, Sitcom, Fantasy kingdom, Horror movie, School
+  drama and a named custom setting; tones are Comedy, Drama, Dark comedy, Epic and Balanced.
+- Character assignments and compatibility explanations cite message IDs. Python validates
+  participant completeness, uniqueness and citation visibility before save; a separate QA request
+  reviews grounded claims, and the API re-reads evidence from the database. The storyline is clearly
+  labeled Fiction in the UI.
+- The Universe tab polls real job progress, supports retry and renders cast cards, evidence,
+  season/episodes, finale, post-credit scene and compatibility. Different configurations have
+  separate cache entries.
 
 ### Implemented (Phase 6)
 - `app/pipeline/group.py` builds a group portrait from the cached stage-1 map and Python-computed

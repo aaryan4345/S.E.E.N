@@ -77,3 +77,9 @@ reviews cited evidence; unsupported, contradicted, duplicate, inappropriate and 
 blocked claims are removed, while weak claims remain labelled. Prompts prohibit romance, hierarchy,
 status, and sensitive inferences. Versioned individual, group and pair prompts require participant
 names or they/them pronouns rather than guessing pronouns from names.
+
+Phase 7 universe generation uses the cached conversation map and group portrait plus any already
+verified behavioural observations; it sends only a bounded message sample to Gemini. Character
+and compatibility explanations cite supplied message IDs, receive a separate evidence QA pass,
+and are re-read from the DB for display. The UI labels the output Fiction, and the prompt forbids
+presenting invented events as real or turning private disclosures into plot points.

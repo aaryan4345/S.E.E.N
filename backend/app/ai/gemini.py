@@ -308,6 +308,10 @@ class GeminiProvider:
                     task=request.task,
                     model=request.model,
                     problems=len(problems),
+                    problem_summaries=problems,
+                    problem_paths=[
+                        problem.removeprefix("- ").split(":", 1)[0] for problem in problems
+                    ],
                     round=round_index,
                 ),
             )

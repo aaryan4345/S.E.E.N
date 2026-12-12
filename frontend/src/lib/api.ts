@@ -559,6 +559,34 @@ export const getPair = (chatId: string, a: string, b: string) =>
   apiGet<PairState>(`${chatPath(chatId)}/pairs?${new URLSearchParams({ participant_a: a, participant_b: b })}`);
 export const startPair = (chatId: string, a: string, b: string) =>
   apiPost<PairState>(`${chatPath(chatId)}/pairs`, { participant_a: a, participant_b: b });
+
+export type UniverseKind = "anime" | "superhero" | "sitcom" | "fantasy_kingdom" | "horror_movie" | "school_drama" | "custom";
+export type UniverseTone = "comedy" | "drama" | "dark_comedy" | "epic" | "balanced";
+export type UniverseConfig = { kind: UniverseKind; tone: UniverseTone; custom_name: string };
+export type UniverseClaim = {
+  qa_verdict: "VALID" | "WEAK_EVIDENCE" | null; qa_reason: string | null; message_ids: string[];
+};
+export type UniverseState = {
+  status: AnalysisStatus; config: UniverseConfig; ai_available: boolean; map_ready: boolean;
+  group_ready: boolean; job: Job | null;
+  result: null | { artifact_id: string; created_at: string; config: UniverseConfig; evidence: Record<string, EvidenceMessage>;
+    data: {
+      series_title: string; tagline: string; genre: string; group_identity: string;
+      cast: ({ participant_id: string; role: string; archetype: string; superpower: string;
+        fictional_weakness: string; character_arc: string; signature_move: string; catchphrase: string;
+        explanation: string } & UniverseClaim)[];
+      setting: string; main_conflict: string; season_arc: string;
+      episodes: { title: string; description: string }[]; finale: string; post_credit_scene: string;
+      compatibility: ({ kind: string; title: string; participant_ids: string[]; explanation: string } & UniverseClaim)[];
+    };
+  };
+};
+const universePath = (chatId: string, config: UniverseConfig) =>
+  `${chatPath(chatId)}/universe?${new URLSearchParams({ kind: config.kind, tone: config.tone, custom_name: config.custom_name })}`;
+export const getUniverse = (chatId: string, config: UniverseConfig) =>
+  apiGet<UniverseState>(universePath(chatId, config));
+export const startUniverse = (chatId: string, config: UniverseConfig) =>
+  apiPost<UniverseState>(`${chatPath(chatId)}/universe`, { config });
 export const getProfile = (
   chatId: string,
   participantId: string,

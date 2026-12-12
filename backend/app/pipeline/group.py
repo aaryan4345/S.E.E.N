@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from collections.abc import Callable
 from typing import Any
 
 from app.ai.evidence import citation_problems
@@ -30,7 +31,7 @@ from app.pipeline.group_schema import (
 from app.pipeline.intelligence_schema import ConversationIntelligence
 from app.prompts.registry import load_prompt
 from app.services.artifacts import ArtifactKey, find_artifact, save_artifact
-from app.services.chat_data import load_chat_data
+from app.services.chat_data import ChatData, load_chat_data
 
 GROUP_JOB = "group_analysis"
 PAIR_JOB = "pair_analysis"
@@ -80,7 +81,7 @@ def _checks(
     schema: type[GroupAnalysis] | type[PairAnalysis],
     valid_messages: set[str],
     valid_people: set[str],
-):
+) -> Callable[[Any], list[str]]:
     def check(result: Any) -> list[str]:
         issues = citation_problems("analysis", cited_ids(result), valid_messages)
         unknown = sorted(set(cited_participants(result)) - valid_people)
@@ -97,7 +98,7 @@ def _checks(
     return check
 
 
-def _qa_check(expected: set[str]):
+def _qa_check(expected: set[str]) -> Callable[[ClaimQA], list[str]]:
     def check(report: ClaimQA) -> list[str]:
         actual = [item.id for item in report.verdicts]
         if len(actual) != len(expected) or set(actual) != expected:
@@ -143,7 +144,10 @@ class GroupStage:
         )
         await ctx.progress(2, 4, "Checking claims against cited messages")
         reviewed = await self._review(ctx, result.value, data, data.message_ids)
-        payload = {"result": reviewed.model_dump(mode="json"), "reply_stats": replies}
+        payload: dict[str, object] = {
+            "result": reviewed.model_dump(mode="json"),
+            "reply_stats": replies,
+        }
         artifact_id = await self._save(ctx.job.chat_id, group_key(self.model), payload)
         await ctx.progress(4, 4, "Group analysis ready")
         return artifact_id
@@ -206,7 +210,7 @@ class GroupStage:
         self,
         ctx: JobContext,
         result: GroupAnalysis | PairAnalysis,
-        data,
+        data: ChatData,
         visible_ids: set[str],
     ) -> GroupAnalysis | PairAnalysis:
         assert self.provider is not None
@@ -256,8 +260,10 @@ class GroupStage:
         verdicts = {item.id: item for item in qa.value.verdicts}
         return _filter_claims(result, verdicts)
 
-    async def _inputs(self, chat_id: str):
-        def read():
+    async def _inputs(
+        self, chat_id: str
+    ) -> tuple[ChatData, ConversationIntelligence, list[dict[str, int | str]]]:
+        def read() -> tuple[ChatData, ConversationIntelligence, list[dict[str, int | str]]]:
             from app.db.models import Chat
 
             with self.db.session_factory() as session:
@@ -278,7 +284,7 @@ class GroupStage:
         return await asyncio.to_thread(read)
 
     async def _save(self, chat_id: str, key: ArtifactKey, payload: dict[str, object]) -> str:
-        def save():
+        def save() -> str:
             with self.db.session_factory() as session:
                 chat = session.get(Chat, chat_id)
                 if chat is None:

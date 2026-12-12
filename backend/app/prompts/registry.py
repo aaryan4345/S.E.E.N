@@ -34,6 +34,8 @@ ACTIVE: dict[str, int] = {
     "group_analysis": 4,
     "pair_analysis": 3,
     "group_claim_qa": 2,
+    "universe_creation": 1,
+    "universe_claim_qa": 1,
 }
 
 _FRONT_MATTER = re.compile(r"\A---\n(?P<head>.*?)\n---\n", re.DOTALL)

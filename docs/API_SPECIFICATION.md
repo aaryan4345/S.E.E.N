@@ -1,6 +1,6 @@
 # API Specification
 
-Status: system, chat, statistics, stage-1, job, people/profile, group and pair endpoints **implemented (Phases 1–6)**; the rest are planned. Endpoints are marked with the phase that implements them; update
+Status: system, chat, statistics, stage-1, job, people/profile, group, pair and fictional-universe endpoints **implemented (Phases 1–7)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
@@ -28,9 +28,8 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `POST /api/chats/{chat_id}/group` | **Implemented.** Queue group profile, roles, collective humour, dynamics and evidence-backed awards. Requires consent and stage-1 map. | 6 |
 | `GET /api/chats/{chat_id}/pairs?participant_a=p1&participant_b=p2` | **Implemented.** Pair job status and cached result with re-read evidence. | 6 |
 | `POST /api/chats/{chat_id}/pairs` | **Implemented.** Body `{participant_a,participant_b}`; queue on-demand pair analysis. Requires consent and stage-1 map. | 6 |
-| `POST /api/chats/{chat_id}/universes` | Cast for `{universe, tone, custom_prompt?}` | 7 |
-| `POST /api/chats/{chat_id}/universes/{uid}/storyline` | Season + episodes | 7 |
-| `POST /api/chats/{chat_id}/universes/{uid}/compatibility` | Duos/teams | 7 |
+| `GET /api/chats/{chat_id}/universe?kind&tone&custom_name` | **Implemented.** Returns the selected configuration's job state or cached validated result, including cast, fictional season, compatibility and re-read message evidence. | 7 |
+| `POST /api/chats/{chat_id}/universe` | **Implemented.** Body `{config:{kind,tone,custom_name}}`; one comparative job creates cast, story and compatibility together. Requires consent, the conversation map and group portrait. Supports preset genres (`anime`, `superhero`, `sitcom`, `fantasy_kingdom`, `horror_movie`, `school_drama`) or a named custom setting. Each configuration is cached separately; every assignment is complete and every citation is checked before save. | 7 |
 | `POST /api/chats/{chat_id}/universes/{uid}/images` | Portraits/poster/covers | 8 |
 | `GET /api/images/{image_id}` | Authenticated image bytes | 8 |
 | `POST /api/chats/{chat_id}/wrapped` | Group or `participant_id` Wrapped | 9 |

@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+from app.ai.types import StructuredRequest
+from app.main import create_app
+from app.pipeline.universe_schema import UniverseClaimQA, UniverseDraft
+from tests.doubles.fake_provider import FakeProvider
+from tests.integration.test_analysis_api import wait_for_job
+from tests.integration.test_chats_api import upload
+from tests.integration.test_groups_api import provider_answer as shared_provider_answer
+
+
+def provider_answer(request: StructuredRequest[Any]) -> BaseModel:
+    if request.task not in {"universe_creation", "universe_claim_qa"}:
+        return shared_provider_answer(request)
+    if request.task == "universe_creation":
+        return UniverseDraft.model_validate(
+            {
+                "series_title": "The Saturday Protocol",
+                "tagline": "One plan, three competing versions.",
+                "genre": "Original ensemble adventure",
+                "group_identity": "A crew whose plans grow more elaborate by the message.",
+                "cast": [
+                    {
+                        "participant_id": pid,
+                        "role": role,
+                        "archetype": archetype,
+                        "superpower": "Turning a suggestion into a workable plan",
+                        "fictional_weakness": "Over-preparing the getaway snacks",
+                        "character_arc": "Learns when the plan is ready to leave the page.",
+                        "signature_move": "The last-minute checklist",
+                        "catchphrase": "What time are we actually leaving?",
+                        "explanation": "Their messages add concrete details to the group plan.",
+                        "message_ids": [mid],
+                    }
+                    for pid, role, archetype, mid in [
+                        ("p1", "Strategist", "The Planner", "m3"),
+                        ("p2", "Wildcard", "The Timing Negotiator", "m4"),
+                        ("p3", "Support lead", "The Quiet Anchor", "m7"),
+                    ]
+                ],
+                "setting": "A fictional city where every outing begins with a group poll.",
+                "main_conflict": "The crew must agree on one departure time.",
+                "season_arc": "Each episode tests a different part of their plan.",
+                "episodes": [
+                    {"title": f"Episode {i}", "description": "A fictional planning mishap."}
+                    for i in range(1, 4)
+                ],
+                "finale": "The crew finally starts the trip together.",
+                "post_credit_scene": "A new plan appears on the board.",
+                "compatibility": [
+                    {
+                        "kind": kind,
+                        "title": kind.replace("_", " ").title(),
+                        "participant_ids": ["p1", "p2"],
+                        "explanation": "Their messages show complementary planning styles.",
+                        "message_ids": ["m3", "m4"],
+                    }
+                    for kind in [
+                        "best_duo",
+                        "funniest_duo",
+                        "rival_duo",
+                        "best_team",
+                        "unlikely_alliance",
+                    ]
+                ],
+            }
+        )
+    items = json.loads(request.user.split("Claims: ", 1)[1].splitlines()[0])
+    return UniverseClaimQA.model_validate(
+        {
+            "verdicts": [
+                {"id": item["id"], "verdict": "VALID", "reason": "Supported by cited messages."}
+                for item in items
+            ]
+        }
+    )
+
+
+@pytest.fixture
+def universe_client(make_settings) -> Iterator[tuple[TestClient, FakeProvider]]:  # type: ignore[no-untyped-def]
+    provider = FakeProvider(provider_answer)
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        yield client, provider
+
+
+def test_universe_creation_is_comparative_evidence_checked_and_cached(universe_client) -> None:  # type: ignore[no-untyped-def]
+    client, provider = universe_client
+    chat_id = upload(client).json()["id"]
+    map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True}).json()[
+        "job"
+    ]
+    assert wait_for_job(client, map_job["id"])["status"] == "succeeded"
+    group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+    assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+
+    config = {"kind": "anime", "tone": "balanced", "custom_name": ""}
+    started = client.post(f"/api/chats/{chat_id}/universe", json={"config": config})
+    assert started.status_code == 202, started.text
+    assert wait_for_job(client, started.json()["job"]["id"])["status"] == "succeeded"
+    result = client.get(f"/api/chats/{chat_id}/universe", params={"kind": "anime"}).json()
+    assert result["status"] == "ready"
+    assert result["result"]["data"]["series_title"] == "The Saturday Protocol"
+    assert {item["participant_id"] for item in result["result"]["data"]["cast"]} == {
+        "p1",
+        "p2",
+        "p3",
+    }
+    assert len(result["result"]["data"]["episodes"]) == 3
+    assert len(result["result"]["data"]["compatibility"]) == 5
+    for character in result["result"]["data"]["cast"]:
+        assert character["qa_verdict"] == "VALID"
+        assert set(character["message_ids"]).issubset(result["result"]["evidence"])
+    assert provider.tasks().count("universe_creation") == 1
+    assert provider.tasks().count("universe_claim_qa") == 1
+
+    again = client.post(f"/api/chats/{chat_id}/universe", json={"config": config})
+    assert again.status_code == 200
+    assert provider.tasks().count("universe_creation") == 1
+    custom = client.post(
+        f"/api/chats/{chat_id}/universe",
+        json={"config": {"kind": "custom", "tone": "comedy", "custom_name": "Space station"}},
+    )
+    assert custom.status_code == 202
+    assert wait_for_job(client, custom.json()["job"]["id"])["status"] == "succeeded"
+    assert provider.tasks().count("universe_creation") == 2
+    assert provider.tasks().count("conversation_intelligence_part") == 1
+    custom_result = client.get(
+        f"/api/chats/{chat_id}/universe",
+        params={"kind": "custom", "tone": "comedy", "custom_name": "Space station"},
+    ).json()
+    assert custom_result["status"] == "ready"
+
+
+def test_universe_requires_existing_map_and_group_portrait(universe_client) -> None:  # type: ignore[no-untyped-def]
+    client, _ = universe_client
+    chat_id = upload(client).json()["id"]
+    body = {"config": {"kind": "sitcom", "tone": "comedy", "custom_name": ""}}
+    assert client.post(f"/api/chats/{chat_id}/universe", json=body).status_code == 400
+    map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True}).json()[
+        "job"
+    ]
+    assert wait_for_job(client, map_job["id"])["status"] == "succeeded"
+    assert client.post(f"/api/chats/{chat_id}/universe", json=body).status_code == 409
+
+
+def test_universe_rejects_custom_without_name(universe_client) -> None:  # type: ignore[no-untyped-def]
+    client, _ = universe_client
+    chat_id = upload(client).json()["id"]
+    response = client.post(
+        f"/api/chats/{chat_id}/universe",
+        json={"config": {"kind": "custom", "tone": "comedy", "custom_name": ""}},
+    )
+    assert response.status_code == 422

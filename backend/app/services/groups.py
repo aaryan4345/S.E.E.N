@@ -101,7 +101,9 @@ def group_state(session: Session, chat: Chat, settings: Settings, ai_available: 
     )
 
 
-def start_group(session: Session, chat: Chat, settings: Settings, ai_available: bool):
+def start_group(
+    session: Session, chat: Chat, settings: Settings, ai_available: bool
+) -> tuple[GroupState, bool]:
     if chat.chat_type != "group":
         raise AppError(
             ErrorCategory.VALIDATION,
@@ -166,7 +168,7 @@ def pair_state(session: Session, chat: Chat, settings: Settings, a: str, b: str)
 
 def start_pair(
     session: Session, chat: Chat, settings: Settings, ai_available: bool, a: str, b: str
-):
+) -> tuple[PairState, bool]:
     if not ai_available:
         raise AppError(
             ErrorCategory.AI_UNAVAILABLE, "AI analysis isn't set up on this server yet.", 503

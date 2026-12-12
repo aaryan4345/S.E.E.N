@@ -30,6 +30,12 @@ typecheck, 22 tests and production build pass (build used
 Real-export check: owner sample in `private_samples/` parsed and uploaded end to end; only
 aggregates inspected (counts, kinds, masked line shapes).
 
+Phase 7 verification: backend 163 passed offline, 9 live tests deselected; Ruff, format and strict
+mypy pass. The gated real-Gemini test passed (1 passed) on a synthetic 12-message group using
+`GEMINI_TEXT_MODEL=gemini-3.1-flash-lite`: Anime and Sitcom universes both completed, and telemetry
+assertions confirmed the map/group stages were not called again. Frontend lint, typecheck and 22
+tests pass; Webpack production build passes. Turbopack still cannot bind its CSS worker here.
+
 ## Layers
 
 | Layer | Tooling | Scope |

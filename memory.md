@@ -1,11 +1,10 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 6 implementation checkpoint._
+_Last updated: 2026-12-12, Phase 7 completion checkpoint._
 
 ## Current state
-- **Phases 0–5 COMPLETED. Phase 6 IN PROGRESS.** Group/pair analysis and its UI are implemented;
-  see exact remaining steps below. Do not start Phase 7 until Phase 6 is verified and the owner
-  types `continue`.
+- **Phases 0–7 COMPLETED.** Fictional universe creation, API, UI, and live verification are done.
+  Phase 8 (character visuals) is next and must not begin until the owner types `continue`.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -186,5 +185,26 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   analysis, claim QA and group evidence assertions, then hit HTTP 429 on pair analysis using Gemini
   3.6 Flash. Retried with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite`; the complete group/pair test
   passed (1 passed in 15.48s), including pair evidence validation. No private export was sent.
-- **Exact next step:** present the Phase 6 report for owner review. Keep Phase 7 unstarted until the
+- **Exact next step:** present the Phase 7 report for owner review. Keep Phase 8 unstarted until the
   owner reviews the report and types `continue`.
+
+## Phase 7 checkpoint (2026-12-12)
+- Added selectable Anime, Superhero, Sitcom, Fantasy kingdom, Horror movie, School drama, and
+  named custom universes, plus Comedy, Drama, Dark comedy, Epic, and Balanced tones.
+- Added one comparative cast and story generation job: assignment roles/archetypes/powers/weaknesses/
+  arcs/moves/catchphrases, a series setup, season outline, episodes, finale, post-credit scene, and
+  five compatibility groupings. It requires the stored map and group portrait, reuses verified
+  observations, validates participant coverage and visible evidence IDs, runs a separate claim QA,
+  and returns database-re-read evidence. No migration was needed.
+- Added `/api/chats/{id}/universe`, job dispatch, and the Universe dashboard with configuration,
+  progress/retry, evidence, cast and story views. All storyline content is labeled fiction.
+- **Verification:** backend Ruff, format and strict mypy pass; 163 offline tests passed, 9 live
+  tests deselected. The live Gemini test passed on a synthetic 12-message group: Anime and Sitcom
+  both completed with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite`, and telemetry confirmed the map and
+  group stages did not rerun. Frontend lint, typecheck, 22 tests and `next build --webpack` pass.
+  Default Turbopack build cannot bind its CSS worker in this environment. No private export was sent.
+- **Exact next step (Phase 8):** define and store per-character visual specs, add image generation
+  behind the provider, serve generated images through the session-protected backend, and implement
+  the portrait/poster/card UI with an honest retryable failure state. Verify a real generated image
+  using only synthetic chat content; if free-tier image generation is unavailable, report it and
+  keep the feature visibly unavailable.

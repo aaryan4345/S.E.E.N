@@ -1,0 +1,133 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useChat } from "@/components/chats/chat-context";
+import { AnalysisProgress } from "@/components/map/analysis-progress";
+import {
+  ApiError, getUniverse, startUniverse, type UniverseConfig, type UniverseKind,
+  type UniverseState, type UniverseTone,
+} from "@/lib/api";
+
+const kinds: { value: UniverseKind; label: string }[] = [
+  { value: "anime", label: "Anime" }, { value: "superhero", label: "Superhero" },
+  { value: "sitcom", label: "Sitcom" }, { value: "fantasy_kingdom", label: "Fantasy kingdom" },
+  { value: "horror_movie", label: "Horror movie" }, { value: "school_drama", label: "School drama" },
+  { value: "custom", label: "Custom" },
+];
+const tones: { value: UniverseTone; label: string }[] = [
+  { value: "balanced", label: "Balanced" }, { value: "comedy", label: "Comedy" },
+  { value: "drama", label: "Drama" }, { value: "dark_comedy", label: "Dark comedy" },
+  { value: "epic", label: "Epic" },
+];
+
+export function UniverseStudio() {
+  const { chatId, chat, nameOf } = useChat();
+  const [config, setConfig] = useState<UniverseConfig>({ kind: "anime", tone: "balanced", custom_name: "" });
+  const [state, setState] = useState<UniverseState | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const readyToLoad = config.kind !== "custom" || Boolean(config.custom_name.trim());
+  const refresh = useCallback(async () => {
+    if (!readyToLoad) return;
+    try { setState(await getUniverse(chatId, config)); setError(""); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "The universe could not be loaded."); }
+  }, [chatId, config, readyToLoad]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void refresh(), 0);
+    return () => window.clearTimeout(timer);
+  }, [refresh]);
+  useEffect(() => {
+    if (!state || !["queued", "running"].includes(state.status)) return;
+    const timer = window.setTimeout(() => void refresh(), 2500);
+    return () => window.clearTimeout(timer);
+  }, [state, refresh]);
+
+  const create = async () => {
+    setBusy(true); setError("");
+    try { setState(await startUniverse(chatId, config)); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "The universe could not be started."); }
+    finally { setBusy(false); }
+  };
+
+  if (!chat) return <p className="py-16 text-center text-ink-muted" aria-busy="true">Loading chat…</p>;
+  const stateMatchesConfig = state?.config.kind === config.kind && state.config.tone === config.tone && state.config.custom_name === config.custom_name;
+  const currentState = stateMatchesConfig ? state : null;
+  const canCreate = chat.chat_type === "group" && currentState?.ai_available && currentState.map_ready && currentState.group_ready && readyToLoad;
+  return <div className="space-y-9">
+    <header className="max-w-3xl">
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">Fiction</p>
+      <h2 className="mt-3 font-display text-headline font-medium">Your group, recast</h2>
+      <p className="mt-3 leading-relaxed text-ink-muted">Build one original series with a cast chosen comparatively across the group, then explore the season and the combinations that make it work. Story events are fictional; character explanations show the conversation evidence behind each choice.</p>
+    </header>
+    {chat.chat_type !== "group" && <Notice>Universe generation is available for group chats.</Notice>}
+    <section className="flex flex-wrap items-end gap-4 border-y border-line py-6">
+      <label className="grid gap-2 text-sm">Universe
+        <select className="min-w-52 rounded border border-line bg-paper px-3 py-2" value={config.kind} onChange={e => setConfig(c => ({ ...c, kind: e.target.value as UniverseKind, custom_name: "" }))}>
+          {kinds.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+      </label>
+      {config.kind === "custom" && <label className="grid gap-2 text-sm">Custom universe
+        <input className="min-w-56 rounded border border-line bg-paper px-3 py-2" maxLength={60} value={config.custom_name} onChange={e => setConfig(c => ({ ...c, custom_name: e.target.value }))} placeholder="For example, a space station" />
+      </label>}
+      <label className="grid gap-2 text-sm">Tone
+        <select className="min-w-40 rounded border border-line bg-paper px-3 py-2" value={config.tone} onChange={e => setConfig(c => ({ ...c, tone: e.target.value as UniverseTone }))}>
+          {tones.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+        </select>
+      </label>
+      <button type="button" className="rounded-md bg-ink px-5 py-2.5 text-sm text-paper disabled:opacity-50" disabled={!canCreate || busy} onClick={create}>{currentState?.status === "ready" ? "Create this version" : "Create universe"}</button>
+    </section>
+    {currentState && !currentState.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/map`}>conversation map</Link> first.</Notice>}
+    {currentState && currentState.map_ready && !currentState.group_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/group`}>group portrait</Link> first.</Notice>}
+    {currentState && !currentState.ai_available && <Notice>AI analysis isn’t set up on this server.</Notice>}
+    {error && <Notice>{error} <button className="ml-2 text-signal underline" onClick={() => void refresh()}>Retry</button></Notice>}
+    {currentState?.job && ["queued", "running"].includes(currentState.status) && <AnalysisProgress job={currentState.job} title="Building your fictional universe" note="The cast, season, and compatibility are generated together so the story stays coherent." />}
+    {currentState?.status === "failed" && <Notice>{currentState.job?.error_message ?? "Universe generation failed."} <button className="ml-2 text-signal underline" onClick={create}>Try again</button></Notice>}
+    {currentState?.result && <UniverseResultView state={currentState} nameOf={nameOf} />}
+    {!state && config.kind === "custom" && !config.custom_name.trim() && <p className="text-sm text-ink-muted">Enter a name for your custom setting to check whether a saved version exists.</p>}
+  </div>;
+}
+
+function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (id: string | null) => string }) {
+  const result = state.result;
+  if (!result) return null;
+  const { data, evidence } = result;
+  return <article className="space-y-12">
+    <header className="border-b border-line pb-8">
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal">Fictional series · {data.genre}</p>
+      <h2 className="mt-3 font-display text-4xl font-medium sm:text-5xl">{data.series_title}</h2>
+      <p className="mt-3 text-xl text-ink-muted">{data.tagline}</p>
+      <p className="mt-6 max-w-3xl leading-relaxed">{data.group_identity}</p>
+    </header>
+    <section>
+      <SectionTitle>Meet the cast</SectionTitle>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        {data.cast.map(person => <article key={person.participant_id} className="border border-line p-5">
+          <p className="font-mono text-xs uppercase tracking-widest text-signal">{person.role} · {person.archetype}</p>
+          <h3 className="mt-2 font-display text-2xl">{nameOf(person.participant_id)}</h3>
+          <p className="mt-3 text-sm text-ink-muted">{person.explanation}</p>
+          <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+            <Entry label="Power" value={person.superpower} /><Entry label="Story weakness" value={person.fictional_weakness} />
+            <Entry label="Character arc" value={person.character_arc} /><Entry label="Signature move" value={person.signature_move} />
+            <Entry label="Catchphrase" value={person.catchphrase} />
+          </dl>
+          <Evidence ids={person.message_ids} evidence={evidence} nameOf={nameOf} verdict={person.qa_verdict} />
+        </article>)}
+      </div>
+    </section>
+    <section className="grid gap-8 md:grid-cols-2">
+      <div><SectionTitle>Setting and season</SectionTitle><p className="mt-4 leading-relaxed">{data.setting}</p><h4 className="mt-5 font-medium">The central conflict</h4><p className="mt-2 text-ink-muted">{data.main_conflict}</p><h4 className="mt-5 font-medium">Season arc</h4><p className="mt-2 text-ink-muted">{data.season_arc}</p></div>
+      <div><SectionTitle>Episodes</SectionTitle><ol className="mt-4 divide-y divide-line border-y border-line">{data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="py-4"><p className="font-mono text-xs text-ink-muted">EPISODE {String(i + 1).padStart(2, "0")}</p><h4 className="mt-1 font-medium">{episode.title}</h4><p className="mt-2 text-sm leading-relaxed text-ink-muted">{episode.description}</p></li>)}</ol></div>
+    </section>
+    <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-2"><div><SectionTitle>Finale</SectionTitle><p className="mt-3 leading-relaxed">{data.finale}</p></div><div><SectionTitle>Post-credit scene</SectionTitle><p className="mt-3 leading-relaxed">{data.post_credit_scene}</p></div></section>
+    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p><Evidence ids={pair.message_ids} evidence={evidence} nameOf={nameOf} verdict={pair.qa_verdict} /></article>)}</div></section>
+  </article>;
+}
+
+function Evidence({ ids, evidence, nameOf, verdict }: { ids: string[]; evidence: Record<string, { text: string; participant_id: string | null }>; nameOf: (id: string | null) => string; verdict: string | null }) {
+  return <details className="mt-4 text-sm"><summary className="cursor-pointer text-signal">Evidence checked · {ids.length} message{ids.length === 1 ? "" : "s"}{verdict === "WEAK_EVIDENCE" ? " · limited support" : ""}</summary><ul className="mt-2 space-y-2">{ids.map(id => <li key={id} className="rounded bg-paper-raised p-3"><span className="font-mono text-xs text-ink-muted">{nameOf(evidence[id]?.participant_id ?? null)}</span><p className="mt-1">{evidence[id]?.text ?? "Evidence unavailable"}</p></li>)}</ul></details>;
+}
+function Entry({ label, value }: { label: string; value: string }) { return <div><dt className="text-xs uppercase tracking-wide text-ink-muted">{label}</dt><dd className="mt-1">{value}</dd></div>; }
+function SectionTitle({ children }: { children: React.ReactNode }) { return <h3 className="font-display text-2xl font-medium">{children}</h3>; }
+function Notice({ children }: { children: React.ReactNode }) { return <p className="rounded-lg border border-line bg-paper-raised p-4 text-sm">{children}</p>; }
