@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChatContext,
   type ChatContextValue,
@@ -158,9 +158,17 @@ function HeaderSkeleton() {
 function ChatTabs({ chatId }: { chatId: string }) {
   const pathname = usePathname();
   const base = `/chats/${chatId}`;
+  const listRef = useRef<HTMLUListElement>(null);
+  // On narrow screens the tab strip scrolls sideways; keep the current section in view.
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
   return (
-    <nav aria-label="Chat sections" className="mt-10 border-b border-ink">
-      <ul className="-mb-px flex gap-6 overflow-x-auto">
+    <nav aria-label="Chat sections" className="chat-tabs mt-10 border-b border-ink">
+      <ul ref={listRef} className="relative -mb-px flex gap-6 overflow-x-auto">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;
           // Sub-pages (e.g. one person's profile) keep their section's tab active.

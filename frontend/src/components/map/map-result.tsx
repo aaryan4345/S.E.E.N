@@ -4,6 +4,7 @@ import { useChat } from "@/components/chats/chat-context";
 import { Evidence, OneDayNote } from "@/components/map/evidence";
 import type { IntelligenceState } from "@/lib/api";
 import { formatDay, parseNaive } from "@/lib/format";
+import { ShareSafePrint } from "@/components/ui/share-safe-print";
 
 type Result = NonNullable<IntelligenceState["result"]>;
 
@@ -27,6 +28,8 @@ export function MapResult({ result }: { result: Result }) {
           judge for yourself.
         </p>
       </header>
+
+      <ShareSafePrint />
 
       {data.periods.length > 0 ? (
         <Section title="Phases of the chat">

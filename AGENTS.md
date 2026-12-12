@@ -74,7 +74,9 @@ affected `docs/*`, and record unresolved issues.
 - New migration: `cd backend && .venv/bin/alembic revision --autogenerate -m "..."` then review
   and rename to the next `000N_` revision id. Migrations run on startup when `AUTO_MIGRATE=true`.
 - Frontend: `cd frontend && npm install`, `npm run dev`, `npm test`, `npm run lint`,
-  `npm run typecheck` (runs `next typegen` first), `npm run build`
+  `npm run typecheck` (runs `next typegen` first), `npm run build` (use `npx next build --webpack`;
+  Turbopack's CSS worker can't bind here), `npm run test:e2e` (Playwright; starts its own backend on
+  :18331 and frontend on :18332)
 - In the Claude desktop app's preview pane, the backend config in `.claude/launch.json` cannot start
   until macOS grants Python access to the Documents folder (see memory.md); start it from a shell.
 

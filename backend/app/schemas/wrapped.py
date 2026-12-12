@@ -14,6 +14,7 @@ class WrappedRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     year: int = Field(ge=2000, le=2100)
     participant_id: str | None = Field(default=None, pattern=r"^p\d+$")
+    regenerate: bool = False
 
 
 class WrappedState(BaseModel):

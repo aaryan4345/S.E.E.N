@@ -41,13 +41,15 @@ def wrapped_state(
     key = wrapped_key(settings.gemini_text_model, year, participant_id)
     artifact = find_artifact(session, chat.id, key)
     job = _job(session, chat.id, year, participant_id)
+    # An in-flight job (including a regeneration of an existing recap) takes priority; a failed
+    # regeneration keeps the previous recap visible, and the job's error is still returned.
     state = (
-        "ready"
-        if artifact
-        else "queued"
+        "queued"
         if job and job.status == QUEUED
         else "running"
         if job and job.status == "running"
+        else "ready"
+        if artifact
         else "failed"
         if job and job.status == "failed"
         else "not_started"
@@ -71,6 +73,7 @@ def start_wrapped(
     year: int,
     participant_id: str | None,
     ai_available: bool,
+    regenerate: bool = False,
 ) -> tuple[WrappedState, bool]:
     if not ai_available:
         raise AppError(
@@ -85,14 +88,18 @@ def start_wrapped(
     ):
         raise AppError(ErrorCategory.NOT_FOUND, "That person isn't in this chat.", 404)
     state = wrapped_state(session, chat, settings, year, participant_id)
-    if state.status in ("ready", "queued", "running"):
+    if state.status in ("queued", "running") or (state.status == "ready" and not regenerate):
         return state, False
     session.add(
         Job(
             chat_id=chat.id,
             kind=WRAPPED_JOB,
             status=QUEUED,
-            params={"year": year, "participant_id": participant_id},
+            params={
+                "year": year,
+                "participant_id": participant_id,
+                "regenerate": state.status == "ready",
+            },
         )
     )
     session.commit()

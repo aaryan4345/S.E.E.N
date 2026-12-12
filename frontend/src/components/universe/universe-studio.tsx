@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useChat } from "@/components/chats/chat-context";
 import { AnalysisProgress } from "@/components/map/analysis-progress";
+import { ShareSafePrint } from "@/components/ui/share-safe-print";
 import {
   ApiError, getUniverse, startUniverse, type UniverseConfig, type UniverseKind,
   type UniverseState, type UniverseTone, getVisual, startVisual, type VisualState,
@@ -95,6 +96,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
   if (!result) return null;
   const { data, evidence } = result;
   return <article className="space-y-12">
+    <ShareSafePrint />
     <header className="border-b border-line pb-8">
       <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal">Fictional series · {data.genre}</p>
       <h2 className="mt-3 font-display text-4xl font-medium sm:text-5xl">{data.series_title}</h2>

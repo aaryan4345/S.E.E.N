@@ -12,7 +12,7 @@
   --paper-raised: #fffdf8;
   --ink: #17150f;
   --ink-muted: #5e584d;
-  --ink-faint: #8c8577;
+  --ink-faint: #716b5f;
   --line: #e3ddd0;
   --signal: #c2391f;
   --signal-ink: #ffffff;
@@ -28,7 +28,7 @@
     --paper-raised: #1b1915;
     --ink: #f2eee6;
     --ink-muted: #aba496;
-    --ink-faint: #7a7468;
+    --ink-faint: #938c7f;
     --line: #2c2924;
     --signal: #f0623f;
     --signal-ink: #12110e;
@@ -89,5 +89,36 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    font-size: 11pt;
+  }
+
+  .site-header,
+  .site-footer,
+  .chat-tabs,
+  .share-safe-control,
+  details,
+  [data-private-evidence],
+  button,
+  select,
+  input {
+    display: none !important;
+  }
+
+  main,
+  article,
+  section {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 }

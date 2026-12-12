@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useChat } from "@/components/chats/chat-context";
+import { ShareSafePrint } from "@/components/ui/share-safe-print";
 import { ApiError, getGroup, getPair, startGroup, startPair, type GroupClaim, type GroupState, type PairState } from "@/lib/api";
 
 export function GroupDashboard() {
@@ -10,6 +11,7 @@ export function GroupDashboard() {
   const [state, setState] = useState<GroupState | null>(null);
   const [error, setError] = useState("");
   const [pair, setPair] = useState<PairState | null>(null);
+  const [pairError, setPairError] = useState("");
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,7 @@ export function GroupDashboard() {
   useEffect(() => {
     if (!a || !b || a === b) return;
     let cancelled = false;
-    getPair(chatId, a, b).then((value) => { if (!cancelled) setPair(value); }).catch(() => undefined);
+    getPair(chatId, a, b).then((value) => { if (!cancelled) setPair(value); }).catch((e: unknown) => { if (!cancelled) setPairError(e instanceof ApiError ? e.message : "Pair analysis couldn't be loaded."); });
     return () => { cancelled = true; };
   }, [chatId, a, b]);
   useEffect(() => {
@@ -35,7 +37,8 @@ export function GroupDashboard() {
     return () => window.clearTimeout(timer);
   }, [pair, chatId, a, b]);
 
-  if (!chat || !state) return <p className="py-16 text-center text-ink-muted" aria-busy="true">Loading group analysis…</p>;
+  if (!chat) return <p className="py-16 text-center text-ink-muted" aria-busy="true">Loading group analysis…</p>;
+  if (!state) return error ? <div className="py-12 text-center"><p role="alert" className="text-danger">{error}</p><button type="button" className="mt-4 rounded border border-ink/25 px-3 py-2 text-sm" onClick={() => void refresh()}>Retry</button></div> : <p className="py-16 text-center text-ink-muted" aria-busy="true">Loading group analysis…</p>;
   const createGroup = async () => {
     setBusy(true); setError("");
     try { setState(await startGroup(chatId)); } catch (e) { setError(e instanceof ApiError ? e.message : "Analysis couldn't start."); }
@@ -43,7 +46,7 @@ export function GroupDashboard() {
   };
   const createPair = async () => {
     setBusy(true); setError("");
-    try { setPair(await startPair(chatId, a, b)); } catch (e) { setError(e instanceof ApiError ? e.message : "Pair analysis couldn't start."); }
+    try { setPairError(""); setPair(await startPair(chatId, a, b)); } catch (e) { setPairError(e instanceof ApiError ? e.message : "Pair analysis couldn't start."); }
     finally { setBusy(false); }
   };
   return <div className="space-y-10">
@@ -55,11 +58,12 @@ export function GroupDashboard() {
       {chat.chat_type !== "group" && <Notice>This view is for group chats. Pair analysis is still available below.</Notice>}
     {!state.ai_available && <Notice>AI analysis isn’t set up on this server.</Notice>}
     {!state.map_ready && <Notice>Build the <Link className="text-signal underline" href={`/chats/${chatId}/map`}>conversation map</Link> first.</Notice>}
-    {error && <Notice>{error}</Notice>}
+    {error && <Notice>{error} <button type="button" className="ml-2 text-signal underline" onClick={() => void refresh()}>Retry</button></Notice>}
     {chat.chat_type === "group" && state.status === "not_started" && <button className="rounded-md bg-ink px-5 py-3 text-sm text-paper disabled:opacity-50" disabled={!state.ai_available || !state.map_ready || busy} onClick={createGroup}>Build group portrait</button>}
     {["queued", "running"].includes(state.status) && <p aria-live="polite" className="text-ink-muted">{state.job?.step_label ?? "Starting…"}</p>}
     {state.status === "failed" && <button className="text-signal underline" onClick={createGroup}>Try again</button>}
     {state.result && <>
+      <ShareSafePrint />
       <section className="border-y border-line py-7">
         <p className="text-xs uppercase tracking-widest text-ink-muted">Group archetype</p>
         <h3 className="mt-2 font-display text-2xl">{state.result.data.archetype}</h3>
@@ -79,11 +83,12 @@ export function GroupDashboard() {
       <h3 className="font-display text-2xl">Explore a pair</h3>
       <p className="mt-2 text-sm text-ink-muted">Compare observable conversation patterns between two people. No relationship is inferred.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
-        <label className="grid gap-1 text-sm">Person one<select className="rounded border border-line bg-paper px-3 py-2" value={a} onChange={(e) => { setPair(null); setA(e.target.value); }}><option value="">Choose</option>{chat.participants.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
-        <label className="grid gap-1 text-sm">Person two<select className="rounded border border-line bg-paper px-3 py-2" value={b} onChange={(e) => { setPair(null); setB(e.target.value); }}><option value="">Choose</option>{chat.participants.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Person one<select className="rounded border border-line bg-paper px-3 py-2" value={a} onChange={(e) => { setPair(null); setPairError(""); setA(e.target.value); }}><option value="">Choose</option>{chat.participants.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Person two<select className="rounded border border-line bg-paper px-3 py-2" value={b} onChange={(e) => { setPair(null); setPairError(""); setB(e.target.value); }}><option value="">Choose</option>{chat.participants.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
         <button className="rounded-md border border-ink px-4 py-2 text-sm disabled:opacity-50" disabled={!a || !b || a === b || !state.map_ready || !state.ai_available || busy} onClick={createPair}>Analyse pair</button>
       </div>
-      {pair?.status === "queued" || pair?.status === "running" ? <p className="mt-4 text-sm text-ink-muted">{pair.job?.step_label ?? "Pair analysis is running…"}</p> : null}
+      {pairError && <p role="alert" className="mt-4 text-sm text-danger">{pairError} <button type="button" className="underline" onClick={() => { setPairError(""); void getPair(chatId, a, b).then(setPair).catch((e: unknown) => setPairError(e instanceof ApiError ? e.message : "Pair analysis couldn't be loaded.")); }}>Retry</button></p>}
+      {pair?.status === "queued" || pair?.status === "running" ? <p className="mt-4 text-sm text-ink-muted" role="status">{pair.job?.step_label ?? "Pair analysis is running…"}</p> : null}
       {pair?.result && <div className="mt-6 space-y-4"><h4 className="font-medium">{nameOf(pair.result.participants[0])} + {nameOf(pair.result.participants[1])}</h4><ClaimSection title="Their conversational dynamic" claims={[pair.result.data.dynamic]} evidence={pair.result.evidence} nameOf={nameOf} /><ClaimSection title="Similarities" claims={pair.result.data.similarities} evidence={pair.result.evidence} nameOf={nameOf} /><ClaimSection title="Differences" claims={pair.result.data.differences} evidence={pair.result.evidence} nameOf={nameOf} /><ClaimSection title="Working together in chat" claims={[pair.result.data.collaboration]} evidence={pair.result.evidence} nameOf={nameOf} /></div>}
     </section>
   </div>;

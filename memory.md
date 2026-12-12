@@ -1,13 +1,13 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 10 completion checkpoint._
+_Last updated: 2026-12-12, Phase 11 completion checkpoint._
 
 ## Current state
-- **Phases 0–7 and 9–10 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
+- **Phases 0–7 and 9–11 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
   implemented; live image creation is unavailable to the current free-tier Gemini key. The text
   universe remains usable. Do not make paid image requests or enable billing. Phase 9 proceeded
-  independently after the owner typed `continue`; the image-tier decision remains open. Phase 10
-  Ask AI is complete; wait for owner review and `continue` before Phase 11.
+  independently after the owner typed `continue`; the image-tier decision remains open. Phases 10
+  (Ask AI) and 11 (frontend/UX) are complete; wait for owner review and `continue` before Phase 12.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -255,3 +255,20 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   live synthetic Ask test passes with `gemini-3.1-flash-lite` (753 input, 40 output tokens).
 - **Exact next step:** after owner review and `continue`, begin Phase 11 frontend and UX completion.
   Phase 8 remains blocked; do not change the image billing decision.
+
+## Phase 11 checkpoint (2026-12-12)
+- **This checkout is a copy** (`Chatter-Box-codex copy`): `backend/.venv/bin/*` scripts point at the
+  original `…/GitHub/Chatter-Box/backend/.venv` and fail with "bad interpreter". Run backend tools as
+  `PYTHONPATH="$PWD/.venv/lib/python3.15/site-packages:$PWD" /Library/Frameworks/Python.framework/Versions/3.15/bin/python3 -m pytest`
+  (same for `ruff`, `mypy`, `uvicorn`) from `backend/`, or recreate the venv (needs network).
+- Playwright E2E: `frontend/playwright.config.ts` starts the backend that way on :18331 (AI disabled
+  via blank key, DB `/tmp/chatter-box-phase11-e2e.sqlite`) and `next dev` on :18332. Delete the DB
+  file before a run for a clean state. Chromium 1248 is installed in `~/Library/Caches/ms-playwright`.
+- Quote-free sharing = `ShareSafePrint` + `@media print` rules in `globals.css` that hide `details`,
+  `[data-private-evidence]`, controls, header/footer and tabs. All message evidence must stay inside
+  `<details>` or carry `data-private-evidence`. Only Verbatim schema fields are names/nicknames.
+- Wrapped regeneration: `regenerate` request flag → job param → `replace_artifact` (delete + insert
+  in one transaction). State priority: queued/running > ready > failed.
+- **Exact next step:** owner review; after `continue`, Phase 12 (full journey with real Gemini,
+  large export, failure injection, privacy/deletion verification, rate limiting, security review,
+  deployment target chosen with owner). Phase 8 stays blocked on the image billing decision.

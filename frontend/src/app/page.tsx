@@ -58,10 +58,10 @@ export default function Home() {
       <section aria-labelledby="modules-heading" className="border-t border-ink pb-20 pt-8">
         <div className="mb-8 flex items-baseline justify-between gap-4">
           <h2 id="modules-heading" className="font-display text-headline font-medium">
-            What it will do
+            Explore your chat
           </h2>
           <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-            Coming in later builds
+            Six ways to look closer
           </span>
         </div>
         <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">

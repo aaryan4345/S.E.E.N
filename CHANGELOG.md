@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-12 — Phase 11: Frontend and UX completion
+- Added a Playwright end-to-end journey against the real backend (upload, every chat tab, mobile
+  layout, delete) with axe-core accessibility scans in light and dark mode and a keyboard check.
+- Added a quote-free print/save-as-PDF view on map, profile, group, universe, Wrapped and Lore pages;
+  message evidence and signature phrases are excluded from print.
+- Added retry controls to group, pair, Lore and Wrapped error states; replaced nested `<main>`
+  elements; raised `--ink-faint` contrast; updated outdated "coming later" copy.
+- Fixed a dead button: Wrapped's refresh returned the cached recap unchanged. It is now "Rewrite
+  narration" and sends `regenerate: true`; the job replaces the cached recap atomically, and a
+  failed rewrite keeps the previous recap with a visible error.
+- Mobile: the active chat tab scrolls into view; the Ask form puts the question box full width.
+- Verification: backend 174 passed / 12 live deselected, Ruff, format, strict mypy; frontend lint,
+  typecheck, 23 unit tests, Webpack production build, and 1 Playwright E2E pass.
+
 ## 2026-12-12 — Phase 10: Ask AI
 - Added SQLite FTS5 message retrieval with synchronized indexing, participant filtering and nearby
   context; no embeddings dependency was needed.

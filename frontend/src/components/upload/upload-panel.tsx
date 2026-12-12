@@ -139,7 +139,7 @@ export function UploadPanel() {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1">
-            <p className="font-medium">Drop your export here</p>
+            <p className="font-medium text-ink">Drop your export here</p>
             <label
               htmlFor={inputId}
               className="cursor-pointer text-sm text-signal underline underline-offset-4 focus-within:outline"

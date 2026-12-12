@@ -14,6 +14,7 @@ import {
 } from "@/components/people/profile-report";
 import { RoastsPanel } from "@/components/people/roasts-panel";
 import { Button } from "@/components/ui/button";
+import { ShareSafePrint } from "@/components/ui/share-safe-print";
 import {
   ApiError,
   getProfile,
@@ -171,6 +172,7 @@ export function ProfileView({ participantId }: { participantId: string }) {
           <ProfileHeader name={state.display_name} profile={profile} />
         </div>
       </div>
+      <ShareSafePrint />
       {state.measured ? <MeasuredStrip stats={state.measured} /> : null}
       <ProfileBody profile={profile} {...ctx} />
       {state.matches ? (

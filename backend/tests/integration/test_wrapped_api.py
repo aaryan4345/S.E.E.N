@@ -77,3 +77,39 @@ def test_wrapped_numbers_and_lore_evidence_are_server_grounded(make_settings) ->
         empty_job = wait_for_job(client, empty_year.json()["job"]["id"])
         assert empty_job["status"] == "failed"
         assert empty_job["error_category"] == "no_data"
+
+
+def test_wrapped_regenerate_replaces_cached_recap(make_settings) -> None:  # type: ignore[no-untyped-def]
+    headlines = iter(["A busy year", "A steady year"])
+
+    def changing(request: StructuredRequest[Any]) -> BaseModel:
+        if request.task == "wrapped_narrative":
+            return WrappedNarrative(
+                headline=next(headlines),
+                year_summary="A year of showing up.",
+                highlight="The group kept its plans moving.",
+            )
+        return response(request)
+
+    provider = FakeProvider(changing)
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        chat_id = upload(client).json()["id"]
+        started_map = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True})
+        assert wait_for_job(client, started_map.json()["job"]["id"])["status"] == "succeeded"
+        first = client.post(f"/api/chats/{chat_id}/wrapped", json={"year": 2024})
+        assert wait_for_job(client, first.json()["job"]["id"])["status"] == "succeeded"
+
+        cached = client.post(f"/api/chats/{chat_id}/wrapped", json={"year": 2024})
+        assert cached.status_code == 200
+        assert cached.json()["narrative"]["headline"] == "A busy year"
+
+        again = client.post(
+            f"/api/chats/{chat_id}/wrapped", json={"year": 2024, "regenerate": True}
+        )
+        assert again.status_code == 202
+        assert again.json()["status"] in ("queued", "running")
+        assert wait_for_job(client, again.json()["job"]["id"])["status"] == "succeeded"
+        recap = client.get(f"/api/chats/{chat_id}/wrapped", params={"year": 2024}).json()
+        assert recap["status"] == "ready"
+        assert recap["narrative"]["headline"] == "A steady year"
+        assert recap["facts"]["messages"] == 6

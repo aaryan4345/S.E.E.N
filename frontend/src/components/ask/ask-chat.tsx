@@ -56,7 +56,7 @@ export function AskChat() {
 
   if (!chat || !status) return <p className="py-16 text-center text-ink-muted" aria-busy="true">Loading Ask AI…</p>;
   if (statusError) return <p role="alert" className="py-12 text-center text-danger">{statusError}</p>;
-  return <main className="mx-auto max-w-3xl space-y-8">
+  return <div className="mx-auto max-w-3xl space-y-8">
     <header><p className="font-mono text-xs uppercase tracking-[.16em] text-ink-muted">Grounded chat search</p><h2 className="mt-3 font-display text-headline font-medium">Ask AI</h2><p className="mt-3 text-ink-muted">Answers use a small set of matching messages and nearby context, not the full conversation. Open the evidence under an answer to check it yourself.</p></header>
     {!status.ai_available && <p className="rounded border border-line p-4 text-sm">AI analysis isn’t set up on this server.</p>}
     <section aria-label="Answers" className="space-y-5">
@@ -75,9 +75,9 @@ export function AskChat() {
         <label className="sr-only" htmlFor="ask-participant">Limit search to a participant</label>
         <select id="ask-participant" aria-label="Limit search to a participant" className="rounded border border-line bg-paper px-3 py-2 text-sm" value={participant} onChange={event => setParticipant(event.target.value)}><option value="">Whole chat</option>{chat.participants.map(item => <option key={item.id} value={item.id}>{item.display_name}</option>)}</select>
         <label className="sr-only" htmlFor="ask-question">Your question</label>
-        <textarea id="ask-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={500} rows={2} placeholder="Ask about something in this chat…" className="min-h-11 min-w-0 flex-1 resize-y rounded border border-line bg-paper px-3 py-2 text-sm" />
+        <textarea id="ask-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={500} rows={2} placeholder="Ask about something in this chat…" className="min-h-11 min-w-0 flex-1 resize-y max-sm:order-first max-sm:basis-full rounded border border-line bg-paper px-3 py-2 text-sm" />
         <button type="submit" disabled={!status.ai_available || sending || !question.trim() || (status.ai_consent_at === null && !consentChecked)} className="self-end rounded bg-ink px-4 py-2 text-sm text-paper disabled:opacity-50">{sending ? "Searching…" : "Ask"}</button>
       </div>
     </form>
-  </main>;
+  </div>;
 }

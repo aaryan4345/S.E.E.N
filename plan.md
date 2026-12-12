@@ -176,11 +176,19 @@ frontend); Phase 11 polishes and completes it.
   mypy pass. The synthetic live Ask test passed with `gemini-3.1-flash-lite` and valid citations.
   Frontend lint, typecheck and 22 tests pass. Phase 8 remains blocked pending image-tier access.
 
-## Phase 11 — Complete frontend and UX — NOT STARTED
+## Phase 11 — Complete frontend and UX — COMPLETED (2026-12-12)
 - **Tasks:** polish full journey, regeneration controls, progress, empty/error/retry states,
   responsive + accessibility pass, share views excluding private quotes, Playwright E2E.
 - **Acceptance:** E2E journey passes against real backend; axe/keyboard checks; mobile layouts
   reviewed in browser.
+- **Implemented:** Playwright journey (`frontend/e2e/`) with axe-core scans on every tab plus dark
+  mode, skip-link keyboard check, mobile overflow/active-tab checks; quote-free print view; retry
+  states for group/pair/Lore/Wrapped; Wrapped narration regeneration (`regenerate` flag, atomic
+  artifact replacement); contrast and landmark fixes; mobile tab strip and Ask form fixes.
+- **Verification:** backend 174 passed / 12 live deselected; Ruff, format, strict mypy pass.
+  Frontend lint, typecheck, 23 unit tests, Webpack build and the Playwright E2E pass. Mobile
+  screenshot reviewed. E2E runs with AI disabled; AI flows in the browser with live Gemini are
+  Phase 12 work. Phase 8 remains blocked.
 
 ## Phase 12 — Integration, security, production readiness — NOT STARTED
 - **Tasks:** full journey with real Gemini; large export test; malformed files; API failure

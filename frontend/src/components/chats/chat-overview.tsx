@@ -55,8 +55,8 @@ export function ChatOverview() {
             <Link href={`/chats/${chat.id}/map`} className="text-ink underline underline-offset-4">
               conversation map
             </Link>{" "}
-            of topics, running jokes and moments. Personality reports and your fictional universe come
-            in later builds.
+            of topics, running jokes and moments. Use the sections above to explore profiles, group
+            patterns, fictional stories, annual recaps, the lore archive and grounded chat answers.
           </p>
         </div>
         <div className="lg:col-span-5">

@@ -615,8 +615,8 @@ export const getWrapped = (chatId: string, year: number, participantId?: string)
   if (participantId) query.set("participant_id", participantId);
   return apiGet<WrappedState>(`${chatPath(chatId)}/wrapped?${query}`);
 };
-export const startWrapped = (chatId: string, year: number, participantId?: string) =>
-  apiPost<WrappedState>(`${chatPath(chatId)}/wrapped`, { year, participant_id: participantId ?? null });
+export const startWrapped = (chatId: string, year: number, participantId?: string, regenerate = false) =>
+  apiPost<WrappedState>(`${chatPath(chatId)}/wrapped`, { year, participant_id: participantId ?? null, regenerate });
 export type LoreState = {
   status: "map_required" | "ready"; overview: string | null;
   topics: { label: string; description: string; message_ids: string[] }[];

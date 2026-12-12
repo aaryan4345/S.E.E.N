@@ -63,6 +63,17 @@ def save_artifact(
     return artifact
 
 
+def replace_artifact(
+    session: Session, chat_id: str, key: ArtifactKey, data: dict[str, object]
+) -> Artifact:
+    """Swap the stored result for one key in a single transaction (used by regeneration)."""
+    existing = find_artifact(session, chat_id, key)
+    if existing is not None:
+        session.delete(existing)
+        session.flush()
+    return save_artifact(session, chat_id, key, data)
+
+
 def latest_artifact(session: Session, chat_id: str, kind: str) -> Artifact | None:
     return session.scalar(
         select(Artifact)

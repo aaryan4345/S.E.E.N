@@ -44,6 +44,7 @@ def post_wrapped(
         body.year,
         body.participant_id,
         request.app.state.ai_provider is not None,
+        body.regenerate,
     )
     if created:
         response.status_code = status.HTTP_202_ACCEPTED

@@ -67,7 +67,7 @@ citations. Frontend lint, typecheck and 22 Vitest tests pass.
 | Live Gemini tests | pytest marker `live` (skipped unless `GEMINI_API_KEY` set; reported as **not run**, never as passed) | Real structured call per stage on a small synthetic fixture. |
 | API tests | pytest + httpx `AsyncClient` | Upload, isolation between sessions, deletion cascade, errors. |
 | Frontend unit | Vitest + Testing Library | Components, states. |
-| E2E | Playwright (Phase 11/12) | Upload → participants → report → universe → wrapped → ask, against the real backend. |
+| E2E | Playwright (`frontend/e2e/`, `npm run test:e2e`) | Phase 11: upload → every chat tab → mobile (no horizontal overflow, active tab in view) → delete, against a real backend started by the config with AI disabled; axe-core scans each page (light + dark on home) and keyboard skip-link focus is checked. AI-generated flows with live Gemini: Phase 12. |
 | Static | Ruff, mypy (strict on app), ESLint, `tsc --noEmit`, `next build` | Every phase. |
 
 ## Fixtures

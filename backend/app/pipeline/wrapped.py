@@ -18,7 +18,7 @@ from app.db.session import Database
 from app.jobs.runner import JobContext, JobError
 from app.pipeline.wrapped_schema import WrappedNarrative
 from app.prompts.registry import load_prompt
-from app.services.artifacts import ArtifactKey, save_artifact
+from app.services.artifacts import ArtifactKey, replace_artifact, save_artifact
 from app.services.chat_data import load_chat_data, to_analytics_messages
 
 WRAPPED_JOB = "wrapped"
@@ -67,6 +67,7 @@ class WrappedStage:
             participant_id = ctx.job.params.get("participant_id")
             if participant_id is not None and not isinstance(participant_id, str):
                 raise ValueError
+            regenerate = ctx.job.params.get("regenerate") is True
         except (KeyError, TypeError, ValueError) as exc:
             raise JobError("invalid_config", "Choose a valid year and person.") from exc
         chat_id = ctx.job.chat_id
@@ -148,7 +149,8 @@ class WrappedStage:
             with self.db.session_factory() as session:
                 if session.get(Chat, chat_id) is None:
                     raise JobError("chat_missing", "This chat is no longer available.")
-                artifact = save_artifact(
+                store = replace_artifact if regenerate else save_artifact
+                artifact = store(
                     session,
                     chat_id,
                     key,
