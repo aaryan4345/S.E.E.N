@@ -83,6 +83,18 @@ and a message-grounded Lore archive (Phase 9), and Ask AI retrieval (Phase 10) i
 - Character matches `character_match_v1`: exactly 5 slots (best, second, funniest, villain,
   contrast) from the curated catalogue `app/catalog/characters.json` (`characters_v1`, 65
   characters, 12 flagged villains); IDs, slot uniqueness and villain flag checked in Python.
+- **Variety across people (`personality_v3`, `character_match_v3`, `app/pipeline/variety.py`).**
+  Profiles and matches are made one person at a time, so the step first reads the other people's
+  current-version results in the same chat. A catalogue character already matched to 2 people
+  (`ROLE_CAP`) is left out of the catalogue the model sees and rejected by the checks; if a big
+  group uses up the catalogue, the least-used characters are offered again (pool of at least
+  `MIN_CHARACTER_POOL` = 10, always with a villain). An archetype may not reuse a content word
+  ("coordinator", "pragmatic", ...) already in 2 other people's archetypes; those words are listed
+  in `<used_words>` and enforced, so a repeat costs one repair turn. The job runner is sequential,
+  so two profiles can't race past the cap. Profile v3 is also shorter: one label (no separate
+  `title`), 1–2 narrative paragraphs, 1–4 traits, humour, group role, ≤2 contradictions and
+  changes over time (dropped: communication fingerprint, habits, distinctive behaviours, topic
+  behaviour, strengths, blind spots — they restated the observations and the narrative).
 - Roasts `roasts_v1` (temperature 0.9, `variant` seed for "new roasts") → deterministic blocklist
   (`app/pipeline/safety.py`) as a repair check → QA again, which here drops WEAK_EVIDENCE too.
   Dropped roasts are removed and counted, not regenerated (a new variant can be requested).

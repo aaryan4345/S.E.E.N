@@ -103,23 +103,19 @@ class Trait(_Model):
 
 
 class PersonalityProfile(_Model):
+    """Each section says something the others don't (personality prompt v3): one label, one
+    summary sentence, a short narrative, a few traits and four distinct angles."""
+
     archetype: Annotated[str, Field(min_length=1, max_length=60)]
-    title: Short
     signature_sentence: Annotated[str, Field(min_length=1, max_length=220)]
     narrative: Annotated[
-        list[Annotated[str, Field(min_length=1, max_length=900)]], Field(min_length=1, max_length=5)
+        list[Annotated[str, Field(min_length=1, max_length=900)]], Field(min_length=1, max_length=2)
     ]
     narrative_observation_ids: Annotated[list[ObservationId], Field(min_length=1, max_length=12)]
-    signature_traits: Annotated[list[Trait], Field(min_length=1, max_length=6)]
-    communication_fingerprint: Claim
+    signature_traits: Annotated[list[Trait], Field(min_length=1, max_length=4)]
     humour_profile: Claim
-    conversation_habits: Annotated[list[Claim], Field(max_length=6)]
-    distinctive_behaviours: Annotated[list[Claim], Field(max_length=6)]
-    contradictions: Annotated[list[Claim], Field(max_length=4)]
-    topic_behaviour: Annotated[list[Claim], Field(max_length=5)]
     group_role: Claim
-    strengths: Annotated[list[Claim], Field(max_length=5)]
-    blind_spots: Annotated[list[Claim], Field(max_length=4)]
+    contradictions: Annotated[list[Claim], Field(max_length=2)]
     changes_over_time: Claim | None
 
 
@@ -174,20 +170,12 @@ def profile_claims(profile: PersonalityProfile) -> list[tuple[str, list[str]]]:
     claims: list[tuple[str, list[str]]] = [("narrative", profile.narrative_observation_ids)]
     for i, trait in enumerate(profile.signature_traits):
         claims.append((f"signature_traits.{i}", trait.observation_ids))
-    for field in ("communication_fingerprint", "humour_profile", "group_role", "changes_over_time"):
+    for field in ("humour_profile", "group_role", "changes_over_time"):
         claim = getattr(profile, field)
         if claim is not None:
             claims.append((field, claim.observation_ids))
-    for field in (
-        "conversation_habits",
-        "distinctive_behaviours",
-        "contradictions",
-        "topic_behaviour",
-        "strengths",
-        "blind_spots",
-    ):
-        for i, claim in enumerate(getattr(profile, field)):
-            claims.append((f"{field}.{i}", claim.observation_ids))
+    for i, claim in enumerate(profile.contradictions):
+        claims.append((f"contradictions.{i}", claim.observation_ids))
     return claims
 
 
@@ -195,24 +183,15 @@ def profile_prose(profile: PersonalityProfile) -> list[tuple[str, str]]:
     """Every (field path, generated text) pair in a profile, for number/placeholder checks."""
     texts: list[tuple[str, str]] = [
         ("archetype", profile.archetype),
-        ("title", profile.title),
         ("signature_sentence", profile.signature_sentence),
     ]
     texts += [(f"narrative.{i}", p) for i, p in enumerate(profile.narrative)]
     for i, trait in enumerate(profile.signature_traits):
         texts += [(f"signature_traits.{i}.name", trait.name)]
         texts += [(f"signature_traits.{i}.explanation", trait.explanation)]
-    for field in ("communication_fingerprint", "humour_profile", "group_role", "changes_over_time"):
+    for field in ("humour_profile", "group_role", "changes_over_time"):
         claim = getattr(profile, field)
         if claim is not None:
             texts.append((field, claim.text))
-    for field in (
-        "conversation_habits",
-        "distinctive_behaviours",
-        "contradictions",
-        "topic_behaviour",
-        "strengths",
-        "blind_spots",
-    ):
-        texts += [(f"{field}.{i}", c.text) for i, c in enumerate(getattr(profile, field))]
+    texts += [(f"contradictions.{i}", c.text) for i, c in enumerate(profile.contradictions)]
     return texts

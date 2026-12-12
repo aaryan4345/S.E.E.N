@@ -102,22 +102,15 @@ const ready: ProfileState = {
   observations_dropped: { UNSUPPORTED: 2 },
   profile: {
     archetype: "The Chai Scheduler",
-    title: "Keeper of the Weekend",
     signature_sentence: "If there is a plan, Asha made it.",
     narrative: ["Asha runs the calendar."],
     narrative_observation_ids: ["o1"],
     signature_traits: [
       { name: "Planner", explanation: "Sets times.", observation_ids: ["o1"] },
     ],
-    communication_fingerprint: claim,
     humour_profile: claim,
-    conversation_habits: [],
-    distinctive_behaviours: [],
     contradictions: [],
-    topic_behaviour: [],
     group_role: claim,
-    strengths: [],
-    blind_spots: [],
     changes_over_time: null,
   },
   matches: [

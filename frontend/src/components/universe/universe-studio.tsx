@@ -114,6 +114,7 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
       <p className="mt-3 text-xl text-ink-muted">{data.tagline}</p>
       <p className="mt-6 max-w-3xl leading-relaxed">{data.group_identity}</p>
     </header>
+    <p className="text-xs text-ink-muted">Artwork is generated only when you ask for it. Gemini image access may require billing and may be unavailable on the free tier.</p>
     <VisualPanel chatId={chatId} config={state.config} subject="poster" title="Create the cast poster" />
     <section>
       <SectionTitle>Meet the cast</SectionTitle>
@@ -171,7 +172,6 @@ function VisualPanel({ chatId, config, subject, title }: { chatId: string; confi
       <h3 className="font-medium">{title}</h3>
       {current?.asset ? <p className="text-xs text-ink-muted">Original artwork · {current.asset.mime_type}</p> : <button type="button" className="rounded border border-line px-3 py-2 text-sm disabled:opacity-50" onClick={() => void create()} disabled={busy || !current?.ai_available || ["queued", "running"].includes(current?.status ?? "")}>{current?.status === "unavailable" ? "Retry image generation" : "Generate artwork"}</button>}
     </div>
-    <p className="mt-2 text-xs text-ink-muted">Artwork is generated only when requested. Gemini image access may require billing and may be unavailable on the free tier.</p>
     {current?.job && ["queued", "running"].includes(current.status) && <p className="mt-3 text-sm text-ink-muted" aria-live="polite">{current.status === "queued" ? "Waiting for image generation…" : current.job.step_label}</p>}
     {current?.status === "unavailable" && <p role="status" className="mt-3 text-sm text-ink-muted">Image generation is unavailable for this Gemini tier or model. Your text universe is still ready.</p>}
     {current?.status === "failed" && <p role="alert" className="mt-3 text-sm text-ink-muted">{current.job?.error_message ?? "The artwork could not be generated."} <button className="text-signal underline" onClick={() => void create()}>Try again</button></p>}

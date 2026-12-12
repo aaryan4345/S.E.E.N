@@ -64,6 +64,9 @@ class Script:
 
     def __init__(self) -> None:
         self.personality_text = "Sends {{messages}} messages and plans every outing."
+        # Per participant id; the default archetype and picks are used for everyone else.
+        self.archetypes: dict[str, str] = {}
+        self.picks: dict[str, dict[str, str]] = {}
         self.roasts = [
             "Plans the weekend like a wedding coordinator with a deadline.",
             "Treats chai as a scheduled meeting.",
@@ -123,30 +126,23 @@ class Script:
         claim = {"text": self.personality_text, "observation_ids": ["o1"]}
         return PersonalityProfile.model_validate(
             {
-                "archetype": "The Chai Scheduler",
-                "title": "Keeper of the Weekend",
+                "archetype": self.archetypes.get(subject(request), "The Chai Scheduler"),
                 "signature_sentence": "If there is a plan, they made it.",
                 "narrative": [self.personality_text],
                 "narrative_observation_ids": ["o1", "o2"],
                 "signature_traits": [
                     {"name": "Planner", "explanation": "Sets times.", "observation_ids": ["o1"]}
                 ],
-                "communication_fingerprint": claim,
                 "humour_profile": claim,
-                "conversation_habits": [claim],
-                "distinctive_behaviours": [],
-                "contradictions": [],
-                "topic_behaviour": [],
                 "group_role": claim,
-                "strengths": [claim],
-                "blind_spots": [],
+                "contradictions": [],
                 "changes_over_time": None,
             }
         )
 
     def character_match(self, request: StructuredRequest[Any]) -> BaseModel:
         claim = {"text": "Both organise everyone.", "observation_ids": ["o1"]}
-        picks = {
+        picks = self.picks.get(subject(request)) or {
             "best": "leslie_knope",
             "second": "monica_geller",
             "funniest": "dwight_schrute",
@@ -238,12 +234,14 @@ def test_people_lists_eligibility_and_requires_the_map(setup) -> None:  # type: 
 
     no_consent = client.post(f"/api/chats/{chat_id}/people/p1/profile", json={})
     assert no_consent.json()["error"]["category"] == "consent_required"
-    client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True})
-    # Consent is stored as soon as the map is requested; the map itself must exist first.
+    # With consent recorded but no map built, a profile is refused. (Consent is set directly:
+    # requesting the map would queue a job the background runner can finish first.)
     with client.app.state.db.session_factory() as db:  # type: ignore[attr-defined]
-        from app.db.models import Job
+        from app.db.models import Chat
 
-        db.query(Job).delete()  # stop the queued map job so the map stays missing
+        chat = db.get(Chat, chat_id)
+        assert chat is not None
+        chat.ai_consent_at = datetime.now()
         db.commit()
     no_map = client.post(f"/api/chats/{chat_id}/people/p1/profile", json={})
     assert no_map.status_code == 409 and no_map.json()["error"]["category"] == "map_required"
@@ -398,3 +396,59 @@ def test_a_failing_parallel_step_fails_the_job_with_its_own_category(make_settin
         job = run_profile(client, chat_id)
     assert job["status"] == "failed"
     assert job["error_category"] == "quota_exhausted"
+
+
+def three_people_chat() -> bytes:
+    """Asha, Ravi and Kabir write 20 messages each."""
+    start = datetime(2025, 2, 1, 18)
+    lines = [
+        f"{start + timedelta(hours=9 * i):%d/%m/%Y, %H:%M} - {['Asha', 'Ravi', 'Kabir'][i % 3]}: "
+        f"message {i} about chai and the weekend"
+        for i in range(60)
+    ]
+    return ("\n".join(lines) + "\n").encode()
+
+
+def latest(provider: FakeProvider, task: str, pid: str) -> StructuredRequest[Any]:
+    return [r for r in provider.requests if r.task == task and subject(r) == pid][-1]
+
+
+def test_an_archetype_word_or_character_goes_to_at_most_two_people(make_settings, script) -> None:  # type: ignore[no-untyped-def]
+    clients, provider = make(make_settings, script)
+    for client in clients:
+        chat_id = upload(client, data=three_people_chat(), filename="g.txt").json()["id"]
+        build_map(client, chat_id)
+        # Two people may share "The Chai Scheduler" and the same characters...
+        assert run_profile(client, chat_id, "p1")["status"] == "succeeded"
+        assert run_profile(client, chat_id, "p2")["status"] == "succeeded"
+        assert block(latest(provider, "personality", "p2"), "used_words") == []
+
+        # ...a third may not: the used words are named in the prompt and enforced.
+        job = run_profile(client, chat_id, "p3")
+        assert job["status"] == "failed" and job["error_category"] == "invalid_output"
+        assert block(latest(provider, "personality", "p3"), "used_words") == ["chai", "scheduler"]
+
+        # With a fresh archetype the profile passes, but the same five characters don't:
+        # they are no longer offered in the catalogue.
+        script.archetypes["p3"] = "The Weekend Archivist"
+        job = run_profile(client, chat_id, "p3")
+        assert job["status"] == "failed" and job["error_category"] == "invalid_output"
+        offered = {c["id"] for c in block(latest(provider, "character_match", "p3"), "catalogue")}
+        assert offered.isdisjoint(
+            {"leslie_knope", "monica_geller", "dwight_schrute", "loki", "ron_swanson"}
+        )
+        assert any(
+            c["villain"] for c in block(latest(provider, "character_match", "p3"), "catalogue")
+        )
+
+        script.picks["p3"] = {
+            "best": "hermione_granger",
+            "second": "amy_santiago",
+            "funniest": "andy_dwyer",
+            "villain": "light_yagami",
+            "contrast": "rosa_diaz",
+        }
+        assert run_profile(client, chat_id, "p3")["status"] == "succeeded"
+        state = client.get(f"/api/chats/{chat_id}/people/p3").json()
+        assert state["profile"]["archetype"] == "The Weekend Archivist"
+        assert state["matches"][0]["character"]["name"] == "Hermione Granger"

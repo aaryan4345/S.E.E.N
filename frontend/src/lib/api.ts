@@ -468,7 +468,6 @@ export type Observation = {
 export type Claim = { text: string; observation_ids: string[] };
 export type PersonalityProfile = {
   archetype: string;
-  title: string;
   signature_sentence: string;
   narrative: string[];
   narrative_observation_ids: string[];
@@ -477,15 +476,9 @@ export type PersonalityProfile = {
     explanation: string;
     observation_ids: string[];
   }[];
-  communication_fingerprint: Claim;
   humour_profile: Claim;
-  conversation_habits: Claim[];
-  distinctive_behaviours: Claim[];
-  contradictions: Claim[];
-  topic_behaviour: Claim[];
   group_role: Claim;
-  strengths: Claim[];
-  blind_spots: Claim[];
+  contradictions: Claim[];
   changes_over_time: Claim | null;
 };
 export type CharacterMatch = {

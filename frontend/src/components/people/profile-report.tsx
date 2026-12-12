@@ -36,7 +36,6 @@ export function ProfileHeader({
       <h2 className="mt-3 font-display text-headline font-medium">
         {profile.archetype}
       </h2>
-      <p className="mt-1 text-lg text-ink-muted">{profile.title}</p>
       <blockquote className="mt-6 border-l-2 border-signal pl-4 font-display text-2xl leading-snug">
         {profile.signature_sentence}
       </blockquote>
@@ -116,11 +115,6 @@ export function ProfileBody({
       </section>
 
       <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
-        <Single
-          title="Communication fingerprint"
-          claim={profile.communication_fingerprint}
-          {...ctx}
-        />
         <Single title="Humour" claim={profile.humour_profile} {...ctx} />
         <Single title="Role in the group" claim={profile.group_role} {...ctx} />
         {profile.changes_over_time ? (
@@ -130,32 +124,7 @@ export function ProfileBody({
             {...ctx}
           />
         ) : null}
-        <List
-          title="Conversation habits"
-          claims={profile.conversation_habits}
-          {...ctx}
-        />
-        <List
-          title="Distinctive behaviours"
-          claims={profile.distinctive_behaviours}
-          {...ctx}
-        />
         <List title="Contradictions" claims={profile.contradictions} {...ctx} />
-        <List
-          title="Depending on the topic"
-          claims={profile.topic_behaviour}
-          {...ctx}
-        />
-        <List
-          title="Strengths in the chat"
-          claims={profile.strengths}
-          {...ctx}
-        />
-        <List
-          title="Possible blind spots"
-          claims={profile.blind_spots}
-          {...ctx}
-        />
       </div>
     </div>
   );

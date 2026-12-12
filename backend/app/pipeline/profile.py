@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
+from sqlalchemy import select
 
 from app.ai.errors import AIError, AIErrorCategory
 from app.ai.provider import LLMProvider
@@ -33,7 +34,7 @@ from app.ai.types import StructuredRequest
 from app.analytics.models import ChatAnalytics
 from app.catalog import load_catalog
 from app.core.config import Settings
-from app.db.models import Chat
+from app.db.models import Artifact, Chat
 from app.db.session import Database
 from app.jobs.runner import JobContext, JobError
 from app.pipeline import intelligence
@@ -70,6 +71,13 @@ from app.pipeline.profile_schema import (
     RoastSet,
 )
 from app.pipeline.stat_text import describe_stats, fill, stat_values
+from app.pipeline.variety import (
+    archetype_problems,
+    available_characters,
+    character_problems,
+    character_usage,
+    used_up_words,
+)
 from app.prompts.registry import load_prompt
 from app.services.analytics import get_or_compute_analytics
 from app.services.artifacts import ArtifactKey, find_artifact, save_artifact
@@ -394,6 +402,10 @@ class ProfileStage:
             return dict(fill(hit["profile"], stats))
         data = inputs.data
         obs_ids = {o["id"] for o in observations}
+        others = await self._others(data.chat_id, key, pid)
+        used_up = used_up_words(
+            [str(d["profile"]["archetype"]) for d in versions] for versions in others.values()
+        )
         profile = await self._call(
             self._need_provider(),
             ctx,
@@ -409,8 +421,12 @@ class ProfileStage:
                 "depth_instruction": DEPTH_INSTRUCTIONS[config.depth],
                 "statistics": describe_stats(stats),
                 "observations": _json(_obs_for_prompt(observations)),
+                "used_words": _json(sorted(used_up)),
             },
-            checks=lambda r: validate_profile(r, obs_ids, set(stats)),
+            checks=lambda r: [
+                *validate_profile(r, obs_ids, set(stats)),
+                *archetype_problems(r.archetype, used_up),
+            ],
             on_retry=on_retry,
         )
         # Stored with its {{placeholders}}: numbers are filled from current statistics whenever
@@ -434,6 +450,13 @@ class ProfileStage:
             return
         catalog = load_catalog()
         obs_ids = {o["id"] for o in observations}
+        others = await self._others(inputs.data.chat_id, key, pid)
+        usage = character_usage(
+            [m["character_id"] for d in versions for m in d["result"]["matches"]]
+            for versions in others.values()
+        )
+        offered = available_characters(catalog.characters, usage)
+        offered_ids = {c.id for c in offered}
         result = await self._call(
             self._need_provider(),
             ctx,
@@ -446,9 +469,12 @@ class ProfileStage:
                 "matching_instruction": MATCHING_INSTRUCTIONS[config.character_matching],
                 "profile_summary": _json(_profile_summary(profile)),
                 "observations": _json(_obs_for_prompt(observations)),
-                "catalogue": _json([c.model_dump() for c in catalog.characters]),
+                "catalogue": _json([c.model_dump() for c in offered]),
             },
-            checks=lambda r: validate_matches(r, obs_ids, catalog),
+            checks=lambda r: [
+                *validate_matches(r, obs_ids, catalog),
+                *character_problems([m.character_id for m in r.matches], offered_ids),
+            ],
             on_retry=on_retry,
         )
         await self._store(inputs.data.chat_id, key, {"result": result.model_dump(mode="json")})
@@ -643,6 +669,32 @@ class ProfileStage:
 
         return await asyncio.to_thread(read)
 
+    async def _others(
+        self, chat_id: str, key: ArtifactKey, pid: str
+    ) -> dict[str, list[dict[str, Any]]]:
+        """The same kind of result for each other person in this chat (one person can have
+        several, one per setting), from the current prompt, schema and model: older generations
+        are no longer shown, so they don't count."""
+
+        def read() -> dict[str, list[dict[str, Any]]]:
+            with self._db.session_factory() as session:
+                rows = session.scalars(
+                    select(Artifact).where(
+                        Artifact.chat_id == chat_id,
+                        Artifact.kind == key.kind,
+                        Artifact.prompt_version == key.prompt_version,
+                        Artifact.schema_version == key.schema_version,
+                        Artifact.model_id == key.model_id,
+                        Artifact.subject != pid,
+                    )
+                )
+                by_person: dict[str, list[dict[str, Any]]] = {}
+                for row in rows:
+                    by_person.setdefault(row.subject, []).append(dict(row.data))
+                return by_person
+
+        return await asyncio.to_thread(read)
+
     async def _store(self, chat_id: str, key: ArtifactKey, payload: dict[str, object]) -> str:
         def write() -> str:
             with self._db.session_factory() as session:
@@ -727,7 +779,6 @@ def _obs_for_prompt(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _profile_summary(profile: dict[str, Any]) -> dict[str, Any]:
     return {
         "archetype": profile.get("archetype"),
-        "title": profile.get("title"),
         "signature_sentence": profile.get("signature_sentence"),
         "signature_traits": [t.get("name") for t in profile.get("signature_traits", [])],
         "group_role": (profile.get("group_role") or {}).get("text"),

@@ -40,13 +40,21 @@ export function ObservationsList({
 }) {
   const removed = Object.values(dropped).reduce((a, b) => a + b, 0);
   return (
-    <section aria-labelledby="observed-heading">
-      <div className="flex flex-wrap items-center gap-3">
+    // Collapsed: every section above already links to the observations it rests on, so the full
+    // list is here for anyone who wants to audit the whole profile, not to be read again.
+    <details aria-labelledby="observed-heading" className="group">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3">
         <h3 id="observed-heading" className="font-display text-2xl font-medium">
           Observed behaviour
         </h3>
         <Label>Observed, with evidence</Label>
-      </div>
+        <span className="text-sm text-ink-muted underline-offset-4 group-hover:underline">
+          <span className="group-open:hidden">
+            Show all {observations.length}
+          </span>
+          <span className="hidden group-open:inline">Hide</span>
+        </span>
+      </summary>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">
         The patterns the profile is built from. Each was checked against the
         messages it cites by a separate review step
@@ -81,6 +89,6 @@ export function ObservationsList({
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

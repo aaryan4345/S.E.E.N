@@ -13,5 +13,7 @@ it("opens the browser print dialog and explains what the share copy excludes", a
   await user.click(screen.getByRole("button", { name: "Print or save quote-free view" }));
 
   expect(print).toHaveBeenCalledOnce();
-  expect(screen.getByText(/Message evidence and signature phrases are left out/)).toBeTruthy();
+  expect(
+    screen.getByRole("button", { description: /Message evidence and signature phrases are left out/ }),
+  ).toBeTruthy();
 });
