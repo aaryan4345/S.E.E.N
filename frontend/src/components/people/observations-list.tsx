@@ -68,7 +68,7 @@ export function ObservationsList({
       </p>
       <ul className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2">
         {observations.map((o) => (
-          <li key={o.id} className="pop-soft border-t border-line pt-3">
+          <li key={o.id} className="bubble bubble--in pop">
             <p className="text-xs text-ink-muted">
               {CATEGORY_LABELS[o.category]} · {FREQUENCY[o.frequency]} ·{" "}
               {o.evidence_strength} evidence

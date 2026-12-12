@@ -20,7 +20,7 @@ _Last updated: 2026-12-12, Phase 12 completion checkpoint._
   `intelligence_schema.py`).
 - **2026-12-12 (latest):** product renamed **S.E.E.N. — Summarising Everything Everyone
   Neglected** (UI, tab titles, API title, README, AGENTS; `_preamble_v1.md` keeps the old name
-  because released prompts are immutable). Theme is now a social-app look (owner asked for "like WhatsApp,
+  because released prompts are immutable). Theme is now a dark social-app look with chat-bubble results and composer-style inputs (owner asked for "like WhatsApp,
   Instagram and other social media"; original, no platform logos/branding): see `docs/ARCHITECTURE.md`. Preview without touching real
   data: `.claude/launch.json` `frontend-preview` (:3200, BACKEND_URL :8200); the :8200 backend must
   be started from a shell (macOS Documents permission), with DATA_DIR in the scratchpad. Stop the

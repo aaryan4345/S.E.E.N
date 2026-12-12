@@ -18,11 +18,11 @@ export function Evidence({ ids, evidence }: { ids: string[]; evidence: Record<st
         {messages.length === 1 ? "message" : "messages"}
         {days > 1 ? ` from ${days} days` : ""}
       </summary>
-      <ol className="mt-2 space-y-2 border-l border-line pl-3">
+      <ol className="mt-2 space-y-1.5">
         {messages
           .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
           .map((m) => (
-            <li key={m.id} className="text-sm">
+            <li key={m.id} className="bubble bubble--quote text-sm">
               <span className="font-medium">{nameOf(m.participant_id)}</span>{" "}
               <span className="font-mono text-[11px] text-ink-muted">
                 {formatDayTime(parseNaive(m.sent_at))} · {m.id}

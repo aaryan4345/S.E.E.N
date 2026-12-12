@@ -116,7 +116,7 @@ function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (
     <section>
       <SectionTitle>Meet the cast</SectionTitle>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {data.cast.map(person => <article key={person.participant_id} className="pop border border-line bg-paper-raised shadow-[var(--shadow-card)] p-5">
+        {data.cast.map(person => <article key={person.participant_id} className="bubble bubble--in pop p-5">
           <p className="font-mono text-xs uppercase tracking-widest text-signal">{person.role} · {person.archetype}</p>
           <h3 className="mt-2 font-display text-2xl">{nameOf(person.participant_id)}</h3>
           <p className="mt-3 text-sm text-ink-muted">{person.explanation}</p>
@@ -137,7 +137,7 @@ function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (
     <section>
       <SectionTitle>Episodes</SectionTitle>
       <ol className="mt-5 space-y-6">
-        {data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="pop border border-line bg-paper-raised shadow-[var(--shadow-card)] p-5 sm:p-7">
+        {data.episodes.map((episode, i) => <li key={`${episode.title}-${i}`} className="bubble bubble--in pop p-5 sm:p-7">
           <p className="font-mono text-xs uppercase tracking-widest text-signal">Episode {String(i + 1).padStart(2, "0")} · Spotlight: {episode.spotlight.map(nameOf).join(", ")}</p>
           <h4 className="mt-2 font-display text-2xl">{episode.title}</h4>
           <p className="mt-2 text-lg italic text-ink-muted">{episode.logline}</p>
@@ -148,7 +148,7 @@ function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (
       </ol>
     </section>
     <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-[2fr_1fr]"><div><SectionTitle>Finale</SectionTitle><Story text={data.finale} /></div><div><SectionTitle>Post-credit scene</SectionTitle><Story text={data.post_credit_scene} /></div></section>
-    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="pop-soft border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p></article>)}</div></section>
+    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="bubble bubble--in pop" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p></article>)}</div></section>
   </article>;
 }
 

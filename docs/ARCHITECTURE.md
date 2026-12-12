@@ -46,9 +46,14 @@ health, frontend shell + proxy). Everything else is design. Update when implemen
 - Frontend: Next.js 16.5 (App Router, `cacheComponents`), Tailwind v4 tokens in
   `src/app/globals.css`. Theme (owner's choice, 2026-12-12, replacing earlier anime and pirate looks): the
   clean style of messaging and photo-sharing apps, with no platform's logo, icons or exact brand
-  colours. Soft lavender background with blurred colour glows, a faint doodle pattern of chat icons
+  colours. Always dark (owner's choice, 2026-12-12; `color-scheme: dark`, print stays light): near-black
+  background with soft colour glows, a faint doodle pattern of chat icons
   and a few floating reaction emojis (`components/social-backdrop.tsx`; reactions off under
-  reduced motion); white rounded cards (`.anime-panel`, name kept), pill buttons (`.btn-3d`,
+  reduced motion); dark rounded cards (`.anime-panel`, name kept). Results are chat bubbles:
+  `.bubble--in` (left, with tail) for AI findings, `.bubble--out` (green, right) for the user's own
+  Ask AI question, `.bubble--quote` for quoted chat messages. Every select/textarea/text input in
+  `main` is a rounded composer bar (unlayered rule in globals.css); Ask AI has a round send button
+  and Return sends (Shift+Return = new line), pill buttons (`.btn-3d`,
   `.btn-cta` pink→violet gradient), pill `.badge`s, `.plaque` tabs as filter chips (current = ink),
   `.story-ring` gradient avatar rings, `.bubble--in/--out` chat bubbles, `.text-story` gradient
   words, `.title-card` bold ink headings (all in `@layer components` so utilities still win). The

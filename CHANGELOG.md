@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Dark mode and chat-style boxes
+- The whole site is now dark (always, by the owner's choice): near-black background, dark cards,
+  light text, retuned accents. Contrast still passes the WCAG AA scan in the e2e test.
+- Places you type (Ask AI, dropdowns, the universe name field) are rounded chat "composer" bars.
+  Ask AI has a round send button, and Return sends (Shift+Return adds a line).
+- Results are chat bubbles: findings, observations, traits, roasts, map items, group claims and
+  universe cards are incoming bubbles with a tail; your Ask AI question is a green outgoing bubble;
+  quoted chat messages are small bubbles.
+
 ## 2026-12-12 — "Evidence checked" removed
 - At the owner's request the Universe tab no longer shows the "Evidence checked · N messages"
   dropdown under cast cards and pairings, and group claims no longer carry an "Evidence checked"

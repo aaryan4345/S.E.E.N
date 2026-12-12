@@ -1,5 +1,5 @@
 /**
- * Site-wide scenery for the social-feed theme: a soft light background with blurred colour glows,
+ * Site-wide scenery for the social-feed theme: a near-black background with soft colour glows,
  * a faint doodle pattern of chat icons (speech bubbles, hearts, hashtags, at-signs, ticks) and a
  * few reaction emojis floating upwards. Original artwork, no platform's logo or exact branding.
  * Purely decorative: fixed behind the page, hidden from assistive tech and from print; the
@@ -16,7 +16,7 @@ const REACTIONS = [
 ] as const;
 
 // One tile of the doodle wallpaper, drawn as line icons.
-const DOODLE = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='#7c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
+const DOODLE = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='#c4b5fd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
 <path d='M20 30h44a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H38l-12 10v-10h-6a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/>
 <path d='M150 40c-6-8-20-4-18 7 2 8 18 18 18 18s16-10 18-18c2-11-12-15-18-7z'/>
 <path d='M40 140l-6 34M58 140l-6 34M28 151h34M26 163h34'/>
@@ -28,12 +28,12 @@ const DOODLE = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'
 export function SocialBackdrop() {
   return (
     <div aria-hidden className="social-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -left-40 -top-40 size-[34rem] rounded-full bg-[#f9a8d4] opacity-40 blur-3xl" />
-      <div className="absolute -right-32 top-24 size-[30rem] rounded-full bg-[#c4b5fd] opacity-45 blur-3xl" />
-      <div className="absolute -bottom-48 left-1/3 size-[36rem] rounded-full bg-[#fcd34d] opacity-25 blur-3xl" />
-      <div className="absolute bottom-10 -left-24 size-[22rem] rounded-full bg-[#86efac] opacity-25 blur-3xl" />
+      <div className="absolute -left-40 -top-40 size-[34rem] rounded-full bg-[#db2777] opacity-[0.16] blur-3xl" />
+      <div className="absolute -right-32 top-24 size-[30rem] rounded-full bg-[#7c3aed] opacity-[0.2] blur-3xl" />
+      <div className="absolute -bottom-48 left-1/3 size-[36rem] rounded-full bg-[#f59e0b] opacity-[0.09] blur-3xl" />
+      <div className="absolute bottom-10 -left-24 size-[22rem] rounded-full bg-[#10b981] opacity-[0.1] blur-3xl" />
       <div
-        className="absolute inset-0 opacity-[0.045]"
+        className="absolute inset-0 opacity-[0.05]"
         style={{ backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(DOODLE)}")` }}
       />
       {REACTIONS.map((r) => (

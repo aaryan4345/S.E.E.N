@@ -58,7 +58,7 @@ affected `docs/*`, and record unresolved issues.
   `frontend/node_modules/next/dist/docs/` for current APIs). Keep it committed; don't hand-edit.
 - TypeScript: strict mode, ESLint, functional components, shared UI primitives in
   `src/components/ui/`, feature components per module. No giant components.
-- Design: the owner replaced the §10 editorial look with a social-app (messaging/photo-feed) theme (2026-12-12, see
+- Design: the owner replaced the §10 editorial look with a dark social-app (messaging/photo-feed) theme with chat-bubble results (2026-12-12, see
   `docs/ARCHITECTURE.md`). Keep text on solid panels, keep contrast AA, no fake loaders. Otherwise
   follow `goal.md` §10 — consistent palette; no gradient/glass
   overload.

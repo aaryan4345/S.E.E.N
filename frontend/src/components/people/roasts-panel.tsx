@@ -116,7 +116,7 @@ export function RoastsPanel({
       ) : (
         <ol className="mt-6 space-y-5">
           {roasts.items.map((r) => (
-            <li key={r.id} className="pop-soft max-w-3xl border-l-2 border-signal pl-4">
+            <li key={r.id} className="bubble bubble--in pop max-w-3xl">
               <p className="font-display text-xl leading-snug">{r.text}</p>
               <Because
                 ids={r.observation_ids}

@@ -103,7 +103,7 @@ export function ProfileBody({
         </h3>
         <ul className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
           {profile.signature_traits.map((trait) => (
-            <li key={trait.name} className="pop-soft border-t border-ink pt-3">
+            <li key={trait.name} className="bubble bubble--in pop">
               <p className="font-medium">{trait.name}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                 {trait.explanation}

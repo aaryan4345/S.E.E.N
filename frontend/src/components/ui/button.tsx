@@ -2,12 +2,12 @@ import type { ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "danger" | "quiet";
 
-// Pill buttons (see .btn-3d in globals.css): pink-to-violet gradient for the main action, blue for
-// the rest, red for destructive ones. "quiet" stays a plain text link.
+// Pill buttons (see .btn-3d in globals.css): pink-to-violet gradient for the main action, a raised
+// dark pill for the rest, deep red for destructive ones. "quiet" stays a plain text link.
 const variants: Record<Variant, string> = {
-  primary: "btn-3d btn-cta bg-signal text-signal-ink",
-  secondary: "btn-3d bg-sky text-white",
-  danger: "btn-3d bg-error text-white",
+  primary: "btn-3d btn-cta text-white",
+  secondary: "btn-3d border border-line bg-paper-sunk text-ink",
+  danger: "btn-3d bg-[#b42318] text-white",
   quiet: "text-ink-muted hover:text-ink underline-offset-4 hover:underline px-0",
 };
 

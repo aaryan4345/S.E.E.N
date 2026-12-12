@@ -43,7 +43,7 @@ export function ConfirmDialog({
       }}
       aria-labelledby="confirm-title"
       aria-describedby="confirm-description"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper-raised p-6 text-ink shadow-xl backdrop:bg-ink/40"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper-raised p-6 text-ink shadow-xl backdrop:bg-black/70"
     >
       <h2 id="confirm-title" className="font-display text-2xl font-medium">
         {title}
