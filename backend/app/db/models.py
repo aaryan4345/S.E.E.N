@@ -165,6 +165,26 @@ class Artifact(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class ImageAsset(Base):
+    """Generated visual metadata; image bytes live under the configured private data directory."""
+
+    __tablename__ = "image_assets"
+    __table_args__ = (UniqueConstraint("universe_artifact_id", "subject"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    chat_id: Mapped[str] = mapped_column(ForeignKey("chats.id", ondelete="CASCADE"), index=True)
+    universe_artifact_id: Mapped[str] = mapped_column(
+        ForeignKey("artifacts.id", ondelete="CASCADE"), index=True
+    )
+    subject: Mapped[str] = mapped_column(String(80))
+    storage_key: Mapped[str] = mapped_column(String(80), unique=True)
+    mime_type: Mapped[str] = mapped_column(String(40))
+    model_id: Mapped[str] = mapped_column(String(80))
+    prompt_hash: Mapped[str] = mapped_column(String(64))
+    visual_spec: Mapped[dict[str, object]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Job(Base):
     """Background work with real progress. Interrupted jobs are marked failed, never 'done'."""
 

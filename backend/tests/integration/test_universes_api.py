@@ -159,3 +159,47 @@ def test_universe_rejects_custom_without_name(universe_client) -> None:  # type:
         json={"config": {"kind": "custom", "tone": "comedy", "custom_name": ""}},
     )
     assert response.status_code == 422
+
+
+def test_visual_assets_are_generated_on_demand_private_and_deleted_with_chat(
+    universe_client,
+) -> None:  # type: ignore[no-untyped-def]
+    client, provider = universe_client
+    chat_id = upload(client).json()["id"]
+    map_job = client.post(f"/api/chats/{chat_id}/intelligence", json={"consent": True}).json()[
+        "job"
+    ]
+    assert wait_for_job(client, map_job["id"])["status"] == "succeeded"
+    group_job = client.post(f"/api/chats/{chat_id}/group").json()["job"]
+    assert wait_for_job(client, group_job["id"])["status"] == "succeeded"
+    config = {"kind": "anime", "tone": "balanced", "custom_name": ""}
+    universe_job = client.post(f"/api/chats/{chat_id}/universe", json={"config": config}).json()[
+        "job"
+    ]
+    assert wait_for_job(client, universe_job["id"])["status"] == "succeeded"
+
+    queued = client.post(
+        f"/api/chats/{chat_id}/visuals", json={"config": config, "subject": "poster"}
+    )
+    assert queued.status_code == 202
+    assert wait_for_job(client, queued.json()["job"]["id"])["status"] == "succeeded"
+    ready = client.get(f"/api/chats/{chat_id}/visuals", params={"subject": "poster"}).json()
+    assert ready["status"] == "ready"
+    image = client.get(ready["asset"]["url"])
+    assert image.status_code == 200
+    assert image.headers["content-type"] == "image/png"
+    assert image.headers["cache-control"] == "private, no-store"
+    assert image.content.startswith(b"\x89PNG\r\n\x1a\n")
+    prompt = provider.image_prompts[0]
+    assert "Riya Kapoor" not in prompt and "Sam Wilson" not in prompt
+    assert "What time are we actually leaving?" not in prompt
+    assert "Do not infer anyone's real appearance" in prompt or "real person's face" in prompt
+
+    with client.app.state.db.session_factory() as db:  # type: ignore[attr-defined]
+        from app.db.models import ImageAsset
+
+        asset = db.query(ImageAsset).one()
+        image_path = client.app.state.settings.data_dir / "images" / chat_id / asset.storage_key  # type: ignore[attr-defined]
+        assert image_path.is_file()
+    assert client.delete(f"/api/chats/{chat_id}").status_code == 204
+    assert not image_path.exists()

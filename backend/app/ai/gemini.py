@@ -32,6 +32,7 @@ from app.ai.schema import serving_schema
 from app.ai.types import (
     CallRecord,
     CallRecorder,
+    GeneratedImage,
     ModelInfo,
     StructuredRequest,
     StructuredResult,
@@ -246,6 +247,114 @@ class GeminiProvider:
         )
 
     # -- public API -------------------------------------------------------------------------
+
+    async def generate_image(
+        self, *, prompt: str, model: str, job_id: str | None = None
+    ) -> GeneratedImage:
+        """Generate one image and record metadata only; prompt and bytes are never logged."""
+        started = time.perf_counter()
+        attempt = 0
+        failures = 0
+        while True:
+            attempt += 1
+            call_started = time.perf_counter()
+            try:
+                response = await asyncio.wait_for(
+                    self._client.aio.models.generate_content(
+                        model=model,
+                        contents=prompt,
+                        config=genai_types.GenerateContentConfig(
+                            response_modalities=["IMAGE"],
+                            image_config=genai_types.ImageConfig(aspect_ratio="1:1"),
+                        ),
+                    ),
+                    timeout=self._timeout_s + 10,
+                )
+                problem = _response_problem(response)
+                if problem is not None:
+                    raise problem
+                image_part = next(
+                    (part for part in (response.parts or []) if part.inline_data is not None), None
+                )
+                if image_part is None or image_part.inline_data is None:
+                    raise AIError(AIErrorCategory.INVALID_OUTPUT, detail="image missing")
+                mime_type = image_part.inline_data.mime_type or ""
+                data = image_part.inline_data.data
+                if mime_type not in {"image/png", "image/jpeg", "image/webp"} or not data:
+                    raise AIError(AIErrorCategory.INVALID_OUTPUT, detail="unsupported image format")
+                await self._record_image(
+                    model,
+                    job_id,
+                    attempt,
+                    "ok",
+                    _elapsed_ms(call_started),
+                    usage=_usage(response),
+                )
+                return GeneratedImage(data, mime_type, model, _elapsed_ms(started))
+            except genai_errors.APIError as exc:
+                error = classify_api_error(exc, max_retry_wait_s=self._max_retry_wait_s)
+            except _TIMEOUT_EXC:
+                error = AIError(AIErrorCategory.TIMEOUT, detail="image request timed out")
+            except _NETWORK_EXC as exc:
+                error = AIError(AIErrorCategory.NETWORK, detail=type(exc).__name__)
+            except AIError as exc:
+                await self._record_image(
+                    model, job_id, attempt, "invalid", _elapsed_ms(call_started), exc.category
+                )
+                raise
+            await self._record_image(
+                model, job_id, attempt, "error", _elapsed_ms(call_started), error.category
+            )
+            failures += 1
+            if not error.retryable or failures >= self._max_attempts:
+                raise error
+            await self._sleep(self._backoff_delay(failures, error.retry_after_s))
+
+    async def _record_image(
+        self,
+        model: str,
+        job_id: str | None,
+        attempt: int,
+        status: str,
+        latency_ms: int,
+        category: AIErrorCategory | None = None,
+        usage: TokenUsage | None = None,
+    ) -> None:
+        usage = usage or TokenUsage()
+        logger.info(
+            "ai image call",
+            extra=log_fields(
+                task="character_visual",
+                model=model,
+                prompt="character_visual_v1",
+                attempt=attempt,
+                status=status,
+                latency_ms=latency_ms,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                thinking_tokens=usage.thinking_tokens,
+                error_category=category.value if category else None,
+            ),
+        )
+        if self._recorder is None:
+            return
+        try:
+            await self._recorder(
+                CallRecord(
+                    task="character_visual",
+                    model=model,
+                    prompt_name="character_visual",
+                    prompt_version=1,
+                    attempt=attempt,
+                    status=status,
+                    latency_ms=latency_ms,
+                    usage=usage,
+                    error_category=category,
+                    job_id=job_id,
+                )
+            )
+        except Exception as exc:
+            logger.error("ai telemetry write failed", extra=log_fields(exc_type=type(exc).__name__))
 
     async def generate_structured[T: BaseModel](
         self, request: StructuredRequest[T]

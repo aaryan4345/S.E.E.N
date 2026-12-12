@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — Phase 8: Character visuals (implementation complete; live access blocked)
+- Added original symbolic art specs and on-demand Gemini requests for cast posters and character
+  portraits; visual generation uses a separate job and does not alter the text universe.
+- Added safe image type/size validation, private UUID-based per-chat file storage, session-protected
+  image delivery, cleanup on deletion/retention, and honest progress/retry/unavailable UI states.
+- Added migration `0005` for image metadata. No participant names or chat quotes are sent in visual
+  prompts.
+- Verification: backend 167 passed / 10 live tests deselected; Ruff, format and strict mypy pass.
+  Frontend lint, typecheck, 22 tests and Webpack build pass. Live synthetic image check was skipped
+  because the current free-tier key cannot access the configured image model; no image was created.
+  Phase 8 remains blocked on the account owner deciding whether to enable billing.
+
 ## 2026-12-12 — Phase 7: Fictional Universe Engine
 - Added a selectable universe/tone flow with named custom universes; one comparative, background
   job creates the full cast, original season outline, episodes and compatibility set.

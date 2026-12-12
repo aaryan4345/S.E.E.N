@@ -72,7 +72,7 @@ def session_info(current: CurrentSession) -> SessionResponse:
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_my_data(current: CurrentSession, db: DbDep, settings: SettingsDep) -> Response:
     """Delete this browser's session and every chat and derived result it owns."""
-    delete_session_data(db, current)
+    delete_session_data(db, current, settings.data_dir)
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     response.delete_cookie(
         settings.session_cookie_name,

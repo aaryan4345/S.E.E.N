@@ -126,8 +126,8 @@ def list_messages(
 
 
 @router.delete("/{chat_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_chat(chat_id: str, current: CurrentSession, db: DbDep) -> Response:
+def delete_chat(chat_id: str, request: Request, current: CurrentSession, db: DbDep) -> Response:
     chat = chat_service.get_owned_chat(db, current, chat_id)
-    chat_service.delete_chat(db, chat)
+    chat_service.delete_chat(db, chat, request.app.state.settings.data_dir)
     logger.info("chat deleted", extra=log_fields(chat_id=chat_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)

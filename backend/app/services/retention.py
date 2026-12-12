@@ -16,7 +16,7 @@ logger = logging.getLogger("app.retention")
 
 def sweep_once(database: Database) -> int:
     with database.session_factory() as db:
-        return purge_expired_chats(db)
+        return purge_expired_chats(db, data_dir=database.settings.data_dir)
 
 
 async def run_retention_sweeper(database: Database, interval_seconds: float) -> None:

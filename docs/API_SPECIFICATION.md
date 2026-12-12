@@ -1,6 +1,6 @@
 # API Specification
 
-Status: system, chat, statistics, stage-1, job, people/profile, group, pair and fictional-universe endpoints **implemented (Phases 1–7)**; the rest are planned. Endpoints are marked with the phase that implements them; update
+Status: system, chat, statistics, stage-1, job, people/profile, group, pair, fictional-universe and visual endpoints **implemented (Phases 1–8; live image access blocked by the current key tier)**; the rest are planned. Endpoints are marked with the phase that implements them; update
 this file as each lands. All routes are under `/api`, JSON unless noted, scoped to the caller's
 session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "request_id": "..."}}`.
 
@@ -30,8 +30,9 @@ session cookie. Errors: `{"error": {"category": "...", "message": "safe text", "
 | `POST /api/chats/{chat_id}/pairs` | **Implemented.** Body `{participant_a,participant_b}`; queue on-demand pair analysis. Requires consent and stage-1 map. | 6 |
 | `GET /api/chats/{chat_id}/universe?kind&tone&custom_name` | **Implemented.** Returns the selected configuration's job state or cached validated result, including cast, fictional season, compatibility and re-read message evidence. | 7 |
 | `POST /api/chats/{chat_id}/universe` | **Implemented.** Body `{config:{kind,tone,custom_name}}`; one comparative job creates cast, story and compatibility together. Requires consent, the conversation map and group portrait. Supports preset genres (`anime`, `superhero`, `sitcom`, `fantasy_kingdom`, `horror_movie`, `school_drama`) or a named custom setting. Each configuration is cached separately; every assignment is complete and every citation is checked before save. | 7 |
-| `POST /api/chats/{chat_id}/universes/{uid}/images` | Portraits/poster/covers | 8 |
-| `GET /api/images/{image_id}` | Authenticated image bytes | 8 |
+| `GET /api/chats/{chat_id}/visuals?subject=poster&kind&tone&custom_name` | **Implemented.** Returns image job state, visual specification and an authenticated image URL when ready. Subject is `poster` or a participant id such as `p2`. | 8 |
+| `POST /api/chats/{chat_id}/visuals` | **Implemented.** Body `{config:{kind,tone,custom_name},subject}`; queues one requested poster or character portrait. Requires consent and an existing universe. A separate job failure leaves the text universe intact. | 8 |
+| `GET /api/chats/{chat_id}/images/{image_id}` | **Implemented.** Session-protected image bytes with private/no-store caching; returns 404 for another session. | 8 |
 | `POST /api/chats/{chat_id}/wrapped` | Group or `participant_id` Wrapped | 9 |
 | `POST /api/chats/{chat_id}/lore` | Lore archive | 9 |
 | `POST /api/chats/{chat_id}/ask` | Grounded Q&A with evidence | 10 |

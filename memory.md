@@ -1,10 +1,12 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 7 completion checkpoint._
+_Last updated: 2026-12-12, Phase 8 implementation checkpoint._
 
 ## Current state
-- **Phases 0–7 COMPLETED.** Fictional universe creation, API, UI, and live verification are done.
-  Phase 8 (character visuals) is next and must not begin until the owner types `continue`.
+- **Phases 0–7 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
+  implemented; live image creation is unavailable to the current free-tier Gemini key. The text
+  universe remains usable. Do not make paid image requests or enable billing. Phase 9 must not start
+  until Phase 8 is resolved and the owner types `continue`.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -19,8 +21,8 @@ _Last updated: 2026-12-12, Phase 7 completion checkpoint._
     and that on the free tier Google may use them to improve its products.
   - Low free-tier rate limits: minimise calls (batch/cached stages), handle 429 with backoff and a
     clear "rate limited, retrying" job state; never fake results while waiting.
-  - Image models may be unavailable/limited on free tier — verify live in Phase 8, mark unavailable
-    honestly if so.
+  - Image generation is unavailable to the current free-tier key (verified in Phase 8). Keep the
+    UI unavailable state honest unless an account owner chooses and enables a billing tier.
 - Real export verified (2026-12-12): one iPhone group export in `private_samples/` (gitignored).
   Check it with an aggregate-only script — never print names or text.
 
@@ -208,3 +210,22 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   the portrait/poster/card UI with an honest retryable failure state. Verify a real generated image
   using only synthetic chat content; if free-tier image generation is unavailable, report it and
   keep the feature visibly unavailable.
+
+## Phase 8 checkpoint (2026-12-12)
+- Implemented provider image generation with retry/error classification and metadata-only telemetry;
+  visual jobs for on-demand group posters and individual character portraits; deterministic shared
+  visual direction and symbolic specs that exclude participant names and message quotes; 15 MB image
+  validation; private per-chat UUID storage; session-protected image reads; deletion on chat delete,
+  delete-all and retention expiry; Universe UI controls, progress, visual specs and retry/unavailable
+  states. Added migration `0005` for image metadata.
+- **Offline verification:** backend Ruff, format, strict mypy; 167 tests passed, 10 live tests
+  deselected. Frontend lint, typecheck, 22 tests and Webpack production build pass.
+- **Live image result:** one minimal synthetic illustration prompt was sent to the configured Gemini
+  image model; the API reported access/quota unavailable on the chosen free tier, so the live test
+  skipped. No image was produced or persisted. Google lists no free-tier availability for
+  `gemini-3.1-flash-image`. No paid call was made.
+- **Exact next step:** ask the account owner (and a parent/guardian if required) to decide whether to
+  enable Google AI Studio billing after reviewing current pricing, or keep images unavailable. Only
+  after an authorized billing-tier change, rerun `tests/live/test_visual_live.py`, then the Phase 8
+  acceptance UI/storage verification. Do not start Phase 9 until verified and the owner types
+  `continue`.

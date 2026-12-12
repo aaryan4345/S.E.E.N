@@ -1,8 +1,21 @@
 # AI Pipeline
 
 Status: **provider layer (Phase 3), stage 1 (Phase 4), per-person stages 2, 3, 5-matches,
-5-roasts and 6 (Phase 5), group/pair analysis (Phase 6), and fictional universe generation
-(Phase 7) implemented.**
+5-roasts and 6 (Phase 5), group/pair analysis (Phase 6), fictional universe generation
+(Phase 7), and on-demand visual generation (Phase 8) implemented.**
+
+### Implemented (Phase 8)
+- `app/pipeline/visuals.py` requests a single poster or character portrait only after a user asks.
+  It derives a shared style direction and per-character symbolic design from the saved universe
+  assignment, without passing chat quotes or participant names to the image model. Visual generation
+  is its own job and does not change the validated text universe.
+- Provider image output is format-checked, size-limited, written with owner-only permissions, and
+  served only after the caller's chat session is verified. Chat deletion and retention cleanup
+  remove image files. A failed or unavailable image request leaves the text universe available.
+- Image availability is tier/model dependent. The live synthetic check was skipped because the
+  configured `gemini-3.1-flash-image` model is unavailable to the current free-tier key, so no real
+  image has been generated. Image cost estimates remain unknown unless image-specific pricing is
+  supported.
 
 ### Implemented (Phase 7)
 - `app/pipeline/universe.py` creates one comparative cast, original series outline, episodes and

@@ -61,6 +61,16 @@ class StructuredResult[T: BaseModel]:
 
 
 @dataclass(frozen=True)
+class GeneratedImage:
+    """Provider-generated image bytes and their declared media type."""
+
+    data: bytes
+    mime_type: str
+    model: str
+    latency_ms: int
+
+
+@dataclass(frozen=True)
 class CallRecord:
     """Telemetry for one HTTP call to the provider. Deliberately has no prompt/response fields."""
 

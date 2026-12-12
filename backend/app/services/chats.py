@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import cast
 
 from sqlalchemy import delete, func, insert, select
@@ -24,6 +25,7 @@ from app.schemas.chats import (
     ParseWarningOut,
     ParticipantOut,
 )
+from app.services.image_storage import delete_chat_images
 
 _MAX_TITLE = 120
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
@@ -217,20 +219,32 @@ def message_page(
     )
 
 
-def delete_chat(db: Session, chat: Chat) -> None:
+def delete_chat(db: Session, chat: Chat, data_dir: Path | None = None) -> None:
     db.execute(delete(Chat).where(Chat.id == chat.id))
     db.commit()
+    if data_dir is not None:
+        delete_chat_images(data_dir, chat.id)
 
 
-def delete_session_data(db: Session, owner: BrowserSession) -> None:
+def delete_session_data(db: Session, owner: BrowserSession, data_dir: Path | None = None) -> None:
     """Delete the session; chats, participants and messages cascade."""
+    chat_ids = list(db.scalars(select(Chat.id).where(Chat.owner_session_id == owner.id)))
     db.execute(delete(BrowserSession).where(BrowserSession.id == owner.id))
     db.commit()
+    if data_dir is not None:
+        for chat_id in chat_ids:
+            delete_chat_images(data_dir, chat_id)
 
 
-def purge_expired_chats(db: Session, now: datetime | None = None) -> int:
+def purge_expired_chats(
+    db: Session, now: datetime | None = None, data_dir: Path | None = None
+) -> int:
+    expired_ids = list(db.scalars(select(Chat.id).where(Chat.expires_at <= (now or utcnow()))))
     result = db.execute(delete(Chat).where(Chat.expires_at <= (now or utcnow())))
     db.commit()
+    if data_dir is not None:
+        for chat_id in expired_ids:
+            delete_chat_images(data_dir, chat_id)
     return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 

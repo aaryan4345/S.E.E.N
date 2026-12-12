@@ -130,11 +130,25 @@ frontend); Phase 11 polishes and completes it.
   Gemini live test passed for Anime and Sitcom on one synthetic group; `ai_calls` confirmed no
   stage 1 or group work reran. Frontend lint, typecheck, 22 tests and Webpack build pass.
 
-## Phase 8 — Character visuals — NOT STARTED
+## Phase 8 — Character visuals — BLOCKED (2026-12-12)
 - **Tasks:** per-character visual spec; Gemini image generation via provider; storage +
   authenticated serving; portraits, poster, cards, episode covers where practical; graceful
   failure (analysis unaffected); franchise-safety handling.
 - **Acceptance:** live image generated and displayed; failure path shows honest error + retry.
+- **Implemented:** symbolic visual specifications, on-demand poster and per-character
+  portrait jobs, provider image generation with telemetry/retries, format/size validation, private
+  chat-scoped storage, session-checked serving, deletion/retention cleanup, visual UI with real
+  progress and retry/unavailable states. Added migration `0005` for generated-image metadata.
+- **Verification:** backend 167 passed / 10 live tests deselected; Ruff, format, strict mypy pass.
+  Frontend lint, typecheck, 22 tests and Webpack production build pass. Storage/API integration
+  tests cover private delivery, MIME/path validation and chat deletion. The single live image test
+  used a synthetic prompt and was skipped after Gemini denied image access on the free-tier key.
+  No image was created; the acceptance criterion requiring a live image displayed remains unmet.
+- **Action required from owner:** current Google Gemini free tier has no availability for the
+  configured image model. The account owner must decide whether to enable Google AI Studio billing
+  after reviewing current pricing. A parent/guardian should review and make that choice where
+  applicable. No paid request or billing change has been made. See
+  `docs/EXTERNAL_DEPENDENCIES.md`.
 
 ## Phase 9 — Chat Wrapped and Lore — NOT STARTED
 - **Tasks:** group + individual Wrapped from analytics with AI narration validated against

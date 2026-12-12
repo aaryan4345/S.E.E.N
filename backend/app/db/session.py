@@ -40,6 +40,7 @@ def create_db_engine(settings: Settings) -> Engine:
 
 class Database:
     def __init__(self, settings: Settings) -> None:
+        self.settings = settings
         self.engine = create_db_engine(settings)
         self.session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
 

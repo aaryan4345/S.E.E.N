@@ -36,6 +36,14 @@ mypy pass. The gated real-Gemini test passed (1 passed) on a synthetic 12-messag
 assertions confirmed the map/group stages were not called again. Frontend lint, typecheck and 22
 tests pass; Webpack production build passes. Turbopack still cannot bind its CSS worker here.
 
+Phase 8 implementation verification: backend 167 passed offline, 10 live tests deselected; Ruff,
+format and strict mypy pass. Storage/API tests cover on-demand fake-provider output (test double
+only), session-checked delivery, MIME/path validation and deletion cleanup. Frontend lint,
+typecheck, 22 tests and `next build --webpack` pass. The one live image test used only a synthetic
+prompt but was skipped because the configured Gemini image model is unavailable to the current
+free-tier key. No generated image was produced; image acceptance remains blocked until owner-side
+model access is enabled and live generation plus display can be verified.
+
 ## Layers
 
 | Layer | Tooling | Scope |

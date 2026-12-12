@@ -13,12 +13,17 @@ verification method.
 | Real WhatsApp export sample | Verify the parser against a genuine export (not only synthetic fixtures) | 2 | **USER** (optional, recommended) | WhatsApp → chat → Export chat → Without media; save the `.txt` in `private_samples/` (gitignored) | Agent parses it locally and reports only aggregate results (participant count, formats, warnings) — never contents | DONE (2026-12-12, verified) |
 | **Gemini API key** | All AI features | 3 (needed before Phase 3 can be verified) | **USER** | See "Gemini API key" below | `GET /api/health` reports `ai_configured: true`; live structured-call test passes | KEY CONFIGURED + ACCEPTED (2026-12-12: `ai_configured: true`; `models.list` returned 70 models). Live structured call: PASSED (Phase 3, 5/5 live tests) |
 | Gemini billing tier decision | Privacy (free-tier data use) + rate limits | 3 | **USER** | Decide free vs paid tier in Google AI Studio | Owner confirmation recorded in `memory.md` | DONE — owner chose **free tier** (2026-12-12) |
-| Gemini image model access | Phase 8 visuals | 8 | USER (key) / AGENT (verify) | Same key; image models may need paid tier. `gemini-3.1-flash-image` is listed for this key; generation untested | Live image-generation test | NOT STARTED |
+| Gemini image model access | Phase 8 visuals | 8 | **USER (account owner; parent/guardian review where applicable)** / AGENT (verify) | Current free-tier key cannot use `gemini-3.1-flash-image`. Account owner decides whether to review current [Google Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and enable billing. Agent will not change billing or make paid requests without explicit authorization. | Rerun live synthetic image test, then verify generated image through session-protected route and UI | AWAITING USER DECISION |
 | Hosting/deployment target | Production deploy | 12 | **USER** decision | To be proposed in Phase 12 | Deployed health check | NOT STARTED |
 | GitHub CLI (`gh`) | Optional PR workflow | — | USER (optional) | Not installed; not required | — | NOT REQUIRED |
 | Gemini free-tier quota for Phase 6 live verification | Run group/pair analysis against a synthetic chat only | 6 | AGENT | Used `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` for the live test; never use the owner's private export for this check | Group and pair outputs complete with validated citations | VERIFIED (2026-12-12: test passed, 1 passed in 15.48s) |
 
 ## Gemini API key (for Phase 3)
+
+For Phase 8 image generation, the configured model is `gemini-3.1-flash-image`. Google currently
+lists this model as unavailable on the free tier, and the live synthetic check confirmed the
+configured key cannot generate images. Any billing-tier change is an owner-side action; do not
+enable billing or run paid image requests without explicit authorization.
 
 1. Go to https://aistudio.google.com/apikey and sign in with your Google account.
 2. Click **Create API key** (choose or create a Google Cloud project when asked).

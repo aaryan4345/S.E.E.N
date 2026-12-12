@@ -1,7 +1,8 @@
 # Database Schema
 
 Status: `sessions` (`0001`), `chats`, `participants`, `messages` (`0002`), `ai_calls` (`0003`),
-`analytics`, `artifacts`, `jobs` (`0004`) **implemented**; `chats.ai_consent_at` added in `0004`.
+`analytics`, `artifacts`, `jobs` (`0004`), and `image_assets` (`0005`) **implemented**;
+`chats.ai_consent_at` added in `0004`.
 Implemented `artifacts` has no `qa`/`status`/`superseded_by` yet (added when needed); `jobs` has
 `error_message` (user-safe text) and `artifact_id`.
 Others are design. Implemented columns differ slightly from the draft: `chats` has
@@ -9,7 +10,10 @@ Others are design. Implemented columns differ slightly from the draft: `chats` h
 has an integer surrogate `id` (for a future FTS5 external-content table), `ordinal` unique per chat,
 `sent_at` (naive exporter-local time); no `ts_confidence` column (ambiguity is a chat-level warning).
 `messages_fts` is deferred to Phase 10. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
-Phases 5–6 add no tables: profiles are `artifacts` with kinds `behaviour_part`, `observations`,
+Phases 5–7 add no tables: profiles, group/pair results and universe drafts are `artifacts` with
+their respective kinds. Phase 8 adds only image metadata; the generated image bytes live outside the
+database in the private data directory and are deleted with their chat. Profiles use `artifacts`
+with kinds `behaviour_part`, `observations`,
 `personality_profile`, `character_matches`, `roasts` (subject = participant id, e.g. `p3`); group
 outputs use `group_analysis` (subject `group`) and `pair_analysis` (subject sorted IDs such as
 `p1:p3`). Jobs include `participant_profile`, `participant_roasts`, `group_analysis`, and
@@ -27,6 +31,6 @@ SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except th
 | `artifacts` | `id` UUID PK, `chat_id` FK, `kind`, `subject` (`chat`, `p3`, `p1:p4`, universe key), `prompt_version`, `schema_version`, `model_id`, `config_hash`, `data` JSON, `qa` JSON, `status`, `created_at` | Unique cache key over (`chat_id`,`kind`,`subject`,`prompt_version`,`schema_version`,`model_id`,`config_hash`) for the current artifact; regenerations keep history via `superseded_by`. |
 | `jobs` | `id` UUID PK, `chat_id` FK, `kind`, `params` JSON, `status` (`queued`/`running`/`succeeded`/`failed`/`cancelled`), `progress_done`, `progress_total`, `step_label`, `error_category`, `error_message_safe`, timestamps | Progress is written by real pipeline steps. |
 | `ai_calls` | **Implemented (`0003`).** `id`, `job_id` (nullable FK → `jobs`, `SET NULL`; `0004`), `task`, `model_id`, `prompt_name`, `prompt_version`, `attempt`, `status` (ok/error/invalid), `error_category`, `input_tokens`, `output_tokens`, `thinking_tokens`, `latency_ms`, `cost_estimate_usd` (0 on free tier, NULL if price unknown), `created_at` | One row per HTTP attempt. No prompt/response content. |
-| `images` | `id` UUID PK, `chat_id` FK, `artifact_id` FK, `kind`, `storage_key`, `spec_hash`, `status`, `created_at` | File lives under `data/images/`. |
+| `image_assets` | **Implemented (`0005`).** `id` UUID PK, `chat_id` FK, `universe_artifact_id` FK, `subject` (`poster` or participant id), `storage_key`, `mime_type`, `model_id`, `prompt_hash`, `visual_spec` JSON, `created_at` | Unique per universe artifact and subject. Bytes live under the private `data/images/<chat_id>/` directory; both foreign keys cascade. Paths use generated UUIDs and are resolved under the configured data root. |
 
 All child tables `ON DELETE CASCADE` from `chats`; deleting a session cascades to its chats.
