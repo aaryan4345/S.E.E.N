@@ -99,7 +99,7 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Open decisions / owner input pending
 - Whether the owner wants their real export run through Gemini (free tier ⇒ Google may use it).
   Not done without an explicit yes; the UI consent step is the normal way.
-- Deployment target: requirements in docs/DEPLOYMENT.md; owner to choose a host.
+- Deployment target: **this Mac + Cloudflare Tunnel** (owner, 2026-12-12). Waiting on the owner's dashboard setup (domain, tunnel, token file).
 
 ## Parser facts (Phase 2)
 - `app/parsing/` pure; version `whatsapp_txt_v1` stored per chat. Message IDs `m<ordinal>` count
@@ -300,4 +300,20 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
 - **Exact next step:** owner review of the Phase 12 report. Open owner decisions: hosting target,
   image billing (Phase 8), and whether to run the real export through Gemini. No further plan
   phases are defined after 12.
+
+## Deployment checkpoint (2026-12-12, after Phase 12)
+- Owner chose Cloudflare, then "Tunnel + this Mac" with their own domain. Cloudflare Containers
+  were rejected: ephemeral disk, and SQLite on an R2 FUSE mount is unsafe.
+- `deploy/mac/chat-universe.sh build|start|stop|status`: backend 127.0.0.1:8100 (production,
+  1 worker, TRUSTED_PROXY_HOPS=1), Next 127.0.0.1:3100, tunnel, caffeinate. State in
+  `~/.chat-universe/` (data, logs, run, bin/cloudflared, tunnel-token). The script rebuilds the
+  frontend when the backend URL it was built for changes (`run/built-for`).
+- Local production run verified: health `environment: production`, API docs 404, CSP present,
+  cookie HttpOnly + Secure + SameSite=Lax, ports bound to 127.0.0.1 only.
+- cloudflared 2026.12.0 in `~/.chat-universe/bin`: the release notes' hash is the **binary's**
+  hash, though it is labelled with the .tgz name.
+- **Exact next step:** once the owner reports the token file and public hostname are set up:
+  `stop`/`start`, check `tunnel.log` for a registered connection, then verify through the
+  owner's hostname: health, headers, cookie, that `X-Forwarded-For` gives the visitor IP (confirm
+  TRUSTED_PROXY_HOPS=1), and a synthetic upload and delete.
 

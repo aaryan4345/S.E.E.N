@@ -1,9 +1,50 @@
 # Deployment
 
-Status: **not deployed.** The production build and a production-mode run (Next.js `next start`
-in front of the backend) were verified locally in Phase 12. Choosing a hosting target is an
-owner decision, tracked in `docs/EXTERNAL_DEPENDENCIES.md`. This guide covers what any target
-must provide.
+Status: the chosen target is **this Mac behind a Cloudflare Tunnel** (owner decision,
+2026-12-12). The production-mode run on the Mac is verified locally; the public address is live
+only once the owner's tunnel is connected (see `docs/EXTERNAL_DEPENDENCIES.md`). The general
+requirements below apply to any host.
+
+## This Mac + Cloudflare Tunnel
+
+Cloudflare Containers were considered and rejected: their disk is ephemeral (a fresh disk on
+every wake), and SQLite cannot safely live on an R2 FUSE mount. The tunnel keeps the app
+unchanged: Cloudflare terminates HTTPS on your domain and forwards requests over an outbound
+connection to `cloudflared` on the Mac, so no router ports are opened.
+
+```
+visitor ──HTTPS──▶ Cloudflare edge ──tunnel──▶ cloudflared ──▶ Next.js 127.0.0.1:3100 ──▶ backend 127.0.0.1:8100
+```
+
+Everything runs from `deploy/mac/chat-universe.sh` (`build`, `start`, `stop`, `status`):
+
+- Production settings: `APP_ENV=production` (secure cookies, API docs off, key required), one
+  backend worker, `TRUSTED_PROXY_HOPS=1`. The Gemini key still comes from `backend/.env`.
+- Data, logs, pid files, the tunnel token and the `cloudflared` binary live in
+  `~/.chat-universe/` (mode 700), separate from the development database in `data/`.
+- Both servers listen on 127.0.0.1 only. `caffeinate -i` prevents idle sleep while the backend
+  runs; the site is down whenever the Mac sleeps, shuts down or loses its connection.
+- `cloudflared` 2026.12.0 was installed to `~/.chat-universe/bin` from Cloudflare's GitHub
+  release; the binary's SHA-256 matched the release notes and it is signed by Cloudflare Inc.
+  (Developer ID `68WVV388M8`).
+
+One-time Cloudflare setup (owner, in the Cloudflare dashboard):
+
+1. Add your domain to Cloudflare (its nameservers must point to Cloudflare).
+2. Zero Trust → Networks → Tunnels → create a tunnel of type Cloudflared and name it.
+3. On the install step, copy the shown command (it contains the token). In Terminal run
+   `pbpaste | grep -oE 'eyJ[A-Za-z0-9+/_=-]+' > ~/.chat-universe/tunnel-token && chmod 600 ~/.chat-universe/tunnel-token`
+   so the token goes straight from the clipboard into the file. Don't run the shown install
+   command: it would install a system service, and the script runs the tunnel instead.
+4. Add a public hostname (for example `chat.yourdomain.com`) with service type HTTP and URL
+   `127.0.0.1:3100`.
+5. Run `deploy/mac/chat-universe.sh stop` then `start`.
+
+Starting after a reboot: run `deploy/mac/chat-universe.sh start`. It is not started at login
+automatically, because a launch agent running Python from `~/Documents` needs macOS folder
+access for Python (see `memory.md`).
+
+Updating the app: `git pull`, then `stop`, `build`, `start`.
 
 ## Shape of a deployment
 
