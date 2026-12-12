@@ -71,7 +71,7 @@ export function UniverseStudio() {
     <header className="max-w-3xl">
       <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">Fiction</p>
       <h2 className="mt-3 font-display text-headline font-medium">Your group, recast</h2>
-      <p className="mt-3 leading-relaxed text-ink-muted">Build one original series with a cast chosen comparatively across the group, then explore the season and the combinations that make it work. Story events are fictional; character explanations show the conversation evidence behind each choice.</p>
+      <p className="mt-3 leading-relaxed text-ink-muted">Build one original series with a cast chosen comparatively across the group, then explore the season and the combinations that make it work. Story events are fictional; each character is based on how that person actually chats, and every explanation was checked against the messages.</p>
     </header>
     {chat.chat_type !== "group" && <Notice>Universe generation is available for group chats.</Notice>}
     <section className="flex flex-wrap items-end gap-4 border-y border-line py-6">
@@ -104,7 +104,7 @@ export function UniverseStudio() {
 function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (id: string | null) => string }) {
   const result = state.result;
   if (!result) return null;
-  const { data, evidence } = result;
+  const { data } = result;
   return <article className="space-y-12">
     <ShareSafePrint />
     <header className="border-b border-line pb-8">
@@ -126,7 +126,6 @@ function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (
             <Entry label="Character arc" value={person.character_arc} /><Entry label="Signature move" value={person.signature_move} />
             <Entry label="Catchphrase" value={person.catchphrase} />
           </dl>
-          <Evidence ids={person.message_ids} evidence={evidence} nameOf={nameOf} verdict={person.qa_verdict} />
         </article>)}
       </div>
     </section>
@@ -149,13 +148,10 @@ function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (
       </ol>
     </section>
     <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-[2fr_1fr]"><div><SectionTitle>Finale</SectionTitle><Story text={data.finale} /></div><div><SectionTitle>Post-credit scene</SectionTitle><Story text={data.post_credit_scene} /></div></section>
-    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="pop-soft border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p><Evidence ids={pair.message_ids} evidence={evidence} nameOf={nameOf} verdict={pair.qa_verdict} /></article>)}</div></section>
+    <section><SectionTitle>Compatibility, in this universe</SectionTitle><p className="mt-2 text-sm text-ink-muted">These are fictional team dynamics based on chat patterns, not real-world relationships.</p>{missingPairings(data.compatibility).length > 0 && <p className="mt-2 text-sm text-ink-muted">Left out because the chat doesn’t show it: {missingPairings(data.compatibility).join(", ")}.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2">{data.compatibility.map((pair, i) => <article className="pop-soft border-l-2 border-signal pl-4" key={`${pair.kind}-${i}`}><p className="font-mono text-xs uppercase tracking-widest text-ink-muted">{pair.kind.replaceAll("_", " ")}</p><h3 className="mt-1 font-medium">{pair.title}</h3><p className="mt-2 text-sm text-ink-muted">{pair.explanation}</p><p className="mt-2 text-xs">{pair.participant_ids.map(nameOf).join(" · ")}</p></article>)}</div></section>
   </article>;
 }
 
-function Evidence({ ids, evidence, nameOf, verdict }: { ids: string[]; evidence: Record<string, { text: string; participant_id: string | null }>; nameOf: (id: string | null) => string; verdict: string | null }) {
-  return <details className="mt-4 text-sm"><summary className="cursor-pointer text-signal">Evidence checked · {ids.length} message{ids.length === 1 ? "" : "s"}{verdict === "WEAK_EVIDENCE" ? " · limited support" : ""}</summary><ul className="mt-2 space-y-2">{ids.map(id => <li key={id} className="pop-soft rounded bg-paper-raised p-3"><span className="font-mono text-xs text-ink-muted">{nameOf(evidence[id]?.participant_id ?? null)}</span><p className="mt-1">{evidence[id]?.text ?? "Evidence unavailable"}</p></li>)}</ul></details>;
-}
 /** Long story text; the model may separate paragraphs with blank lines. */
 function Story({ text }: { text: string }) {
   return <div className="mt-3 space-y-3 leading-relaxed">{text.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>;

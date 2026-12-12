@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — "Evidence checked" removed
+- At the owner's request the Universe tab no longer shows the "Evidence checked · N messages"
+  dropdown under cast cards and pairings, and group claims no longer carry an "Evidence checked"
+  tag ("Limited evidence" still shows when the review found weak support). Citations are still
+  validated and reviewed before anything is saved; only the display is gone.
+
 ## 2026-12-12 — Image generation options removed
 - At the owner's request the Universe tab no longer offers artwork: the "Create the cast poster"
   panel, the per-character "Character portrait" buttons and the note about Gemini image access
