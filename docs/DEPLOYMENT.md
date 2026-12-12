@@ -1,7 +1,21 @@
 # Deployment
 
-Status: **live on this Mac through a Cloudflare quick tunnel** (owner decision, 2026-12-12).
-A quick tunnel needs no Cloudflare account. Its random `*.trycloudflare.com` address changes on
+Status: **live on this Mac at a permanent free address through Tailscale Funnel**:
+`https://<mac>.<tailnet>.ts.net` (exact address: `deploy/mac/chat-universe.sh status`) (owner decision, 2026-12-12). The marker file
+`~/.chat-universe/use-tailscale` selects this mode in `deploy/mac/chat-universe.sh`; Funnel is kept
+in Tailscale's own config (`tailscale funnel --bg 3100`), so it survives script restarts and reboots,
+and `stop` turns it off. The address is built from the Mac's name and the tailnet name, so renaming
+the Mac in Tailscale changes it. One-time setup: install the Tailscale app, sign in, approve Funnel
+for the tailnet at the link `tailscale funnel` prints.
+
+Verified through Funnel from a public DNS resolver (2026-12-12): page, health, a fictional upload,
+statistics and delete (204, then 404), `Secure` + `HttpOnly` session cookie, and the restart path
+keeps the address. Measured forwarding: Funnel **replaces** `X-Forwarded-For` with the visitor's
+public IP (a forged entry is dropped; one entry arrives, equal to the caller's public IP) and adds
+`Tailscale-Funnel-Request`, so `TRUSTED_PROXY_HOPS=1` stays correct.
+
+Earlier (before Tailscale): a Cloudflare quick tunnel, kept as the fallback when the marker file is
+absent. A quick tunnel needs no Cloudflare account. Its random `*.trycloudflare.com` address changes on
 every tunnel restart (`deploy/mac/chat-universe.sh status` prints it), and Cloudflare intends it
 for testing. Moving to a stable address on the owner's own domain is the named-tunnel setup
 below, and needs a Cloudflare account and a domain. The general requirements further down apply
@@ -33,7 +47,8 @@ Everything runs from `deploy/mac/chat-universe.sh` (`build`, `start`, `stop`, `s
   `gemini-3.5-flash` took 10–180 s per call and ran out of daily quota). The Gemini key still
   comes from `backend/.env`.
 - `restart` restarts backend and frontend but keeps the tunnel, so a quick tunnel's address
-  stays the same; `stop` + `start` gives a quick tunnel a new address.
+  stays the same; `stop` + `start` gives a quick tunnel a new address. The Tailscale address never
+  changes.
 - Data, logs, pid files, the tunnel token and the `cloudflared` binary live in
   `~/.chat-universe/` (mode 700), separate from the development database in `data/`.
 - Both servers listen on 127.0.0.1 only. `caffeinate -i` prevents idle sleep while the backend

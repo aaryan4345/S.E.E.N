@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Permanent free web address
+- The site now runs at https://<mac>.<tailnet>.ts.net (see `deploy/mac/chat-universe.sh status`) through Tailscale Funnel
+  (free) instead of a temporary trycloudflare.com address that changed on every tunnel restart.
+- `deploy/mac/chat-universe.sh` gains a Tailscale mode (marker file
+  `~/.chat-universe/use-tailscale`); `status` prints the address and `stop` turns Funnel off.
+  The Cloudflare quick tunnel remains the fallback.
+- Checked that Funnel passes the visitor's real IP in `X-Forwarded-For` (forged entries are
+  dropped), so rate limiting stays correct with `TRUSTED_PROXY_HOPS=1`.
+
 ## 2026-12-12 — Dark mode and chat-style boxes
 - The whole site is now dark (always, by the owner's choice): near-black background, dark cards,
   light text, retuned accents. Contrast still passes the WCAG AA scan in the e2e test.

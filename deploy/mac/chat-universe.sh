@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run Your Chat Universe in production mode on this Mac, behind a Cloudflare Tunnel.
+# Run S.E.E.N. in production mode on this Mac, behind Tailscale Funnel or a Cloudflare Tunnel.
 #
 #   deploy/mac/chat-universe.sh build    # build the frontend for production
 #   deploy/mac/chat-universe.sh start    # start backend, frontend and tunnel
@@ -10,7 +10,10 @@
 # Everything listens on 127.0.0.1 only; the tunnel is the only way in. The Gemini key stays in
 # backend/.env; production settings below override the rest of that file.
 #
-# Tunnel modes:
+# Tunnel modes (the first that applies wins):
+#   - Tailscale Funnel (free, permanent https://<mac>.<tailnet>.ts.net address): install the
+#     Tailscale app, sign in, then `touch ~/.chat-universe/use-tailscale`. Funnel is configured in
+#     Tailscale itself (it survives restarts of this script and of the Mac); `stop` turns it off.
 #   - Named tunnel (your own domain): put the tunnel token from the Cloudflare dashboard in
 #     ~/.chat-universe/tunnel-token (chmod 600). cloudflared reads it from that file, so it never
 #     appears on a command line.
@@ -24,6 +27,7 @@ DATA_DIR="$HOME_DIR/data"
 LOG_DIR="$HOME_DIR/logs"
 RUN_DIR="$HOME_DIR/run"
 TOKEN_FILE="$HOME_DIR/tunnel-token"
+TAILSCALE_FLAG="$HOME_DIR/use-tailscale"
 BACKEND_PORT="${BACKEND_PORT:-8100}"
 FRONTEND_PORT="${FRONTEND_PORT:-3100}"
 BACKEND_URL="http://127.0.0.1:$BACKEND_PORT"
@@ -106,7 +110,37 @@ start_frontend() {
   echo "frontend $FRONTEND_URL"
 }
 
+tailscale_cli() {
+  if command -v tailscale >/dev/null 2>&1; then command -v tailscale
+  elif [[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]]; then echo /Applications/Tailscale.app/Contents/MacOS/Tailscale
+  else return 1; fi
+}
+use_tailscale() { [[ -f "$TAILSCALE_FLAG" ]]; }
+
+tailscale_url() {
+  local ts; ts="$(tailscale_cli)" || return 1
+  "$ts" status --json 2>/dev/null | "$FRAMEWORK_PY" -c 'import json,sys; n=json.load(sys.stdin)["Self"]["DNSName"].rstrip("."); print("https://"+n)'
+}
+
+start_funnel() {
+  local ts
+  if ! ts="$(tailscale_cli)"; then
+    echo "Tailscale is not installed; running without a public address (local only)." >&2
+    return
+  fi
+  # --bg keeps the funnel in Tailscale's own config, so no process of ours has to stay running.
+  "$ts" funnel --bg --yes "$FRONTEND_PORT" >>"$LOG_DIR/tunnel.log" 2>&1 \
+    || { echo "Tailscale Funnel could not start; see $LOG_DIR/tunnel.log" >&2; return 1; }
+  echo "tunnel   $(tailscale_url) (Tailscale Funnel)"
+}
+
+stop_funnel() {
+  local ts; ts="$(tailscale_cli)" || return 0
+  "$ts" funnel --https=443 off >/dev/null 2>&1 && echo "stopped tailscale funnel" || true
+}
+
 start_tunnel() {
+  if use_tailscale; then start_funnel; return; fi
   if is_running tunnel; then echo "tunnel already running"; return; fi
   if ! command -v cloudflared >/dev/null 2>&1; then
     echo "cloudflared is not installed; running without a tunnel (local only)." >&2
@@ -154,13 +188,18 @@ status() {
     if is_running "$name"; then echo "$name: running (pid $(cat "$RUN_DIR/$name.pid"))"; else echo "$name: stopped"; fi
   done
   curl -sf "$FRONTEND_URL/api/health" && echo || echo "health: not reachable at $FRONTEND_URL"
-  if is_running tunnel && [[ ! -f "$TOKEN_FILE" ]]; then echo "public address: $(quick_url)"; fi
+  if use_tailscale; then
+    local ts funnel=""
+    ts="$(tailscale_cli)" && funnel="$("$ts" funnel status 2>/dev/null || true)"
+    if [[ "$funnel" == *"Funnel on"* ]]; then echo "public address: $(tailscale_url) (Tailscale Funnel)"
+    else echo "tailscale funnel: off"; fi
+  elif is_running tunnel && [[ ! -f "$TOKEN_FILE" ]]; then echo "public address: $(quick_url)"; fi
 }
 
 case "${1:-}" in
   build) build ;;
   start) start_backend; start_frontend; start_tunnel; keep_awake ;;
-  stop) stop_one tunnel; stop_one frontend; stop_one caffeinate; stop_one backend ;;
+  stop) stop_one tunnel; if use_tailscale; then stop_funnel; fi; stop_one frontend; stop_one caffeinate; stop_one backend ;;
   # Restart the app but keep the tunnel (a quick tunnel gets a new address when it restarts).
   restart) stop_one frontend; stop_one caffeinate; stop_one backend; start_backend; start_frontend; start_tunnel; keep_awake ;;
   status) status ;;

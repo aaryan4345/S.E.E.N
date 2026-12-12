@@ -126,7 +126,12 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 ## Open decisions / owner input pending
 - Whether the owner wants their real export run through Gemini (free tier ⇒ Google may use it).
   Not done without an explicit yes; the UI consent step is the normal way.
-- Deployment: **live on this Mac via a Cloudflare quick tunnel** (owner, 2026-12-12; no Cloudflare account or domain yet). The address changes on each tunnel restart.
+- Deployment: **live on this Mac at the permanent free address https://<mac>.<tailnet>.ts.net (see `deploy/mac/chat-universe.sh status`)
+  via Tailscale Funnel** (owner, 2026-12-12; owner signed in to Tailscale and approved Funnel). The
+  marker `~/.chat-universe/use-tailscale` selects it; the old Cloudflare quick tunnel is stopped and
+  remains the fallback without the marker. `deploy/mac/chat-universe.sh status` prints the address.
+  Test the public path from this Mac with `--resolve host:443:<IP from dig @1.1.1.1>` (local
+  lookups go through the tailnet instead).
 
 ## Parser facts (Phase 2)
 - `app/parsing/` pure; version `whatsapp_txt_v1` stored per chat. Message IDs `m<ordinal>` count
