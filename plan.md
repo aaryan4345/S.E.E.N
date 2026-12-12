@@ -107,9 +107,11 @@ frontend); Phase 11 polishes and completes it.
   separate verdict-style QA with weak-claim labels and filtering, Group dashboard, versioned
   pronoun-safe individual/group/pair prompts, and offline API/schema tests. The 100k analytics
   timing test now passes (8.76s) with bounded per-calculation caches; its threshold is unchanged.
-- **Live result:** the synthetic-chat run completed stage 1, group analysis, and claim QA with
-  validated evidence. The pair request returned HTTP 429, so pair live verification remains pending.
-- **Remaining to complete:** rerun the gated group/pair live test when Gemini quota permits.
+- **Live result:** the synthetic-chat group/pair test passed with
+  `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` (1 passed in 15.48s); group and pair citations were
+  validated. An earlier attempt using Gemini 3.6 Flash hit HTTP 429 at pair analysis.
+- **Remaining to complete:** owner review of the Phase 6 report. Keep Phase 7 unstarted until the
+  owner reviews and types `continue`.
 
 ## Phase 7 — Fictional Universe Engine — NOT STARTED
 - **Tasks:** universe/tone selection incl. custom; comparative cast assignment in one call;

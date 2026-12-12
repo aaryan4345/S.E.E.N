@@ -182,12 +182,9 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
 - **Verification:** backend Ruff/format/mypy clean; full offline suite 157 passed, 8 deselected;
   frontend lint/typecheck and 22 tests pass; production build passes with Webpack. Default
   Turbopack cannot start a CSS worker in this environment.
-- **Live verification (2026-12-12):** ran the gated test on its fictional chat with network access.
-  The map, group analysis and separate group claim-QA call succeeded; group evidence assertions
-  passed. The subsequent pair request received HTTP 429 and failed the test. Do not report the
-  whole live test as passed; pair behavior remains unverified. No private export was sent.
-- **Exact next step:** after Gemini quota permits, rerun
-  `cd backend && .venv/bin/python -m pytest -m live -s tests/live/test_group_live.py` (use
-  `python -m pytest`; the generated pytest launcher has a stale shebang). If it returns HTTP 429,
-  record the outcome and wait. Do not mark Phase 6 complete or start Phase 7 until pair validation
-  succeeds and the owner reviews the phase report.
+- **Live verification (2026-12-12):** first attempt on the synthetic chat completed map, group
+  analysis, claim QA and group evidence assertions, then hit HTTP 429 on pair analysis using Gemini
+  3.6 Flash. Retried with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite`; the complete group/pair test
+  passed (1 passed in 15.48s), including pair evidence validation. No private export was sent.
+- **Exact next step:** present the Phase 6 report for owner review. Keep Phase 7 unstarted until the
+  owner reviews the report and types `continue`.

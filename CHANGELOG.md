@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-12 — Phase 6 group analysis (implementation ready; live check pending)
+## 2026-12-12 — Phase 6 group analysis (live check verified; owner review pending)
 - Added evidence-cited group portraits, computed reply adjacency, evidence-backed awards, and
   on-demand pair analysis behind consent and conversation-map prerequisites.
 - Added a Group dashboard with group patterns, message evidence, reply connections, pair selection,
@@ -10,8 +10,9 @@
   100k-message performance check passes without changing its threshold.
 - Verification: backend 157 passed / 8 live tests deselected; Ruff, format and strict mypy pass.
   Frontend 22 tests, lint, typecheck and Webpack production build pass. Live Gemini group/pair
-  test: stage 1, group analysis and QA succeeded; the pair request received HTTP 429, leaving pair
-  live verification incomplete.
+  Live Gemini group/pair test passed with `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` (1 passed in
+  15.48s); stage 1, group analysis, claim QA and pair analysis all succeeded on the synthetic chat.
+  Earlier attempt using Gemini 3.6 Flash hit its daily quota at the pair request.
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 

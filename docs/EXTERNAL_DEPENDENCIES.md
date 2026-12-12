@@ -16,7 +16,7 @@ verification method.
 | Gemini image model access | Phase 8 visuals | 8 | USER (key) / AGENT (verify) | Same key; image models may need paid tier. `gemini-3.1-flash-image` is listed for this key; generation untested | Live image-generation test | NOT STARTED |
 | Hosting/deployment target | Production deploy | 12 | **USER** decision | To be proposed in Phase 12 | Deployed health check | NOT STARTED |
 | GitHub CLI (`gh`) | Optional PR workflow | — | USER (optional) | Not installed; not required | — | NOT REQUIRED |
-| Gemini free-tier quota for Phase 6 live verification | Run group/pair analysis against a synthetic chat only | 6 | AGENT (retry after quota availability) | Re-run the live group/pair test when quota permits; never use the owner's private export for this check | Group and pair outputs complete with validated citations | PARTIAL: stage 1, group analysis, and group QA succeeded; pair request returned HTTP 429 |
+| Gemini free-tier quota for Phase 6 live verification | Run group/pair analysis against a synthetic chat only | 6 | AGENT | Used `GEMINI_TEXT_MODEL=gemini-3.1-flash-lite` for the live test; never use the owner's private export for this check | Group and pair outputs complete with validated citations | VERIFIED (2026-12-12: test passed, 1 passed in 15.48s) |
 
 ## Gemini API key (for Phase 3)
 
