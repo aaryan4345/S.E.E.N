@@ -15,7 +15,7 @@ horror movie.
 - **People** — evidence-backed personality profiles, behavioural patterns, fictional character
   matches and personalised (safe) roasts.
 - **Group** — group personality, dynamics, inside jokes and evidence-backed awards.
-- **Fictional Universe** — a full cast, roles, powers, story arcs, episodes and artwork for your
+- **Fictional Universe** — a full cast, roles, powers, story arcs and episodes for your
   group in the universe you pick.
 - **Chat Wrapped** — a recap built from real, calculated statistics.
 - **Lore** — the group's inside jokes, traditions and timeline.

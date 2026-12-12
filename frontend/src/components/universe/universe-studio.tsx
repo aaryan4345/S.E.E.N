@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@/components/chats/chat-context";
 import { AnalysisProgress } from "@/components/map/analysis-progress";
 import { ShareSafePrint } from "@/components/ui/share-safe-print";
 import {
   ApiError, getUniverse, startUniverse, type UniverseConfig, type UniverseKind,
-  type UniverseState, type UniverseTone, getVisual, startVisual, type VisualState,
+  type UniverseState, type UniverseTone,
 } from "@/lib/api";
 
 const kinds: { value: UniverseKind; label: string }[] = [
@@ -97,12 +96,12 @@ export function UniverseStudio() {
     {error && <Notice>{error} <button className="ml-2 text-signal underline" onClick={() => void refresh()}>Retry</button></Notice>}
     {currentState?.job && ["queued", "running"].includes(currentState.status) && <AnalysisProgress job={currentState.job} title="Building your fictional universe" note="The cast, season, and compatibility are generated together so the story stays coherent." />}
     {currentState?.status === "failed" && <Notice>{currentState.job?.error_message ?? "Universe generation failed."} <button className="ml-2 text-signal underline" onClick={create}>Try again</button></Notice>}
-    {currentState?.result && <UniverseResultView chatId={chatId} state={currentState} nameOf={nameOf} />}
+    {currentState?.result && <UniverseResultView state={currentState} nameOf={nameOf} />}
     {!state && config.kind === "custom" && !config.custom_name.trim() && <p className="text-sm text-ink-muted">Enter a name for your custom setting to check whether a saved version exists.</p>}
   </div>;
 }
 
-function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: UniverseState; nameOf: (id: string | null) => string }) {
+function UniverseResultView({ state, nameOf }: { state: UniverseState; nameOf: (id: string | null) => string }) {
   const result = state.result;
   if (!result) return null;
   const { data, evidence } = result;
@@ -114,13 +113,10 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
       <p className="mt-3 text-xl text-ink-muted">{data.tagline}</p>
       <p className="mt-6 max-w-3xl leading-relaxed">{data.group_identity}</p>
     </header>
-    <p className="text-xs text-ink-muted">Artwork is generated only when you ask for it. Gemini image access may require billing and may be unavailable on the free tier.</p>
-    <VisualPanel chatId={chatId} config={state.config} subject="poster" title="Create the cast poster" />
     <section>
       <SectionTitle>Meet the cast</SectionTitle>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {data.cast.map(person => <article key={person.participant_id} className="pop border border-line bg-paper-raised shadow-[var(--shadow-card)] p-5">
-          <VisualPanel chatId={chatId} config={state.config} subject={person.participant_id} title="Character portrait" />
           <p className="font-mono text-xs uppercase tracking-widest text-signal">{person.role} · {person.archetype}</p>
           <h3 className="mt-2 font-display text-2xl">{nameOf(person.participant_id)}</h3>
           <p className="mt-3 text-sm text-ink-muted">{person.explanation}</p>
@@ -159,41 +155,6 @@ function UniverseResultView({ chatId, state, nameOf }: { chatId: string; state: 
 
 function Evidence({ ids, evidence, nameOf, verdict }: { ids: string[]; evidence: Record<string, { text: string; participant_id: string | null }>; nameOf: (id: string | null) => string; verdict: string | null }) {
   return <details className="mt-4 text-sm"><summary className="cursor-pointer text-signal">Evidence checked · {ids.length} message{ids.length === 1 ? "" : "s"}{verdict === "WEAK_EVIDENCE" ? " · limited support" : ""}</summary><ul className="mt-2 space-y-2">{ids.map(id => <li key={id} className="pop-soft rounded bg-paper-raised p-3"><span className="font-mono text-xs text-ink-muted">{nameOf(evidence[id]?.participant_id ?? null)}</span><p className="mt-1">{evidence[id]?.text ?? "Evidence unavailable"}</p></li>)}</ul></details>;
-}
-function VisualPanel({ chatId, config, subject, title }: { chatId: string; config: UniverseConfig; subject: string; title: string }) {
-  const [state, setState] = useState<VisualState | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const refresh = useCallback(async () => {
-    try { setState(await getVisual(chatId, config, subject)); setError(""); }
-    catch (e) { setError(e instanceof ApiError ? e.message : "Artwork status could not be loaded."); }
-  }, [chatId, config, subject]);
-  useEffect(() => { const timer = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(timer); }, [refresh]);
-  useEffect(() => {
-    if (!state || !["queued", "running"].includes(state.status)) return;
-    const timer = window.setTimeout(() => void refresh(), 2200);
-    return () => window.clearTimeout(timer);
-  }, [state, refresh]);
-  const create = async () => {
-    setBusy(true); setError("");
-    try { setState(await startVisual(chatId, config, subject)); }
-    catch (e) { setError(e instanceof ApiError ? e.message : "Artwork could not be started."); }
-    finally { setBusy(false); }
-  };
-  const matches = state?.subject === subject && state.config.kind === config.kind && state.config.tone === config.tone && state.config.custom_name === config.custom_name;
-  const current = matches ? state : null;
-  return <section className="border-y border-line py-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h3 className="font-medium">{title}</h3>
-      {current?.asset ? <p className="text-xs text-ink-muted">Original artwork · {current.asset.mime_type}</p> : <button type="button" className="rounded border border-line px-3 py-2 text-sm disabled:opacity-50" onClick={() => void create()} disabled={busy || !current?.ai_available || ["queued", "running"].includes(current?.status ?? "")}>{current?.status === "unavailable" ? "Retry image generation" : "Generate artwork"}</button>}
-    </div>
-    {current?.job && ["queued", "running"].includes(current.status) && <p className="mt-3 text-sm text-ink-muted" aria-live="polite">{current.status === "queued" ? "Waiting for image generation…" : current.job.step_label}</p>}
-    {current?.status === "unavailable" && <p role="status" className="mt-3 text-sm text-ink-muted">Image generation is unavailable for this Gemini tier or model. Your text universe is still ready.</p>}
-    {current?.status === "failed" && <p role="alert" className="mt-3 text-sm text-ink-muted">{current.job?.error_message ?? "The artwork could not be generated."} <button className="text-signal underline" onClick={() => void create()}>Try again</button></p>}
-    {error && <p role="alert" className="mt-3 text-sm text-ink-muted">{error} <button className="text-signal underline" onClick={() => void refresh()}>Retry</button></p>}
-    {current?.asset && <Image src={current.asset.url} alt={title} width={960} height={960} unoptimized className="mt-4 h-auto max-h-[36rem] w-full rounded-sm object-contain" />}
-    {current?.visual_spec && <details className="mt-3 text-xs text-ink-muted"><summary className="cursor-pointer">Visual direction</summary><p className="mt-2">{current.visual_spec.style_direction} {current.visual_spec.composition}</p></details>}
-  </section>;
 }
 /** Long story text; the model may separate paragraphs with blank lines. */
 function Story({ text }: { text: string }) {

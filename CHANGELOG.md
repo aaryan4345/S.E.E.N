@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Image generation options removed
+- At the owner's request the Universe tab no longer offers artwork: the "Create the cast poster"
+  panel, the per-character "Character portrait" buttons and the note about Gemini image access
+  are gone, along with the frontend's visuals API client. The backend `/visuals` endpoints and
+  job remain but nothing in the site calls them (Phase 8 stays blocked; no image requests are made).
+
 ## 2026-12-12 — Faster site
 - Up to three AI jobs run at once (`JOB_CONCURRENCY`, default 3), so one chat's universe no
   longer waits behind another chat's profiles. Jobs that read each other's results still take

@@ -3,6 +3,9 @@
 _Last updated: 2026-12-12, Phase 12 completion checkpoint._
 
 ## Current state
+- **2026-12-12 (latest):** image generation options removed from the UI at the owner's request
+  (Universe tab: poster panel and character portrait buttons; `getVisual`/`startVisual` gone from
+  `src/lib/api.ts`). Backend visuals routes/job/tables still exist, unused by the site.
 - **2026-12-12 (latest):** speed — job runner runs up to `JOB_CONCURRENCY`=3 jobs at once with
   per-chat lanes (`app/jobs/runner.py`); over-long citation lists trimmed everywhere
   (`keep_first`), removing the most common repair turn; frontend caches chat/stats/messages per

@@ -628,23 +628,6 @@ export const getUniverse = (chatId: string, config: UniverseConfig) =>
 export const startUniverse = (chatId: string, config: UniverseConfig) =>
   apiPost<UniverseState>(`${chatPath(chatId)}/universe`, { config });
 
-export type VisualSubject = "poster" | string;
-export type VisualState = {
-  status: "not_started" | "queued" | "running" | "failed" | "ready" | "unavailable";
-  config: UniverseConfig; subject: string; ai_available: boolean; job: Job | null;
-  asset: null | { id: string; subject: string; mime_type: string; url: string;
-    visual_spec: { style_direction: string; character_design: string; composition: string };
-    created_at: string };
-  visual_spec: null | { style_direction: string; character_design: string; composition: string };
-};
-const visualQuery = (config: UniverseConfig, subject: string) => new URLSearchParams({
-  kind: config.kind, tone: config.tone, custom_name: config.custom_name, subject,
-}).toString();
-export const getVisual = (chatId: string, config: UniverseConfig, subject: string) =>
-  apiGet<VisualState>(`${chatPath(chatId)}/visuals?${visualQuery(config, subject)}`);
-export const startVisual = (chatId: string, config: UniverseConfig, subject: string) =>
-  apiPost<VisualState>(`${chatPath(chatId)}/visuals`, { config, subject });
-
 export type WrappedState = {
   status: AnalysisStatus; year: number; participant_id: string | null; job: Job | null;
   artifact_id: string | null; created_at: string | null; facts: Record<string, unknown> | null;
