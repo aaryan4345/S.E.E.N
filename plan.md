@@ -160,13 +160,21 @@ frontend); Phase 11 polishes and completes it.
   A separate live synthetic test passed (1 passed) with `gemini-3.1-flash-lite`. Frontend lint,
   typecheck, 22 tests and Webpack production build pass.
 - **Phase 8 remains BLOCKED:** Phase 9 proceeded after the owner typed `continue`; this does not
-  change the image-tier decision. Phase 10 is the next phase after owner review and `continue`.
+  change the image-tier decision. Phase 10 proceeded after owner review and `continue`.
 
-## Phase 10 — Ask AI — NOT STARTED
+## Phase 10 — Ask AI — COMPLETED (2026-12-12)
 - **Tasks:** FTS5 retrieval (+ embeddings if needed), context expansion, grounded answers with
   cited IDs, "not found" handling, privacy-aware answers; frontend chat-style Q&A with evidence.
 - **Acceptance:** retrieval tests; live answers cite valid IDs; out-of-scope question answered
   honestly.
+- **Implemented:** FTS5 index with insert/update/delete triggers; safe AND-then-OR token retrieval,
+  optional participant filter, adjacent-message context, and bounded top matches. The Ask endpoint
+  requires existing Gemini consent, sends only retrieved evidence plus nearby context, validates
+  citations against retrieved message IDs, and returns database-re-read evidence. Added an Ask AI
+  tab with consent, participant filter, conversation history and expandable citations.
+- **Verification:** backend 173 passed, 12 live tests deselected by default; Ruff, format and strict
+  mypy pass. The synthetic live Ask test passed with `gemini-3.1-flash-lite` and valid citations.
+  Frontend lint, typecheck and 22 tests pass. Phase 8 remains blocked pending image-tier access.
 
 ## Phase 11 — Complete frontend and UX — NOT STARTED
 - **Tasks:** polish full journey, regeneration controls, progress, empty/error/retry states,

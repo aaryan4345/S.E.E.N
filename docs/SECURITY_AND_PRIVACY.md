@@ -1,7 +1,7 @@
 # Security and Privacy
 
-Status: controls for Phases 1–2 **implemented and tested**; the rest are design. Each control is implemented in the phase noted and
-verified in Phase 12.
+Status: controls for Phases 1–10 **implemented and tested**; remaining production controls are
+tracked for Phase 12 verification.
 
 ## Data lifecycle
 
@@ -92,3 +92,9 @@ the session-scoped chat route. Paths are checked under the configured image root
 delete-all and retention cleanup remove the corresponding image directory. The live check found
 the configured Gemini image model unavailable on the current free-tier key. Unavailable generation
 leaves the text result intact; no paid request or billing change was made.
+
+Phase 10 Ask AI requires stored Gemini consent (or consent on the Ask screen). Retrieval uses FTS5
+and sends at most eight matching messages with one neighboring message on each side; the whole chat
+is never sent for a question. Retrieved messages remain untrusted data under the shared prompt
+preamble. Python accepts citations only for retrieved message IDs and re-reads cited evidence from
+the database. A no-match question does not call Gemini.

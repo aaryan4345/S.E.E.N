@@ -3,9 +3,9 @@
 Status: **provider layer (Phase 3), stage 1 (Phase 4), per-person stages 2, 3, 5-matches,
 5-roasts and 6 (Phase 5), group/pair analysis (Phase 6), fictional universe generation
 (Phase 7), on-demand visuals (Phase 8; image access blocked on the current tier), annual Wrapped
-and a message-grounded Lore archive (Phase 9) implemented.**
+and a message-grounded Lore archive (Phase 9), and Ask AI retrieval (Phase 10) implemented.**
 
-### Implemented (Phase 9)
+### Implemented (Phases 9–10)
 - Wrapped filters stored messages to the selected calendar year and optional participant, then calls
   the pure Python analytics functions. Counts, monthly totals, emoji and signature phrases come only
   from those computed facts; Gemini produces three short prose fields and is explicitly prohibited
@@ -15,6 +15,11 @@ and a message-grounded Lore archive (Phase 9) implemented.**
   text as a substitute for evidence.
 - A live synthetic Wrapped job succeeded with `gemini-3.1-flash-lite` (one request; 571 input and
   45 output tokens). No personal chat export was used.
+- Ask AI uses SQLite FTS5 lexical retrieval, first requiring all useful question terms and then
+  relaxing to any useful terms when needed. It sends up to eight matching messages and one adjacent
+  message on either side, plus the question. Existing Gemini consent is required. Python validates
+  citations against retrieved messages and loads displayed evidence again from the database. No
+  match skips Gemini and returns a clear not-found response.
 
 ### Implemented (Phase 8)
 - `app/pipeline/visuals.py` requests a single poster or character portrait only after a user asks.
@@ -208,6 +213,6 @@ personality cache key.
 
 ## 7. Ask AI (retrieval)
 
-Query → FTS5 BM25 search (+ optional embedding similarity) → top-k messages expanded with nearby
-context → plus relevant stage-1/2 artifacts → Gemini answer with cited message IDs → IDs validated
-→ answer shown with expandable evidence. If retrieval finds nothing relevant, say so.
+Question → FTS5 retrieval → top-eight matches expanded by one adjacent message → Gemini answer
+with cited message IDs → IDs validated against retrieval and loaded again from the database →
+answer shown with expandable evidence. If retrieval finds nothing relevant, Gemini is not called.

@@ -30,6 +30,7 @@ const TABS = [
   { href: "/universe", label: "Universe" },
   { href: "/wrapped", label: "Wrapped" },
   { href: "/lore", label: "Lore" },
+  { href: "/ask", label: "Ask AI" },
 ] as const;
 
 export function ChatShell({

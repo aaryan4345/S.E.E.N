@@ -50,6 +50,12 @@ computed through the deterministic analytics functions, not supplied by the test
 synthetic check `tests/live/test_wrapped_live.py` passed with `gemini-3.1-flash-lite` (1 request,
 571 input and 45 output tokens); no real export was used.
 
+Phase 10 verification: four Ask integration tests cover consent, bounded retrieval/context,
+no-match behavior, invalid model citations, Unicode/operator-safe FTS terms, and index maintenance.
+All 173 offline backend tests pass; Ruff, formatting and strict mypy pass. The live synthetic Ask
+test passed with `gemini-3.1-flash-lite` (one request; 753 input and 40 output tokens) with valid
+citations. Frontend lint, typecheck and 22 Vitest tests pass.
+
 ## Layers
 
 | Layer | Tooling | Scope |

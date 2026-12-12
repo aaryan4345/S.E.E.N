@@ -630,6 +630,16 @@ export type LoreState = {
   evidence: Record<string, EvidenceMessage>;
 };
 export const getLore = (chatId: string) => apiGet<LoreState>(`${chatPath(chatId)}/lore`);
+
+export type AskStatus = { ai_available: boolean; ai_consent_at: string | null };
+export type AskResult = {
+  answer: string; not_found: boolean; citations: string[];
+  evidence: Record<string, EvidenceMessage>;
+};
+export const getAskStatus = (chatId: string) => apiGet<AskStatus>(`${chatPath(chatId)}/ask`);
+export const askChat = (chatId: string, input: {
+  question: string; participant_id?: string; consent?: boolean;
+}) => apiPost<AskResult>(`${chatPath(chatId)}/ask`, input);
 export const getProfile = (
   chatId: string,
   participantId: string,

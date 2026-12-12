@@ -7,9 +7,11 @@ Implemented `artifacts` has no `qa`/`status`/`superseded_by` yet (added when nee
 `error_message` (user-safe text) and `artifact_id`.
 Others are design. Implemented columns differ slightly from the draft: `chats` has
 `participant_message_count`, `first_message_at`, `last_message_at`, `warnings` (JSON); `messages`
-has an integer surrogate `id` (for a future FTS5 external-content table), `ordinal` unique per chat,
+has an integer surrogate `id` (used by the FTS5 external-content table), `ordinal` unique per chat,
 `sent_at` (naive exporter-local time); no `ts_confidence` column (ambiguity is a chat-level warning).
-`messages_fts` is deferred to Phase 10. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
+`messages_fts` is implemented in migration `0006` as an external-content FTS5 index with
+insert/update/delete synchronization triggers. Migrations live in `backend/alembic/versions/`
+with `000N_` revision ids.
 Phases 5–7 add no tables: profiles, group/pair results and universe drafts are `artifacts` with
 their respective kinds. Phase 8 adds only image metadata; the generated image bytes live outside the
 database in the private data directory and are deleted with their chat. Profiles use `artifacts`

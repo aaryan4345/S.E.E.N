@@ -1,13 +1,13 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, Phase 9 completion checkpoint._
+_Last updated: 2026-12-12, Phase 10 completion checkpoint._
 
 ## Current state
-- **Phases 0–7 and 9 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
+- **Phases 0–7 and 9–10 COMPLETED. Phase 8 BLOCKED.** Visual generation, secure storage, routes, and UI are
   implemented; live image creation is unavailable to the current free-tier Gemini key. The text
   universe remains usable. Do not make paid image requests or enable billing. Phase 9 proceeded
   independently after the owner typed `continue`; the image-tier decision remains open. Phase 10
-  must wait for owner review and another `continue`.
+  Ask AI is complete; wait for owner review and `continue` before Phase 11.
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
 - Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
   chat page with tabs: Overview (participants, parse report, message browser, delete), Statistics
@@ -116,7 +116,7 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
 - Timestamps stored naive (exporter-local, as written). Session/created/expires times are UTC.
 - Source files must keep invisible chars as `\uXXXX` escapes (the Write tool once turned escapes
   into literal characters; Ruff RUF001 catches it).
-- FTS5 table deliberately deferred to Phase 10.
+- FTS5 retrieval index implemented in Phase 10 migration `0006`; no embeddings service is used.
 
 ## Known problems / tech debt
 - Starlette warns that using `httpx` with its TestClient is deprecated (suggests `httpx2`). Harmless
@@ -240,5 +240,18 @@ See `AGENTS.md` → Commands (all verified in Phase 1).
   mypy clean. Frontend lint, typecheck, all 22 tests and Webpack production build pass.
 - **Live verification:** one synthetic recap completed successfully with `gemini-3.1-flash-lite`
   (HTTP 200; 571 input and 45 output tokens). No personal export was used.
-- **Exact next step:** owner review; after `continue`, start Phase 10 Ask AI. Keep Phase 8's image
-  generation access item open in `docs/EXTERNAL_DEPENDENCIES.md`.
+- **Exact next step:** owner review; after `continue`, start Phase 11 frontend and UX completion.
+  Keep Phase 8's image generation access item open in `docs/EXTERNAL_DEPENDENCIES.md`.
+
+## Phase 10 checkpoint (2026-12-12)
+- Added migration `0006` for an external-content FTS5 message index synchronized by database
+  triggers. Search uses quoted English/Hinglish/Unicode tokens, AND then OR fallback, optional
+  participant filtering, up to eight matches, and one neighboring message on either side.
+- Ask AI requires consent, sends only retrieved evidence and the question to Gemini, validates all
+  citations against retrieved IDs, and reloads displayed evidence from the database. No-match
+  questions skip Gemini. No real export was used in the live test.
+- **Verification:** 173 backend tests pass; 12 live tests are deselected by default. Ruff, format,
+  strict mypy, frontend lint/typecheck, 22 frontend tests, and Webpack production build pass. The
+  live synthetic Ask test passes with `gemini-3.1-flash-lite` (753 input, 40 output tokens).
+- **Exact next step:** after owner review and `continue`, begin Phase 11 frontend and UX completion.
+  Phase 8 remains blocked; do not change the image billing decision.

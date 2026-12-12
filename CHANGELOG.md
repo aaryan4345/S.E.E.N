@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 — Phase 10: Ask AI
+- Added SQLite FTS5 message retrieval with synchronized indexing, participant filtering and nearby
+  context; no embeddings dependency was needed.
+- Added a consent-gated Ask AI API and chat UI. Gemini sees bounded retrieved evidence; Python
+  validates citations and re-reads displayed evidence from the database.
+- Verification: 173 backend tests, Ruff, format and strict mypy pass; synthetic live Gemini Ask
+  check passes with `gemini-3.1-flash-lite`; frontend lint, typecheck and 22 tests pass.
+
 ## 2026-12-12 — Phase 8: Character visuals (implementation complete; live access blocked)
 - Added original symbolic art specs and on-demand Gemini requests for cast posters and character
   portraits; visual generation uses a separate job and does not alter the text universe.

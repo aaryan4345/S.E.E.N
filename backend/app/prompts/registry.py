@@ -37,6 +37,7 @@ ACTIVE: dict[str, int] = {
     "universe_creation": 1,
     "universe_claim_qa": 1,
     "wrapped_narrative": 1,
+    "ask": 1,
 }
 
 _FRONT_MATTER = re.compile(r"\A---\n(?P<head>.*?)\n---\n", re.DOTALL)

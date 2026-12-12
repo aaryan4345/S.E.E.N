@@ -16,6 +16,7 @@ from app.ai.errors import AIError
 from app.ai.gemini import GeminiProvider
 from app.ai.provider import LLMProvider
 from app.api.routes import analysis, chats, people, system
+from app.api.routes import ask as ask_routes
 from app.api.routes import groups as group_routes
 from app.api.routes import universes as universe_routes
 from app.api.routes import visuals as visual_routes
@@ -130,4 +131,5 @@ def create_app(
     app.include_router(universe_routes.router, prefix="/api")
     app.include_router(visual_routes.router, prefix="/api")
     app.include_router(wrapped_routes.router, prefix="/api")
+    app.include_router(ask_routes.router, prefix="/api")
     return app
