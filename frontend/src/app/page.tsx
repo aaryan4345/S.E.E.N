@@ -1,3 +1,6 @@
+import { RecentChats } from "@/components/chats/recent-chats";
+import { UploadPanel } from "@/components/upload/upload-panel";
+
 const MODULES = [
   {
     name: "People",
@@ -31,7 +34,7 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid gap-10 pb-16 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-24">
-        <div className="lg:col-span-8">
+        <div className="self-center lg:col-span-7">
           <p className="mb-6 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
             For WhatsApp group chats and DMs
           </p>
@@ -45,14 +48,12 @@ export default function Home() {
             fantasy court.
           </p>
         </div>
-        <aside className="self-end border-l-2 border-signal pl-5 lg:col-span-4">
-          <p className="text-sm font-medium">Uploads are not open yet.</p>
-          <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            The chat importer is the next part being built. Nothing on this page analyses data
-            yet.
-          </p>
-        </aside>
+        <div className="lg:col-span-5">
+          <UploadPanel />
+        </div>
       </section>
+
+      <RecentChats />
 
       <section aria-labelledby="modules-heading" className="border-t border-ink pb-20 pt-8">
         <div className="mb-8 flex items-baseline justify-between gap-4">
@@ -60,7 +61,7 @@ export default function Home() {
             What it will do
           </h2>
           <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-            In development
+            Coming in later builds
           </span>
         </div>
         <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">

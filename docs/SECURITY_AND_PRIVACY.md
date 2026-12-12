@@ -1,14 +1,14 @@
 # Security and Privacy
 
-Status: **requirements and design (Phase 0).** Each control is implemented in the phase noted and
+Status: controls for Phases 1–2 **implemented and tested**; the rest are design. Each control is implemented in the phase noted and
 verified in Phase 12.
 
 ## Data lifecycle
 
 | Data | Where | Retention | Phase |
 |---|---|---|---|
-| Uploaded file bytes | Memory only during parsing; never written to disk unencrypted, never logged | Discarded after parse | 2 |
-| Parsed messages + participants | DB, scoped to owner session | Until user deletes or retention expiry (`DATA_RETENTION_DAYS`, default 7) | 2 |
+| Uploaded file bytes | Memory only during parsing (raw request body read with a hard cap — no multipart temp files); never logged | Discarded after parse | 2 ✅ |
+| Parsed messages + participants | DB, scoped to owner session | Until user deletes or retention expiry (`DATA_RETENTION_DAYS`, default 7; hidden at expiry, purged hourly) | 2 ✅ |
 | Analysis artifacts | DB | Same as chat; cascade-deleted with it | 4+ |
 | Generated images | `data/images/<chat_id>/` | Same as chat; deleted with it | 8 |
 | AI call telemetry | DB `ai_calls` | Token counts/latency/status only — no content | 3 |
@@ -22,6 +22,11 @@ choose the tier knowingly. The UI consent screen will state that messages are se
 for analysis.
 
 ## Controls
+
+Implemented and tested in Phase 2: consent gate, per-session isolation (404 for others' chats),
+chat deletion and delete-all with cascades, retention expiry + sweeper, size cap (413), `.txt` /
+zip / binary / encoding / content validation, filenames used only as sanitised display titles,
+upload logs containing counts only (test asserts no names or message text appear).
 
 - **Consent:** upload endpoint rejects requests without an explicit consent flag; UI checkbox
   states the user has permission from the conversation participants. (Phase 2)

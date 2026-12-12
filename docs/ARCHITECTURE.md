@@ -3,6 +3,15 @@
 Status: foundation **implemented in Phase 1** (config, logging, errors, DB + migrations, sessions,
 health, frontend shell + proxy). Everything else is design. Update when implementation diverges.
 
+### Implemented parsing + upload notes (Phase 2)
+- `app/parsing/` is pure (no I/O): `decoding` → `parser` (uses `patterns`, `dates`) → `ParsedChat`
+  dataclasses. Persistence in `app/services/chats.py`; routes in `app/api/routes/chats.py`.
+- Upload is a raw request body, read in the async route with a byte cap; parse + insert run in a
+  worker thread (`run_in_threadpool`). 485k messages ≈ 12 s end to end locally.
+- `next.config.ts` sets `experimental.proxyClientMaxBodySize: "64mb"`: the `/api` rewrite buffers
+  bodies (default 10 MB) and larger uploads otherwise stall until a 30 s timeout.
+- Retention: `app/services/retention.py` sweeper task started in the app lifespan.
+
 ### Implemented foundation notes (Phase 1)
 - `app/main.py:create_app(settings)` factory; run with `uvicorn app.main:create_app --factory`.
 - Settings: `app/core/config.py` (pydantic-settings, `backend/.env`). Production refuses to start

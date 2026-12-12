@@ -1,7 +1,11 @@
 # Database Schema
 
-Status: `sessions` **implemented** (migration `0001`, Phase 1). Other tables are the draft design,
-implemented from Phase 2. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
+Status: `sessions` (`0001`) and `chats`, `participants`, `messages` (`0002`) **implemented**.
+Others are design. Implemented columns differ slightly from the draft: `chats` has
+`participant_message_count`, `first_message_at`, `last_message_at`, `warnings` (JSON); `messages`
+has an integer surrogate `id` (for a future FTS5 external-content table), `ordinal` unique per chat,
+`sent_at` (naive exporter-local time); no `ts_confidence` column (ambiguity is a chat-level warning).
+`messages_fts` is deferred to Phase 10. Migrations live in `backend/alembic/versions/` with `000N_` revision ids.
 SQLite (WAL, foreign keys ON) locally; schema kept Postgres-compatible except the FTS5 table.
 
 | Table | Key columns | Notes |

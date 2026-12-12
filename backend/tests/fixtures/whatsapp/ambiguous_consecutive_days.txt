@@ -1,0 +1,4 @@
+01/02/2024, 10:00 - Ana: start
+02/02/2024, 10:00 - Ben: next day
+03/02/2024, 10:00 - Ana: and another
+04/02/2024, 10:00 - Ben: and another

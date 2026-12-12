@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Requests through the /api rewrite are buffered up to this size (default 10 MB). Keep it above
+    // the backend's MAX_UPLOAD_MB (50 MB) so chat uploads reach the backend, which enforces the
+    // real limit and returns a clear 413.
+    proxyClientMaxBodySize: "64mb",
+  },
   turbopack: {
     rules: {
       "*.css": {

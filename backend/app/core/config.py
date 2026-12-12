@@ -59,6 +59,7 @@ class Settings(BaseSettings):
 
     max_upload_mb: int = Field(default=50, ge=1, le=500)
     data_retention_days: int = Field(default=7, ge=1, le=365)
+    retention_sweep_minutes: int = Field(default=60, ge=1, le=1440)
 
     @model_validator(mode="after")
     def _apply_environment_rules(self) -> Settings:

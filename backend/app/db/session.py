@@ -41,10 +41,10 @@ def create_db_engine(settings: Settings) -> Engine:
 class Database:
     def __init__(self, settings: Settings) -> None:
         self.engine = create_db_engine(settings)
-        self._factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        self.session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
 
     def session(self) -> Iterator[Session]:
-        with self._factory() as db:
+        with self.session_factory() as db:
             yield db
 
     def ping(self) -> bool:

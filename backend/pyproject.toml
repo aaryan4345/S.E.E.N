@@ -11,7 +11,6 @@ dependencies = [
     "pydantic-settings==2.16.4",
     "sqlalchemy==2.1.10",
     "alembic==1.20.1",
-    "python-multipart==0.0.34",
 ]
 
 [project.optional-dependencies]

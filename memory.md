@@ -1,13 +1,16 @@
 # memory.md — Persistent Development Context
 
-_Last updated: 2026-12-12, end of Phase 1._
+_Last updated: 2026-12-12, end of Phase 2._
 
 ## Current state
-- **Phase 0 COMPLETED, Phase 1 COMPLETED.** Next: **Phase 2 — WhatsApp parser + upload**
-  (awaiting owner's `continue`).
+- **Phases 0–2 COMPLETED.** Next: **Phase 3 — Gemini integration** (awaiting owner's `continue`;
+  live verification needs the owner's `GEMINI_API_KEY` in `backend/.env`).
 - Work happens on local branch **`develop`** (created Phase 0; `main` untouched). Nothing pushed.
-- Running app: backend serves `/api/health` and `/api/session`; frontend shows a landing page that
-  honestly says uploads aren't open, plus a live System Status panel. **No analysis features yet.**
+- Working: upload a WhatsApp `.txt` (consent, 50 MB cap) → parsed participants/messages stored →
+  chat page with participants, parse report, message browser, delete / delete-all; retention
+  sweeper. **No AI analysis yet.**
+- Still owed from Phase 2: verifying against a **real** export (owner hasn't put one in
+  `private_samples/` yet). All parser evidence so far is from synthetic fixtures.
 
 ## Repository facts
 - Remote: `origin` → github.com/aaryan4345/Chatter-Box, default branch `main`.
@@ -56,23 +59,42 @@ eslint 10.17, vitest 5.1.2, jsdom 31.2, @testing-library/react 16.3.3, @types/no
   `docs/EXTERNAL_DEPENDENCIES.md`.
 - Deployment target (Phase 12).
 
+## Parser facts (Phase 2)
+- `app/parsing/` pure; version `whatsapp_txt_v1` stored per chat. Message IDs `m<ordinal>` count
+  every line incl. system notifications; participant IDs `p<n>` by first message.
+- System-event phrases are English-UI only; other UI languages fall back to "header without
+  `Name:` = system". iOS notifications come as `<group name>: <LRM>event` — group name excluded
+  from participants and used as subject fallback.
+- Contact names containing ": " are split at the first ": " (documented limitation).
+- Date order: 4-digit first part → YMD; any part > 12 decides DMY/MDY; else chronology score;
+  else DMY + `date_order_ambiguous` warning (not raised when day == month everywhere).
+- Timestamps stored naive (exporter-local, as written). Session/created/expires times are UTC.
+- Source files must keep invisible chars as `\uXXXX` escapes (the Write tool once turned escapes
+  into literal characters; Ruff RUF001 catches it).
+- FTS5 table deliberately deferred to Phase 10.
+
 ## Known problems / tech debt
 - Starlette warns that using `httpx` with its TestClient is deprecated (suggests `httpx2`). Harmless
   for now; revisit when changing test client deps (verify the package first).
-- Upload bodies through the Next.js rewrite proxy may hit a default body-size limit — check and
-  configure in Phase 2 before relying on 50 MB uploads.
+- Next.js `/api` rewrite buffers bodies; `experimental.proxyClientMaxBodySize: "64mb"` set (keep
+  above `MAX_UPLOAD_MB`). Experimental flag — re-check on Next upgrades.
+- Upload runs synchronously within the request (~12 s for 50 MB). Fine now; Phase 4 job runner
+  could move it to background if needed.
+- No rate limiting yet (Phase 12).
 - `next build` prerenders `/` statically; fine now, revisit when pages need per-session data.
 
 ## Commands
 See `AGENTS.md` → Commands (all verified in Phase 1).
 
-## Exact next steps (Phase 2)
-1. Write ≥ 15 synthetic WhatsApp fixtures (Android/iOS, 12h/24h, DMY/MDY, NBSP/LRM, multiline,
-   system events, media/deleted/edited, odd names, Hindi/Hinglish/emoji, BOM/UTF-16, empty/garbage).
-2. Implement `app/parsing/` (pure functions: format detection → line tokenizer → message assembly
-   → system-event classification → participant/ID assignment → chat-type detection → warnings).
-3. Migration `0002`: chats, participants, messages (+ FTS5 virtual table + triggers).
-4. Upload endpoint with consent, size/encoding/content validation (check Next proxy body limit);
-   list/get/messages/delete chat; `DELETE /api/me`; retention sweeper.
-5. Frontend: consent + upload flow, participants screen, delete controls.
-6. Ask owner for a real export placed in `private_samples/` for manual verification.
+## Exact next steps (Phase 3)
+0. If the owner has added a real export to `private_samples/`, parse it first (script or UI) and
+   fix any parser gaps — never commit it or print its contents in logs/reports.
+1. Check `backend/.env` for `GEMINI_API_KEY` presence (never print it). If absent → follow the
+   "Action Required" protocol; build + unit-test the provider anyway, mark live tests NOT RUN.
+2. Add `google-genai` (pin; cp315 wheel was OK in Phase 0), `app/ai/` provider protocol +
+   `GeminiProvider` (async, structured JSON via response_schema, Pydantic re-validation, one repair
+   retry, timeouts, backoff on 429/5xx, error categories), `ai_calls` table (migration `0003`),
+   cost table, prompt registry `app/prompts/` with shared safety/English/untrusted-data preamble,
+   model discovery via `models.list` → set `GEMINI_*_MODEL` defaults from what's actually listed.
+3. English-only checker (Devanagari detection + QA hook). Test-only fake provider in `tests/`.
+4. Live test (`-m live`) for a small structured call on a synthetic fixture.

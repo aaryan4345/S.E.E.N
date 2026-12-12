@@ -4,8 +4,9 @@ Upload an exported WhatsApp conversation and discover the personalities behind t
 see your whole friend group reimagined as an anime, sitcom, fantasy kingdom, superhero universe or
 horror movie.
 
-> **Development status:** project foundation complete (Phase 1 of 12). The app runs, but **no
-> analysis features are usable yet** — chat upload arrives in Phase 2. Progress: [`plan.md`](plan.md).
+> **Development status:** Phase 2 of 12 complete. You can upload a WhatsApp export and inspect the
+> participants and messages read from it. **No AI analysis exists yet** (from Phase 3). Progress:
+> [`plan.md`](plan.md).
 
 ## Planned features
 - **People** — evidence-backed personality profiles, behavioural patterns, fictional character
@@ -64,8 +65,16 @@ cd frontend && npm test && npm run lint && npm run typecheck && npm run build
 ```
 
 ## Using the app
-Uploading and analysing a WhatsApp export is not available yet (Phase 2+). To export a chat later:
-WhatsApp → open the chat → ⋮ / contact name → **Export chat** → **Without media**.
+1. In WhatsApp, open the chat → ⋮ (Android) or the chat name (iPhone) → **Export chat** →
+   **Without media**. iPhone exports arrive as a `.zip`: unzip it and use the `.txt` inside.
+2. Open http://localhost:3000, drop the `.txt` file on the upload panel, confirm you have
+   permission, and choose **Upload and read**.
+3. The chat page shows the detected participants, what was read (message types, parse notes) and
+   every message with its stable ID. Delete a chat, or all your data, at any time.
+
+Supported: Android and iPhone exports, 12/24-hour clocks, day/month or month/day dates, multiline
+messages, English/Hindi/Hinglish content and emoji, up to 50 MB. Group notifications are detected
+for WhatsApp's English interface.
 
 ## Privacy
 Chats are private data about several people. As features land, the app is designed to require

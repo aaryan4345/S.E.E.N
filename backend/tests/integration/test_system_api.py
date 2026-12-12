@@ -54,7 +54,7 @@ def test_session_cookie_created_once_and_reused(client: TestClient) -> None:
     assert second.status_code == 200
     assert "set-cookie" not in second.headers  # existing session reused
 
-    with client.app.state.db._factory() as db:  # type: ignore[attr-defined]
+    with client.app.state.db.session_factory() as db:  # type: ignore[attr-defined]
         records = db.scalars(select(BrowserSession)).all()
     assert len(records) == 1
     assert records[0].token_hash == hash_token(token)
@@ -131,3 +131,13 @@ def test_incoming_request_id_is_sanitised(client: TestClient) -> None:
     assert response.headers["x-request-id"] != "bad id\nwith newline"
     good = client.get("/api/health", headers={"X-Request-ID": "abcdef12-3456"})
     assert good.headers["x-request-id"] == "abcdef12-3456"
+
+
+def test_public_config_exposes_limits_only(make_settings) -> None:  # type: ignore[no-untyped-def]
+    app = create_app(
+        make_settings(max_upload_mb=20, data_retention_days=3, gemini_api_key=SecretStr("k-123"))
+    )
+    with TestClient(app) as test_client:
+        response = test_client.get("/api/config")
+    assert response.json() == {"max_upload_mb": 20, "data_retention_days": 3, "ai_configured": True}
+    assert "k-123" not in response.text

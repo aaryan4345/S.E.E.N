@@ -5,13 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app import __version__
-from app.api.deps import CurrentSession, SettingsDep, get_database
+from app.api.deps import CurrentSession, DbDep, SettingsDep, get_database
 from app.db.session import Database
+from app.services.chats import delete_session_data
 
 router = APIRouter(tags=["system"])
 
@@ -21,6 +22,12 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     database: Literal["ok", "unavailable"]
+    ai_configured: bool
+
+
+class PublicConfig(BaseModel):
+    max_upload_mb: int
+    data_retention_days: int
     ai_configured: bool
 
 
@@ -44,7 +51,32 @@ def health(
     return JSONResponse(body.model_dump(), status_code=200 if db_ok else 503)
 
 
+@router.get("/config", response_model=PublicConfig)
+def public_config(settings: SettingsDep) -> PublicConfig:
+    """Non-secret limits the UI needs to describe uploads honestly."""
+    return PublicConfig(
+        max_upload_mb=settings.max_upload_mb,
+        data_retention_days=settings.data_retention_days,
+        ai_configured=settings.ai_configured,
+    )
+
+
 @router.get("/session", response_model=SessionResponse)
 def session_info(current: CurrentSession) -> SessionResponse:
     """Establishes the anonymous session cookie (if missing) and confirms it is active."""
     return SessionResponse(active=True, created_at=current.created_at)
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_data(current: CurrentSession, db: DbDep, settings: SettingsDep) -> Response:
+    """Delete this browser's session and every chat and derived result it owns."""
+    delete_session_data(db, current)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(
+        settings.session_cookie_name,
+        path="/",
+        httponly=True,
+        secure=bool(settings.session_cookie_secure),
+        samesite="lax",
+    )
+    return response

@@ -2,6 +2,26 @@
 
 All meaningful changes, newest first. Dates are absolute (YYYY-MM-DD).
 
+## 2026-12-12 — Phase 2: WhatsApp parser and upload
+- Parser (`backend/app/parsing/`, version `whatsapp_txt_v1`): Android and iOS headers; 12h/24h with
+  `am`/`a.m.`/U+202F variants; `/ . -` separators; 2/4-digit years; ISO dates; whole-file DMY/MDY
+  resolution by evidence then chronology (warns only when truly ambiguous); multiline messages;
+  English-UI system events (never attributed to participants); iOS group-name notifications;
+  media/deleted/edited/poll/location/contact/call kinds; BOM/UTF-16/CRLF; zip/binary/empty/
+  non-WhatsApp rejection with user-safe messages; deterministic `m<n>` / `p<n>` IDs; group vs
+  direct detection; group subject + title derivation.
+- DB migration `0002`: `chats`, `participants`, `messages` (cascade from session).
+- API: `POST /api/chats` (raw body, consent, 50 MB cap, `.txt` only), `GET /api/chats`,
+  `GET /api/chats/{id}`, `GET /api/chats/{id}/messages`, `DELETE /api/chats/{id}`,
+  `DELETE /api/me`, `GET /api/config`; expired chats hidden and purged by an hourly sweeper.
+- Frontend: upload panel (drag/drop, consent, real byte progress, honest "reading" state,
+  errors), "Your chats" list with delete-all, chat page (participants, what was read, parse
+  notes, message browser with per-person filter, delete). Native `<dialog>` confirmations.
+- Fixes found in testing: Next.js proxy buffered request bodies only up to 10 MB, stalling larger
+  uploads (set `experimental.proxyClientMaxBodySize: "64mb"`); Devanagari initials were split on
+  combining marks (now grapheme-aware); spurious date-ambiguity warning when day == month.
+- Removed unused `python-multipart` dependency.
+
 ## 2026-12-12 — Phase 1: Project foundation
 - Backend (`backend/`): FastAPI app factory; pydantic-settings config with production validation
   (requires Gemini key + secure cookies; errors never print values); JSON logging with request IDs
