@@ -160,3 +160,53 @@ def test_fts_index_tracks_upload_update_and_delete(client: TestClient) -> None:
             .scalars()
             .all()
         )
+
+
+def _ask(client: TestClient, question: str) -> Any:
+    chat_id = upload(client, data=EXPORT.encode(), filename="synthetic.txt").json()["id"]
+    return client.post(f"/api/chats/{chat_id}/ask", json={"question": question, "consent": True})
+
+
+def test_ask_accepts_a_citation_of_a_context_message_the_model_was_shown(make_settings) -> None:  # type: ignore[no-untyped-def]
+    def cite_context(request: StructuredRequest[Any]) -> BaseModel:
+        block = request.user.split("<chat_data>", 1)[1].split("</chat_data>", 1)[0]
+        visible = [json.loads(line) for line in block.splitlines() if line.startswith("{")]
+        context = [row["id"] for row in visible if row.get("ctx")]
+        assert context, "the retrieval window should include context messages"
+        return AskDraft(answerable=True, answer="Ravi offered the cards.", message_ids=context[:1])
+
+    provider = FakeProvider(cite_context)
+    with TestClient(create_app(make_settings(), ai_provider=provider)) as client:
+        response = _ask(client, "Where is the chai stall?")
+        assert response.status_code == 200, response.text
+        cited = response.json()["citations"]
+        assert cited and cited[0] in response.json()["evidence"]
+
+
+def test_ask_citing_unseen_messages_gives_a_clear_error_not_a_crash(make_settings) -> None:  # type: ignore[no-untyped-def]
+    def cite_unseen(_: StructuredRequest[Any]) -> BaseModel:
+        return AskDraft(answerable=True, answer="Something made up.", message_ids=["m999"])
+
+    with TestClient(create_app(make_settings(), ai_provider=FakeProvider(cite_unseen))) as client:
+        response = _ask(client, "Where is the chai stall?")
+        assert response.status_code == 502
+        error = response.json()["error"]
+        assert error["category"] == "service_unavailable"
+        assert "rephrasing" in error["message"]
+        assert "Something made up" not in response.text
+
+
+def test_ai_service_errors_in_a_request_return_their_safe_message(make_settings) -> None:  # type: ignore[no-untyped-def]
+    from app.ai.errors import USER_MESSAGES, AIError, AIErrorCategory
+
+    def busy(_: StructuredRequest[Any]) -> BaseModel:
+        raise AIError(AIErrorCategory.RATE_LIMITED, detail="test double")
+
+    with TestClient(create_app(make_settings(), ai_provider=FakeProvider(busy))) as client:
+        response = _ask(client, "Where is the chai stall?")
+        assert response.status_code == 429
+        assert response.json()["error"] == {
+            "category": "rate_limited",
+            "message": USER_MESSAGES[AIErrorCategory.RATE_LIMITED],
+            "request_id": response.json()["error"]["request_id"],
+        }

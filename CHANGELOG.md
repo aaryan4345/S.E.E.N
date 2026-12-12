@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Ask AI no longer crashes on some questions
+- Ask AI rejected answers that cited a nearby "context" message the AI had been shown, and after
+  two rejections the server crashed with "Something went wrong on our side". Citations of any
+  message the AI was shown are now accepted (still checked against the database).
+- If an answer still can't be backed by the messages, Ask AI says so and suggests rephrasing.
+  AI service problems during a request (busy, out of allowance, timeout) now show their clear
+  message instead of a generic crash. Three new tests; live check on a fictional chat: the
+  question that crashed is now answered with 7 verified citations.
+
 ## 2026-12-12 — Back to light mode
 - At the owner's request the site is light again (the earlier soft lavender palette). The chat
   bubbles and composer-style typing bars stay: incoming bubbles are light grey so they show on

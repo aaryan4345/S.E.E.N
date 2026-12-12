@@ -236,3 +236,9 @@ personality cache key.
 Question → FTS5 retrieval → top-eight matches expanded by one adjacent message → Gemini answer
 with cited message IDs → IDs validated against retrieval and loaded again from the database →
 answer shown with expandable evidence. If retrieval finds nothing relevant, Gemini is not called.
+Citations may name any message the model was shown (matches and their adjacent context,
+`RetrievedMessages.visible_ids`); until 2026-12-12 only matches were accepted, so answers citing
+a shown context message failed twice and crashed with a 500. If output still fails the checks
+after the repair turn, the request returns 502 "The AI couldn't back an answer…" and no answer.
+Any other `AIError` raised in a request (not a job) is turned into its fixed user message by a
+handler in `app/core/errors.py` (429 rate limit/quota, 503 setup, 504 timeout, else 502).

@@ -8,6 +8,7 @@ from collections.abc import Callable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.errors import AIError, AIErrorCategory
 from app.ai.provider import LLMProvider
 from app.ai.serialize import serialise_chat
 from app.ai.types import StructuredRequest
@@ -22,6 +23,9 @@ from app.services.chat_data import messages_by_ids
 from app.services.retrieval import RetrievedMessages
 
 NOT_FOUND_ANSWER = "I couldn't find enough relevant chat evidence to answer that."
+UNSUPPORTED_ANSWER = (
+    "The AI couldn't back an answer with this chat's messages. Try rephrasing your question."
+)
 
 
 def _check_references(visible_ids: set[str]) -> Callable[[AskDraft], list[str]]:
@@ -50,24 +54,30 @@ async def answer_question(
         return AskResult(answer=NOT_FOUND_ANSWER, not_found=True, citations=[], evidence={})
 
     prompt = load_prompt("ask")
-    model_result = await provider.generate_structured(
-        StructuredRequest(
-            task="ask_question",
-            prompt_name=prompt.name,
-            prompt_version=prompt.version,
-            system=prompt.system,
-            user=prompt.render(
-                question=json.dumps(question, ensure_ascii=False).replace("<", "\\u003c"),
-                messages=serialise_chat(
-                    retrieved.participants, retrieved.matches, context=retrieved.context
-                ),
+    request = StructuredRequest(
+        task="ask_question",
+        prompt_name=prompt.name,
+        prompt_version=prompt.version,
+        system=prompt.system,
+        user=prompt.render(
+            question=json.dumps(question, ensure_ascii=False).replace("<", "\\u003c"),
+            messages=serialise_chat(
+                retrieved.participants, retrieved.matches, context=retrieved.context
             ),
-            schema=AskDraft,
-            model=settings.gemini_fast_model,
-            max_output_tokens=900,
-            extra_checks=_check_references(retrieved.matched_ids),
-        )
+        ),
+        schema=AskDraft,
+        model=settings.gemini_fast_model,
+        max_output_tokens=900,
+        # The model is shown the matches and their context, and may cite any of them.
+        extra_checks=_check_references(retrieved.visible_ids),
     )
+    try:
+        model_result = await provider.generate_structured(request)
+    except AIError as exc:
+        if exc.category is AIErrorCategory.INVALID_OUTPUT:
+            # Still uncheckable after the repair turn: say so rather than show an unbacked answer.
+            raise AppError(ErrorCategory.SERVICE_UNAVAILABLE, UNSUPPORTED_ANSWER, 502) from exc
+        raise
     draft = model_result.value
     if not draft.answerable:
         return AskResult(answer=NOT_FOUND_ANSWER, not_found=True, citations=[], evidence={})

@@ -90,6 +90,11 @@ class RetrievedMessages:
     def matched_ids(self) -> set[str]:
         return {message.id for message in self.matches}
 
+    @property
+    def visible_ids(self) -> set[str]:
+        """Every message the model is shown: the matches and their surrounding context."""
+        return self.matched_ids | {message.id for message in self.context}
+
 
 def fts_query(question: str, *, require_all: bool) -> str:
     """Convert user text to quoted FTS terms; never pass FTS operators through unescaped."""
